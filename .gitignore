@@ -1,0 +1,16 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Archives built from this source — rebuilt on demand, not tracked
+*.zip
+
+# Local notes that shouldn't ship
+/scratch/

@@ -1,0 +1,113 @@
+=== Garage Registry ===
+Contributors: dragonsys
+Requires at least: 6.4
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.8
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+A registry for car projects: vehicles, modifications, timeslips, dyno runs, tracks, clubs and race series.
+
+== Description ==
+
+Garage Registry turns a WordPress site into a project car log. It sets up ten content
+types with Pods and ships the front end templates that display them.
+
+* Vehicles, with year, make, model, nickname, ownership status, drivetrain, photos and videos
+* Modifications, grouped into categories and shown as a responsive grid on each vehicle
+* Timeslips, with 60 ft, 1/8 and 1/4 mile increments, reaction time, lane and dial in
+* Dyno runs, season standings, tracks, clubs, event types and race series
+
+Three conveniences run in the background:
+
+* Titles and slugs are generated from the fields, so you never name a record by hand
+* Temperature and density altitude are looked up from the track location and the time of the run
+* A vehicle published without a photo can have an illustration generated for it
+
+== Requirements ==
+
+The free Pods plugin (https://wordpress.org/plugins/pods/) must be installed and active.
+Everything else is self contained.
+
+== Installation ==
+
+1. Install and activate Pods.
+2. Upload the plugin zip under Plugins > Add New > Upload Plugin.
+3. Activate it. On activation the content types, fields and display templates are imported,
+   and two pages are created: The Garage and Timeslips.
+4. Settings > Permalinks > Save, to flush the URL rules.
+5. Add a Timeslips link to your navigation menu if you want one; the plugin does not touch menus.
+
+Nothing is imported if a vehicle pod already exists, so activating this on a site that
+already has a garage will not overwrite anything.
+
+== Optional: vehicle illustrations ==
+
+The Garage > Vehicle Images. Pick a provider and tick the enable box.
+
+* Pollinations - free, no account and no API key. Lower quality, a few seconds per
+  image. Start here.
+* Google Gemini or OpenAI - better results, needs an API key and costs a few cents
+  per image at your provider's rates.
+
+Keys are stored in the options table and are never displayed again after saving.
+Use the Test button to check a provider works, and preview the result, without
+saving anything. Generation is off by default.
+
+== Weather lookup ==
+
+Uses Open-Meteo, which needs no key and no account. A track needs its Coordinates and
+Elevation fields filled in for the lookup to work. Values are written once, when a
+timeslip is first created, and are never rewritten when you edit one afterwards.
+
+== Pods settings this needs ==
+
+The Garage page queries your vehicles with SQL clauses in a Pods shortcode.
+Pods blocks that by default on anything installed since Pods 3.1, which shows as:
+
+  Pods Embed Error: WHERE contains SQL that is not allowed.
+
+On activation this plugin turns on the narrowest setting that works:
+Pods Admin > Settings > Dynamic Features > Allow SQL clauses = Simple.
+It only does this when the setting is off, tells you in an admin notice, and
+you can change it back at any time. Sites that had Pods before 3.1 already
+have it and are left alone.
+
+To set it by hand instead: Pods Admin > Settings > Dynamic Features.
+
+== Changelog ==
+
+= 1.0.8 =
+* New: Update content structure. An upgrade never re-imported the fields, so structural changes in 1.0.7 could not reach a site that was already running. This applies them, refreshes the display templates, and warns you when your fields are older than the plugin.
+
+= 1.0.7 =
+* A modification can now be fitted to more than one vehicle.
+* Manufacturers are a shared list with a dropdown and an Add New button, and each one holds its own website - set once instead of per part.
+* Existing free-text manufacturers are migrated automatically on first admin page load after upgrading.
+* Vehicle dropdowns show the nickname, or the colour, so two cars of the same year, make and model can be told apart.
+* Removed the Date Installed field.
+
+= 1.0.6 =
+* Hide the Custom Fields and Discussion boxes on the garage edit screens - the Pods groups already cover the first, and a spec sheet does not need comments.
+
+= 1.0.5 =
+* Hide the raw Custom Fields box on the garage edit screens - the Pods groups already cover it.
+
+= 1.0.4 =
+* Colour settings now reach every panel - some templates had colours written in literally instead of using the variables.
+* Garage types always use the Pods form, even on sites that installed an earlier version.
+* Optional: use the garage colours for the whole site, not just the panels.
+* New button to pull in display template fixes on an existing install.
+
+= 1.0.3 =
+* New Garage Appearance screen: change the panel colours, or apply the reference site layout in one click (with an undo).
+
+= 1.0.2 =
+* Vehicle add/edit screen now uses the same inline form as every other type.
+
+= 1.0.1 =
+* Enable the Pods setting the Garage page needs, instead of failing with an error.
+
+= 1.0.0 =
+* First release.

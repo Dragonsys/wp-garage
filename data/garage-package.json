@@ -1,0 +1,1993 @@
+{
+    "@meta": {
+        "version": "3.3.9.1",
+        "build": 1787279953
+    },
+    "pods": [
+        {
+            "name": "mod_cat",
+            "id": 312,
+            "label": "Categories",
+            "description": "",
+            "type": "taxonomy",
+            "storage": "meta",
+            "label_singular": "Category",
+            "public": "1",
+            "show_ui": "1",
+            "hierarchical": "1",
+            "publicly_queryable": "0",
+            "dynamic_features_allow": "inherit",
+            "rest_enable": "1",
+            "_migrated_28": "1",
+            "built_in_post_types_modification": "1",
+            "built_in_post_types_race_result": "0",
+            "built_in_post_types_track": "0",
+            "built_in_post_types_vehicle": "0",
+            "built_in_post_types_club": "0",
+            "built_in_post_types_event_type": "0",
+            "built_in_post_types_race_series": "0",
+            "built_in_post_types_dyno_run": "0",
+            "built_in_post_types_season_standing": "0",
+            "show_in_menu": "1",
+            "menu_location": "submenu",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "menu_position": "0",
+            "show_in_nav_menus": "1",
+            "show_tagcloud": "1",
+            "show_in_quick_edit": "1",
+            "show_admin_column": "0",
+            "show_admin_column_filter": "0",
+            "groups": [
+                {
+                    "name": "more_fields",
+                    "id": 313,
+                    "label": "More Fields",
+                    "description": "",
+                    "weight": 0,
+                    "fields": []
+                }
+            ]
+        },
+        {
+            "name": "club",
+            "id": 268,
+            "label": "Clubs",
+            "description": "A car club or racing organisation.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Club",
+            "public": "1",
+            "show_ui": "1",
+            "publicly_queryable": "1",
+            "rest_enable": "1",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-groups",
+            "menu_position": "11",
+            "has_archive": "1",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "inherit",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "0",
+            "pfat_enable": "1",
+            "pfat_single": "Club Single",
+            "pfat_append": "append",
+            "pfat_run_outside_loop": "0",
+            "show_in_menu": "1",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "club_details",
+                    "id": 269,
+                    "label": "Club Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "club_website",
+                            "id": 270,
+                            "label": "Website",
+                            "description": "",
+                            "weight": 0,
+                            "type": "text"
+                        },
+                        {
+                            "name": "club_notes",
+                            "id": 271,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 1,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "gallery",
+                            "id": 498,
+                            "label": "Photos",
+                            "description": "Tag any images that belong to this item. The same image can be added to several items.",
+                            "weight": 2,
+                            "type": "file",
+                            "file_format_type": "multi",
+                            "file_uploader": "attachment",
+                            "file_type": "images",
+                            "file_add_button": "Add Photos"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "dyno_run",
+            "id": 50,
+            "label": "Dyno Runs",
+            "description": "A dyno session result. Not publicly viewable - shown via the vehicle page.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Dyno Run",
+            "public": "0",
+            "show_ui": "1",
+            "publicly_queryable": "0",
+            "rest_enable": "0",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-chart-line",
+            "menu_position": "8",
+            "has_archive": "0",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "1",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "0",
+            "exclude_from_search": "1",
+            "show_in_menu": "1",
+            "restrict_dynamic_features": "1",
+            "restricted_dynamic_features": [
+                "form"
+            ],
+            "restricted_dynamic_features_forms": [
+                "edit",
+                "add"
+            ],
+            "show_access_restricted_messages": "inherit",
+            "show_access_admin_notices": "inherit",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "dyno_run_details",
+                    "id": 51,
+                    "label": "Dyno Run Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "dyno_vehicle",
+                            "id": 52,
+                            "label": "Vehicle",
+                            "description": "",
+                            "weight": 0,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "vehicle",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "required": "1"
+                        },
+                        {
+                            "name": "dyno_date",
+                            "id": 53,
+                            "label": "Date",
+                            "description": "",
+                            "weight": 1,
+                            "type": "date",
+                            "date_format_type": "date",
+                            "date_format": "mdy",
+                            "date_html5": "1"
+                        },
+                        {
+                            "name": "dyno_shop",
+                            "id": 54,
+                            "label": "Shop \/ Dyno",
+                            "description": "e.g. Mustang, DynoJet",
+                            "weight": 2,
+                            "type": "text"
+                        },
+                        {
+                            "name": "dyno_hp",
+                            "id": 55,
+                            "label": "Horsepower (whp)",
+                            "description": "",
+                            "weight": 3,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "1"
+                        },
+                        {
+                            "name": "dyno_torque",
+                            "id": 56,
+                            "label": "Torque (wtq)",
+                            "description": "",
+                            "weight": 4,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "1"
+                        },
+                        {
+                            "name": "dyno_file",
+                            "id": 57,
+                            "label": "Dyno Sheet",
+                            "description": "Upload the dyno graph or sheet.",
+                            "weight": 5,
+                            "type": "file",
+                            "file_format_type": "single",
+                            "file_uploader": "attachment"
+                        },
+                        {
+                            "name": "dyno_notes",
+                            "id": 58,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 6,
+                            "type": "paragraph"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "event_type",
+            "id": 272,
+            "label": "Event Types",
+            "description": "Kind of event.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Event Type",
+            "public": "1",
+            "show_ui": "1",
+            "publicly_queryable": "1",
+            "rest_enable": "1",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-flag",
+            "menu_position": "12",
+            "has_archive": "1",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "inherit",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "0",
+            "pfat_enable": "1",
+            "pfat_single": "Event Type Single",
+            "pfat_append": "append",
+            "pfat_run_outside_loop": "0",
+            "rewrite_custom_slug": "event-types",
+            "show_in_menu": "1",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "event_type_details",
+                    "id": 273,
+                    "label": "Event Type Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "event_type_notes",
+                            "id": 274,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 0,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "gallery",
+                            "id": 499,
+                            "label": "Photos",
+                            "description": "Tag any images that belong to this item. The same image can be added to several items.",
+                            "weight": 1,
+                            "type": "file",
+                            "file_format_type": "multi",
+                            "file_uploader": "attachment",
+                            "file_type": "images",
+                            "file_add_button": "Add Photos"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "mfg",
+            "id": 1716,
+            "label": "Manufacturers",
+            "description": "",
+            "type": "taxonomy",
+            "storage": "table",
+            "label_singular": "Manufacturer",
+            "hierarchical": "0",
+            "public": "1",
+            "show_ui": "1",
+            "rewrite": "1",
+            "rewrite_with_front": "0",
+            "rewrite_slug": "manufacturer",
+            "show_admin_column": "1",
+            "built_in_post_types_modification": "1",
+            "show_in_menu": "1",
+            "groups": [
+                {
+                    "name": "more_fields",
+                    "label": "More Fields",
+                    "fields": [
+                        {
+                            "name": "mfg_url",
+                            "id": 1718,
+                            "label": "Website",
+                            "description": "The manufacturer home page. Set once here and every part from them links to it.",
+                            "weight": 0,
+                            "type": "website"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "modification",
+            "id": 28,
+            "label": "Modifications",
+            "description": "A single modification made to a vehicle. Not publicly viewable - shown via the vehicle page.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Modification",
+            "public": "0",
+            "show_ui": "1",
+            "publicly_queryable": "0",
+            "rest_enable": "0",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-admin-tools",
+            "menu_position": "6",
+            "has_archive": "0",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "1",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "1",
+            "exclude_from_search": "1",
+            "show_in_menu": "1",
+            "restrict_dynamic_features": "1",
+            "restricted_dynamic_features": [
+                "form"
+            ],
+            "restricted_dynamic_features_forms": [
+                "edit",
+                "add"
+            ],
+            "show_access_restricted_messages": "inherit",
+            "show_access_admin_notices": "inherit",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "built_in_taxonomies_mfg": "1",
+            "groups": [
+                {
+                    "name": "modification_details",
+                    "id": 29,
+                    "label": "Modification Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "mod_vehicle",
+                            "id": 172,
+                            "label": "Vehicle",
+                            "description": "Which vehicle this mod belongs to.",
+                            "weight": 0,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "vehicle",
+                            "pick_format_type": "multi",
+                            "pick_format_single": "dropdown",
+                            "required": "1",
+                            "pick_format_multi": "autocomplete",
+                            "pick_limit": "0"
+                        },
+                        {
+                            "name": "mod_part",
+                            "id": 173,
+                            "label": "Part",
+                            "description": "e.g. HVAC Delete Panel",
+                            "weight": 1,
+                            "type": "text"
+                        },
+                        {
+                            "name": "mod_mfg",
+                            "id": 1719,
+                            "label": "Manufacturer",
+                            "description": "Pick from the list, or add a new one.",
+                            "weight": 2,
+                            "type": "pick",
+                            "pick_object": "taxonomy",
+                            "pick_val": "mfg",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_allow_add_new": "1"
+                        },
+                        {
+                            "name": "mod_part_number",
+                            "id": 175,
+                            "label": "Part Number",
+                            "description": "",
+                            "weight": 3,
+                            "type": "text"
+                        },
+                        {
+                            "name": "mod_cost",
+                            "id": 177,
+                            "label": "Cost",
+                            "description": "",
+                            "weight": 5,
+                            "type": "currency",
+                            "currency_format_sign": "usd"
+                        },
+                        {
+                            "name": "mod_notes",
+                            "id": 178,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 6,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "mod_part_link",
+                            "id": 529,
+                            "label": "Part Link",
+                            "description": "Optional. Product page for this part.",
+                            "weight": 7,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "race_series",
+            "id": 275,
+            "label": "Race Series",
+            "description": "A points series run across a season.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Race Series",
+            "public": "1",
+            "show_ui": "1",
+            "publicly_queryable": "1",
+            "rest_enable": "1",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-awards",
+            "menu_position": "13",
+            "has_archive": "1",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "inherit",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "0",
+            "pfat_enable": "1",
+            "pfat_single": "Race Series Single",
+            "pfat_append": "append",
+            "pfat_run_outside_loop": "0",
+            "rewrite_custom_slug": "race-series",
+            "show_in_menu": "1",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "race_series_details",
+                    "id": 276,
+                    "label": "Race Series Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "series_full_name",
+                            "id": 277,
+                            "label": "Full Name",
+                            "description": "",
+                            "weight": 0,
+                            "type": "text"
+                        },
+                        {
+                            "name": "series_club",
+                            "id": 278,
+                            "label": "Club",
+                            "description": "Organising club, if any.",
+                            "weight": 1,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "club",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "series_website",
+                            "id": 279,
+                            "label": "Website",
+                            "description": "",
+                            "weight": 2,
+                            "type": "text"
+                        },
+                        {
+                            "name": "series_notes",
+                            "id": 280,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 3,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "gallery",
+                            "id": 500,
+                            "label": "Photos",
+                            "description": "Tag any images that belong to this item. The same image can be added to several items.",
+                            "weight": 4,
+                            "type": "file",
+                            "file_format_type": "multi",
+                            "file_uploader": "attachment",
+                            "file_type": "images",
+                            "file_add_button": "Add Photos"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "season_standing",
+            "id": 61,
+            "label": "Season Standings",
+            "description": "Season points standing. Not publicly viewable - shown via the vehicle page.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Season Standing",
+            "public": "0",
+            "show_ui": "1",
+            "publicly_queryable": "0",
+            "rest_enable": "0",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-awards",
+            "menu_position": "9",
+            "has_archive": "0",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "1",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "0",
+            "exclude_from_search": "1",
+            "show_in_menu": "1",
+            "restrict_dynamic_features": "1",
+            "restricted_dynamic_features": [
+                "form"
+            ],
+            "restricted_dynamic_features_forms": [
+                "edit",
+                "add"
+            ],
+            "show_access_restricted_messages": "inherit",
+            "show_access_admin_notices": "inherit",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "season_standing_details",
+                    "id": 62,
+                    "label": "Season Standing Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "standing_vehicle",
+                            "id": 63,
+                            "label": "Vehicle",
+                            "description": "",
+                            "weight": 0,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "vehicle",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "required": "1"
+                        },
+                        {
+                            "name": "standing_series",
+                            "id": 64,
+                            "label": "Race Series",
+                            "description": "",
+                            "weight": 1,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "race_series",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "standing_class",
+                            "id": 65,
+                            "label": "Class",
+                            "description": "e.g. Outlaw",
+                            "weight": 2,
+                            "type": "text"
+                        },
+                        {
+                            "name": "standing_season",
+                            "id": 66,
+                            "label": "Season",
+                            "description": "Year",
+                            "weight": 3,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "0",
+                            "number_max_length": "4",
+                            "number_format": "9999.99"
+                        },
+                        {
+                            "name": "standing_points",
+                            "id": 67,
+                            "label": "Points",
+                            "description": "",
+                            "weight": 4,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "0"
+                        },
+                        {
+                            "name": "standing_place",
+                            "id": 68,
+                            "label": "Overall Place",
+                            "description": "",
+                            "weight": 5,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "0"
+                        },
+                        {
+                            "name": "standing_notes",
+                            "id": 69,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 6,
+                            "type": "paragraph"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "race_result",
+            "id": 38,
+            "label": "Timeslips",
+            "description": "A single pass - one timeslip.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Timeslip",
+            "public": "1",
+            "show_ui": "1",
+            "publicly_queryable": "1",
+            "rest_enable": "1",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-media-text",
+            "menu_position": "7",
+            "has_archive": "1",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "inherit",
+            "_migrated_28": "1",
+            "pfat_enable": "1",
+            "pfat_single": "Timeslip Single",
+            "pfat_append": "append",
+            "pfat_run_outside_loop": "0",
+            "rewrite_custom_slug": "timeslip",
+            "built_in_taxonomies_mod_cat": "0",
+            "show_in_menu": "1",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "race_result_details",
+                    "id": 39,
+                    "label": "Timeslip Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "result_vehicle",
+                            "id": 40,
+                            "label": "Vehicle",
+                            "description": "",
+                            "weight": 0,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "vehicle",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "required": "1"
+                        },
+                        {
+                            "name": "result_date",
+                            "id": 41,
+                            "label": "Date",
+                            "description": "",
+                            "weight": 1,
+                            "type": "datetime",
+                            "datetime_type": "format",
+                            "datetime_format": "mdy",
+                            "datetime_time_type": "12",
+                            "datetime_time_format": "h_mma",
+                            "datetime_time_format_24": "hh_mm",
+                            "datetime_allow_empty": "1",
+                            "datetime_html5": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "result_track",
+                            "id": 42,
+                            "label": "Track",
+                            "description": "",
+                            "weight": 2,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "track",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "result_temp",
+                            "id": 319,
+                            "label": "Temp (F)",
+                            "description": "",
+                            "weight": 3,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "1"
+                        },
+                        {
+                            "name": "result_lane",
+                            "id": 48,
+                            "label": "Lane",
+                            "description": "",
+                            "weight": 4,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "result_da",
+                            "id": 256,
+                            "label": "Density Altitude (ft)",
+                            "description": "",
+                            "weight": 5,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_format": "i18n",
+                            "number_decimals": "0",
+                            "number_format_soft": "0",
+                            "number_decimal_handling": "none",
+                            "number_step": "1",
+                            "number_max_length": "12",
+                            "number_html5": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "result_dialin",
+                            "id": 321,
+                            "label": "Dial In",
+                            "description": "",
+                            "weight": 6,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "3"
+                        },
+                        {
+                            "name": "result_rt",
+                            "id": 322,
+                            "label": "Reaction Time (RT)",
+                            "description": "",
+                            "weight": 7,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "4"
+                        },
+                        {
+                            "name": "result_sixty",
+                            "id": 45,
+                            "label": "Sixty Foot",
+                            "description": "",
+                            "weight": 8,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "3"
+                        },
+                        {
+                            "name": "result_330",
+                            "id": 323,
+                            "label": "330 Foot",
+                            "description": "",
+                            "weight": 9,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "3"
+                        },
+                        {
+                            "name": "result_eighth_et",
+                            "id": 324,
+                            "label": "1\/8 ET",
+                            "description": "",
+                            "weight": 10,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "3"
+                        },
+                        {
+                            "name": "result_eighth_mph",
+                            "id": 325,
+                            "label": "1\/8 MPH",
+                            "description": "",
+                            "weight": 11,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "2"
+                        },
+                        {
+                            "name": "result_thousand",
+                            "id": 326,
+                            "label": "1000 Foot",
+                            "description": "",
+                            "weight": 12,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "3"
+                        },
+                        {
+                            "name": "result_et",
+                            "id": 46,
+                            "label": "1\/4 ET",
+                            "description": "",
+                            "weight": 13,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "3"
+                        },
+                        {
+                            "name": "result_mph",
+                            "id": 47,
+                            "label": "1\/4 MPH",
+                            "description": "",
+                            "weight": 14,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "2"
+                        },
+                        {
+                            "name": "result_win",
+                            "id": 327,
+                            "label": "Win\/Lose",
+                            "description": "",
+                            "weight": 15,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "win|Win\nlose|Lose\nbye|Bye\nna|N\/A"
+                        },
+                        {
+                            "name": "result_notes",
+                            "id": 49,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 16,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "result_event_type",
+                            "id": 298,
+                            "label": "Event Type",
+                            "description": "",
+                            "weight": 17,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "event_type",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "result_series",
+                            "id": 299,
+                            "label": "Race Series",
+                            "description": "",
+                            "weight": 18,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "race_series",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "result_club",
+                            "id": 300,
+                            "label": "Club",
+                            "description": "",
+                            "weight": 19,
+                            "type": "pick",
+                            "pick_object": "post_type",
+                            "pick_val": "club",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "result_event",
+                            "id": 43,
+                            "label": "Event",
+                            "description": "",
+                            "weight": 20,
+                            "type": "text"
+                        },
+                        {
+                            "name": "result_class",
+                            "id": 44,
+                            "label": "Class",
+                            "description": "",
+                            "weight": 21,
+                            "type": "text"
+                        },
+                        {
+                            "name": "result_image",
+                            "id": 862,
+                            "label": "Image",
+                            "description": "",
+                            "weight": 22,
+                            "type": "file",
+                            "file_format_type": "single",
+                            "file_uploader": "attachment",
+                            "file_type": "images",
+                            "file_attachment_tab": "upload",
+                            "file_attachment_current_post_only": "0",
+                            "file_upload_dir": "wp",
+                            "file_edit_title": "1",
+                            "file_show_edit_link": "0",
+                            "file_linked": "0",
+                            "file_limit": "0",
+                            "file_field_template": "rows",
+                            "file_add_button": "Add File",
+                            "file_modal_title": "Attach a file",
+                            "file_modal_add_button": "Add File",
+                            "file_wp_gallery_link": "file",
+                            "file_wp_gallery_columns": "3",
+                            "file_wp_gallery_size": "thumbnail",
+                            "file_auto_set_featured_image": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "track",
+            "id": 260,
+            "label": "Tracks",
+            "description": "A race track or venue.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Track",
+            "public": "1",
+            "show_ui": "1",
+            "publicly_queryable": "1",
+            "rest_enable": "1",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "supports_thumbnail": "1",
+            "menu_icon": "dashicons-location",
+            "menu_position": "10",
+            "has_archive": "1",
+            "rewrite": "1",
+            "hierarchical": "0",
+            "dynamic_features_allow": "inherit",
+            "_migrated_28": "1",
+            "built_in_taxonomies_mod_cat": "0",
+            "pfat_enable": "1",
+            "pfat_single": "Track Single",
+            "pfat_append": "append",
+            "pfat_run_outside_loop": "0",
+            "show_in_menu": "1",
+            "menu_location_custom": "edit.php?post_type=vehicle",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "track_details",
+                    "id": 261,
+                    "label": "Track Details",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "track_location",
+                            "id": 262,
+                            "label": "Location",
+                            "description": "Street address",
+                            "weight": 0,
+                            "type": "text"
+                        },
+                        {
+                            "name": "track_coords",
+                            "id": 336,
+                            "label": "Coordinates",
+                            "description": "lat,long",
+                            "weight": 1,
+                            "type": "text"
+                        },
+                        {
+                            "name": "track_status",
+                            "id": 263,
+                            "label": "Status",
+                            "description": "",
+                            "weight": 2,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "open|Open\nclosed|Closed\nunknown|Unknown"
+                        },
+                        {
+                            "name": "track_elevation",
+                            "id": 264,
+                            "label": "Elevation (ft)",
+                            "description": "Used by the DA calculator.",
+                            "weight": 3,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "0",
+                            "number_format": "9999.99"
+                        },
+                        {
+                            "name": "track_length",
+                            "id": 265,
+                            "label": "Track Length",
+                            "description": "",
+                            "weight": 4,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "quarter|1\/4 Mile\neighth|1\/8 Mile\nother|Other",
+                            "pick_format_multi": "list",
+                            "pick_display_format_multi": "default",
+                            "pick_display_format_separator": ", ",
+                            "pick_allow_add_new": "1",
+                            "pick_taggable": "0",
+                            "pick_show_icon": "1",
+                            "pick_show_edit_link": "1",
+                            "pick_show_view_link": "1",
+                            "pick_limit": "0",
+                            "pick_user_role": "Administrator",
+                            "pick_sync_taxonomy": "0",
+                            "pick_sync_taxonomy_hide_taxonomy_ui": "0",
+                            "pick_post_status": "publish",
+                            "pick_post_author": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "track_radio",
+                            "id": 432,
+                            "label": "Radio Station",
+                            "description": "Trackside FM frequency, e.g. 102.1 FM",
+                            "weight": 5,
+                            "type": "text"
+                        },
+                        {
+                            "name": "track_website",
+                            "id": 266,
+                            "label": "Website",
+                            "description": "",
+                            "weight": 6,
+                            "type": "text"
+                        },
+                        {
+                            "name": "track_facebook",
+                            "id": 337,
+                            "label": "Facebook",
+                            "description": "",
+                            "weight": 7,
+                            "type": "text"
+                        },
+                        {
+                            "name": "track_notes",
+                            "id": 267,
+                            "label": "Notes",
+                            "description": "",
+                            "weight": 8,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "gallery",
+                            "id": 497,
+                            "label": "Photos",
+                            "description": "Tag any images that belong to this item. The same image can be added to several items.",
+                            "weight": 9,
+                            "type": "file",
+                            "file_format_type": "multi",
+                            "file_uploader": "attachment",
+                            "file_type": "images",
+                            "file_add_button": "Add Photos"
+                        },
+                        {
+                            "name": "track_length_other",
+                            "id": 860,
+                            "label": "Track Length (Other)",
+                            "description": "Describe the layout when Track Length is Other, e.g. autocross course or half mile.",
+                            "weight": 10,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "1",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0",
+                            "conditional_logic": {
+                                "action": "show",
+                                "logic": "any",
+                                "rules": [
+                                    {
+                                        "field": "track_length",
+                                        "compare": "=",
+                                        "value": "other"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "vehicle",
+            "id": 6,
+            "label": "Vehicles",
+            "description": "A vehicle in the collection - project cars, race cars, daily drivers.",
+            "type": "post_type",
+            "storage": "meta",
+            "label_singular": "Vehicle",
+            "public": "1",
+            "show_ui": "1",
+            "publicly_queryable": "1",
+            "dynamic_features_allow": "inherit",
+            "rest_enable": "1",
+            "supports_title": "1",
+            "supports_editor": "0",
+            "_migrated_28": "1",
+            "supports_thumbnail": "1",
+            "supports_comments": "1",
+            "supports_custom_fields": "1",
+            "menu_icon": "dashicons-dashboard",
+            "menu_position": "5",
+            "has_archive": "0",
+            "rewrite": "1",
+            "rewrite_with_front": "1",
+            "hierarchical": "0",
+            "pfat_enable": "1",
+            "pfat_single": "Vehicle Single",
+            "pfat_append": "append",
+            "pfat_run_outside_loop": "0",
+            "built_in_taxonomies_mod_cat": "0",
+            "supports_quick_edit": "1",
+            "show_in_menu": "1",
+            "menu_name": "The Garage",
+            "show_in_nav_menus": "1",
+            "show_in_admin_bar": "1",
+            "groups": [
+                {
+                    "name": "more_fields",
+                    "id": 7,
+                    "label": "Vehicle Identity",
+                    "description": "",
+                    "weight": 0,
+                    "fields": [
+                        {
+                            "name": "year",
+                            "id": 154,
+                            "label": "Year",
+                            "description": "Model year, e.g. 2002",
+                            "weight": 0,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_decimals": "0",
+                            "number_format": "9999.99",
+                            "number_max_length": "4"
+                        },
+                        {
+                            "name": "make",
+                            "id": 155,
+                            "label": "Make",
+                            "description": "e.g. Pontiac, Chevrolet",
+                            "weight": 1,
+                            "type": "text"
+                        },
+                        {
+                            "name": "model",
+                            "id": 156,
+                            "label": "Model",
+                            "description": "e.g. TransAm, Silverado",
+                            "weight": 2,
+                            "type": "text"
+                        },
+                        {
+                            "name": "nickname",
+                            "id": 157,
+                            "label": "Nickname",
+                            "description": "e.g. Dark Phoenix",
+                            "weight": 3,
+                            "type": "text"
+                        },
+                        {
+                            "name": "tagline",
+                            "id": 348,
+                            "label": "Tagline",
+                            "description": "Short description, e.g. The daily",
+                            "weight": 4,
+                            "type": "text"
+                        },
+                        {
+                            "name": "ownership_status",
+                            "id": 158,
+                            "label": "Ownership Status",
+                            "description": "",
+                            "weight": 5,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "owned|Currently Owned\r\nprevious|Previously Owned\r\nsold|Sold\r\nsponsor_current|Sponsor - Current\r\nsponsor|Sponsor - Previous\r\nwanted|Wanted\r\nother|Other",
+                            "pick_format_multi": "list",
+                            "pick_display_format_multi": "default",
+                            "pick_display_format_separator": ", ",
+                            "pick_allow_add_new": "1",
+                            "pick_taggable": "0",
+                            "pick_show_icon": "1",
+                            "pick_show_edit_link": "1",
+                            "pick_show_view_link": "1",
+                            "pick_limit": "0",
+                            "pick_user_role": "Administrator",
+                            "pick_sync_taxonomy": "0",
+                            "pick_sync_taxonomy_hide_taxonomy_ui": "0",
+                            "pick_post_status": "publish",
+                            "pick_post_author": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "display_order",
+                            "id": 518,
+                            "label": "Display Order",
+                            "description": "Higher numbers appear first within each section. Leave blank and the vehicle sorts by name at the bottom.",
+                            "weight": 6,
+                            "type": "number",
+                            "number_format_type": "number",
+                            "number_format": "i18n",
+                            "number_decimals": "0",
+                            "number_format_soft": "0",
+                            "number_decimal_handling": "none",
+                            "number_step": "1",
+                            "number_max_length": "12",
+                            "number_html5": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "vin",
+                            "id": 159,
+                            "label": "VIN",
+                            "description": "Optional",
+                            "weight": 7,
+                            "type": "text"
+                        },
+                        {
+                            "name": "color",
+                            "id": 160,
+                            "label": "Color",
+                            "description": "",
+                            "weight": 8,
+                            "type": "text"
+                        },
+                        {
+                            "name": "weight_lbs",
+                            "id": 161,
+                            "label": "Curb Weight",
+                            "description": "Number only, in pounds.",
+                            "weight": 9,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "overview",
+                            "id": 349,
+                            "label": "Overview",
+                            "description": "Longer write-up.",
+                            "weight": 10,
+                            "type": "paragraph"
+                        }
+                    ]
+                },
+                {
+                    "name": "vehicle_drivetrain",
+                    "id": 9,
+                    "label": "Powertrain",
+                    "description": "",
+                    "weight": 1,
+                    "fields": [
+                        {
+                            "name": "engine_type",
+                            "id": 163,
+                            "label": "Engine Type",
+                            "description": "",
+                            "weight": 0,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "v8|V8\nv6|V6\ni3|Inline-3\ni4|Inline-4\ni6|Inline-6\nv10|V10\nv12|V12\nrotary|Rotary\nelectric|Electric",
+                            "pick_format_multi": "list",
+                            "pick_display_format_multi": "default",
+                            "pick_display_format_separator": ", ",
+                            "pick_allow_add_new": "1",
+                            "pick_taggable": "0",
+                            "pick_show_icon": "1",
+                            "pick_show_edit_link": "1",
+                            "pick_show_view_link": "1",
+                            "pick_limit": "0",
+                            "pick_user_role": "Administrator",
+                            "pick_sync_taxonomy": "0",
+                            "pick_sync_taxonomy_hide_taxonomy_ui": "0",
+                            "pick_post_status": "publish",
+                            "pick_post_author": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "engine_detail",
+                            "id": 164,
+                            "label": "Engine Detail",
+                            "description": "e.g. LS1 5.7L",
+                            "weight": 1,
+                            "type": "text"
+                        },
+                        {
+                            "name": "horsepower",
+                            "id": 347,
+                            "label": "Horsepower",
+                            "description": "Number only. Choose advertised or measured alongside.",
+                            "weight": 2,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "hp_type",
+                            "id": 1673,
+                            "label": "Horsepower Type",
+                            "description": "",
+                            "weight": 3,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_custom": "bhp|Advertised (bhp)\nwhp|Measured (whp)",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown"
+                        },
+                        {
+                            "name": "torque",
+                            "id": 871,
+                            "label": "Torque",
+                            "description": "Number only, in lb-ft.",
+                            "weight": 4,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "fuel_type",
+                            "id": 162,
+                            "label": "Fuel Type",
+                            "description": "",
+                            "weight": 5,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "unleaded|Unleaded\npremium|Premium\ne85|E85\nflex_fuel|Flex-Fuel\ndiesel|Diesel\nrace_gas|Race Gas\nmethanol|Methanol\nhybrid|Hybrid\nelectric|Electric",
+                            "pick_format_multi": "list",
+                            "pick_display_format_multi": "default",
+                            "pick_display_format_separator": ", ",
+                            "pick_allow_add_new": "1",
+                            "pick_taggable": "0",
+                            "pick_show_icon": "1",
+                            "pick_show_edit_link": "1",
+                            "pick_show_view_link": "1",
+                            "pick_limit": "0",
+                            "pick_user_role": "Administrator",
+                            "pick_sync_taxonomy": "0",
+                            "pick_sync_taxonomy_hide_taxonomy_ui": "0",
+                            "pick_post_status": "publish",
+                            "pick_post_author": "0",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        },
+                        {
+                            "name": "drivetrain_type",
+                            "id": 165,
+                            "label": "Drivetrain Type",
+                            "description": "",
+                            "weight": 6,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "rwd|Rear Wheel Drive (RWD)\nfwd|Front Wheel Drive (FWD)\nawd|All Wheel Drive (AWD)\n4wd|Four Wheel Drive (4WD)"
+                        },
+                        {
+                            "name": "transmission_type",
+                            "id": 166,
+                            "label": "Transmission Type",
+                            "description": "",
+                            "weight": 7,
+                            "type": "pick",
+                            "pick_object": "custom-simple",
+                            "pick_format_type": "single",
+                            "pick_format_single": "dropdown",
+                            "pick_custom": "automatic|Automatic\nmanual|Manual\ndct|Dual Clutch\ncvt|CVT"
+                        },
+                        {
+                            "name": "transmission_detail",
+                            "id": 167,
+                            "label": "Transmission Detail",
+                            "description": "e.g. 4L60E",
+                            "weight": 8,
+                            "type": "text"
+                        },
+                        {
+                            "name": "rear_gear",
+                            "id": 168,
+                            "label": "Final Drive Ratio",
+                            "description": "e.g. 3.42",
+                            "weight": 9,
+                            "type": "text",
+                            "text_allowed_html_tags": "strong em a ul ol li b i",
+                            "text_max_length": "255",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "default_evaluate_tags": "0",
+                            "default_empty_fields": "0",
+                            "roles_allowed": "administrator",
+                            "revisions_revision_field": "0",
+                            "enable_conditional_logic": "0",
+                            "conditional_logic_save_value": "0",
+                            "rest_pick_response": "array",
+                            "rest_pick_depth": "1",
+                            "required": "0"
+                        }
+                    ]
+                },
+                {
+                    "name": "vehicle_notes",
+                    "id": 10,
+                    "label": "Partsbin, Wishlist & Photos",
+                    "description": "",
+                    "weight": 2,
+                    "fields": [
+                        {
+                            "name": "partsbin",
+                            "id": 169,
+                            "label": "Partsbin",
+                            "description": "Parts on hand, not yet installed. One per line.",
+                            "weight": 0,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "wishlist",
+                            "id": 170,
+                            "label": "Wishlist",
+                            "description": "Parts and work still wanted. One per line.",
+                            "weight": 1,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "external_links",
+                            "id": 171,
+                            "label": "Links",
+                            "description": "One per line, as Title | URL.",
+                            "weight": 2,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "videos",
+                            "id": 1636,
+                            "label": "Videos",
+                            "description": "One per line, as Title | URL. Paste a YouTube link or the URL of a video uploaded to the Media Library.",
+                            "weight": 3,
+                            "type": "paragraph"
+                        },
+                        {
+                            "name": "gallery",
+                            "id": 501,
+                            "label": "Photos",
+                            "description": "Tag any images that belong to this vehicle. The same image can be added to several items.",
+                            "weight": 4,
+                            "type": "file",
+                            "file_format_type": "multi",
+                            "file_uploader": "attachment",
+                            "file_type": "images",
+                            "file_add_button": "Add Photos"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "templates": [
+        {
+            "name": "Club Single",
+            "uri": "",
+            "code": "<style>\r\n.dr-ref{--dr-red:#e01b24;--dr-bg:#141416;--dr-panel:#1c1c20;--dr-line:#2e2e34;--dr-txt:#e8e8ea;--dr-dim:#9a9aa2;\r\n max-width:960px;margin:2rem auto;background:var(--dr-bg);color:var(--dr-txt);padding:2.5rem clamp(1rem,4vw,3rem);\r\n border-radius:10px;font-size:15px;line-height:1.55}\r\n.dr-ref h3{margin:2em 0 .7em;padding-bottom:.35em;color:#fff;font-size:1.1rem;letter-spacing:.03em;\r\n text-transform:uppercase;border-bottom:2px solid var(--dr-red)}\r\n.dr-ref h3:first-of-type{margin-top:0}\r\n.dr-ref table{width:100%;border-collapse:collapse;background:var(--dr-panel);border-radius:6px;overflow:hidden;margin-bottom:.5em}\r\n.dr-ref th,.dr-ref td{padding:.6em .9em;text-align:left;border-bottom:1px solid var(--dr-line);vertical-align:top}\r\n.dr-ref tbody tr:last-child td{border-bottom:none}\r\n.dr-spec th{width:190px;background:#232328;color:var(--dr-dim);font-weight:600;font-size:.85rem}\r\n.dr-ref thead th{background:#000;color:var(--dr-red);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em}\r\n.dr-ref a{color:var(--dr-red);text-decoration:none}\r\n.dr-ref a:hover{text-decoration:underline}\r\n.dr-notes{white-space:pre-line;background:var(--dr-panel);padding:1.1em 1.3em;border-left:3px solid var(--dr-red);border-radius:4px}\r\n\r\n.wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child){display:none}\r\n.wp-block-breadcrumbs a{text-decoration:none;color:var(--dr-dim)}\r\n.wp-block-breadcrumbs a:hover{color:var(--dr-red)}\r\n\r\nfigure.wp-block-post-featured-image{text-align:center;line-height:0}\r\nfigure.wp-block-post-featured-image img{max-height:500px !important;width:auto !important;max-width:100% !important;height:auto !important;aspect-ratio:auto !important;object-fit:contain !important;display:inline-block;border-radius:8px}\r\n\r\n.dr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:.5em}\r\n.dr-photo{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-photo:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-photo img{width:100%;height:100%;object-fit:cover;display:block;max-height:none!important}\r\n.dr-photos:empty{display:none}\r\n.dr-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:99999;cursor:zoom-out;padding:2rem}\r\n.dr-lightbox img{max-width:95vw;max-height:92vh;width:auto;height:auto;border-radius:6px;box-shadow:0 10px 60px rgba(0,0,0,.6);max-height:92vh!important}\r\n.dr-lb-close{position:absolute;top:1rem;right:1.5rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;opacity:.75}\r\n.dr-lb-close:hover{opacity:1}\r\n<\/style>\r\n<div class=\"dr-ref\">\r\n<h3>Club<\/h3>\r\n<table class=\"dr-spec\">\r\n<tr><th>Website<\/th><td>{@club_website}<\/td><\/tr>\r\n<\/table>\r\n<h3>Notes<\/h3>\r\n<div class=\"dr-notes\">{@club_notes}<\/div>\r\n\r\n<h3>Photos<\/h3>\r\n<div class=\"dr-photos\">[each gallery]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"{@post_title}\"><\/a>[\/each]<\/div>\r\n\r\n<h3>Race Series<\/h3>\r\n<table>\r\n<thead><tr><th>Series<\/th><th>Full Name<\/th><\/tr><\/thead>\r\n<tbody>\r\n[pods name=\"race_series\" where=\"series_club.ID = {@ID}\" limit=\"-1\" template=\"Race Series Row\"]\r\n<\/tbody>\r\n<\/table>\r\n<\/div>\r\n<script>\r\n(function(){\r\nvar SEL='.dr-vehicle,.dr-track,.dr-ref,.dr-slip,.dr-result';\r\nvar RE=\/https?:\\\/\\\/[^\\s<>]+\/g;\r\nfunction strip(u){ while(u.length && \/[.,;:!?)]\/.test(u.slice(-1))) u=u.slice(0,-1); return u; }\r\ndocument.querySelectorAll(SEL).forEach(function(root){\r\nvar w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);\r\nvar list=[],n;\r\nwhile(n=w.nextNode()){\r\nif(n.nodeValue && n.nodeValue.indexOf(String.fromCharCode(104,116,116,112))>-1){\r\nvar p=n.parentNode, skip=false;\r\nwhile(p && p!==root){ var tn=p.nodeName; if(tn==='A'||tn==='SCRIPT'||tn==='STYLE'){skip=true;break;} p=p.parentNode; }\r\nif(!skip) list.push(n); } }\r\nlist.forEach(function(t){\r\nvar s=t.nodeValue, frag=document.createDocumentFragment(), last=0, m, found=false;\r\nRE.lastIndex=0;\r\nwhile((m=RE.exec(s))!==null){\r\nfound=true;\r\nif(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));\r\nvar url=strip(m[0]);\r\nvar a=document.createElement('a');\r\na.href=url; a.target=String.fromCharCode(95)+String.fromCharCode(98,108,97,110,107); a.rel=String.fromCharCode(110,111,111,112,101,110,101,114); a.textContent=url;\r\nfrag.appendChild(a);\r\nlast=m.index+url.length;\r\n}\r\nif(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));\r\nif(found) t.parentNode.replaceChild(frag,t);\r\n});\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLB) return; window.__drLB=1;\r\nvar ov=null;\r\nfunction shut(){ if(ov){ ov.parentNode.removeChild(ov); ov=null; document.removeEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape') shut(); }\r\ndocument.addEventListener('click',function(e){\r\nvar a=e.target && e.target.closest ? e.target.closest('.dr-photo') : null;\r\nif(!a) return;\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox';\r\nvar im=document.createElement('img'); im.src=a.getAttribute('href'); var t=a.querySelector('img'); if(t) im.alt=t.getAttribute('alt')||'';\r\nov.appendChild(im);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.setAttribute('aria-label','Close'); b.textContent=String.fromCharCode(215); ov.appendChild(b);\r\nov.addEventListener('click',shut);\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey);\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drTidy){ return; }\r\nwindow.__drTidy=1;\r\nfunction txt(el){ return el.textContent.replace(\/\\u00a0\/g,\" \").replace(\/\\s+\/g,\" \").trim(); }\r\nfunction hasStuff(el){\r\nif(el.tagName==='TABLE'){\r\nvar rows=el.querySelectorAll('tbody tr');\r\nvar live=0;\r\nfor(var i=0;i<rows.length;i++){\r\nif(rows[i].getAttribute(\"data-dr-hidden\")!==\"1\"){ live++; }\r\n}\r\nif(live>0){ return true; }\r\nreturn false;\r\n}\r\nif(el.querySelector){\r\nif(el.querySelector(\"img,a,iframe,video\")){ return true; }\r\n}\r\nif(txt(el).length>0){ return true; }\r\nreturn false;\r\n}\r\nfunction run(){\r\nvar i,j;\r\nvar specRows=document.querySelectorAll('table.dr-specs tr, table.dr-spec tr');\r\nfor(i=0;i<specRows.length;i++){\r\nvar tr=specRows[i];\r\nvar td=tr.querySelector('td');\r\nif(!td){ continue; }\r\nvar empty=false;\r\nif(txt(td).length===0){\r\nif(!td.querySelector(\"img,a,iframe\")){ empty=true; }\r\n}\r\nif(empty){ tr.setAttribute(\"data-dr-hidden\",\"1\"); tr.style.display=\"none\"; }\r\n}\r\nvar heads=document.querySelectorAll('.dr-vehicle h3, .dr-track h3, .dr-ref h3');\r\nfor(i=0;i<heads.length;i++){\r\nvar h=heads[i]; var block=[]; var n=h.nextElementSibling;\r\nwhile(n){ if(n.tagName==='H3'){ break; } block.push(n); n=n.nextElementSibling; }\r\nvar keep=false;\r\nfor(j=0;j<block.length;j++){ if(hasStuff(block[j])){ keep=true; break; } }\r\nif(!keep){\r\nh.style.display=\"none\";\r\nfor(j=0;j<block.length;j++){ block[j].style.display=\"none\"; }\r\n}\r\n}\r\n}\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }\r\n})();\r\n<\/script>",
+            "id": 400,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194066:1",
+            "_wp_old_date": [
+                "2026-08-16",
+                "2026-08-17"
+            ]
+        },
+        {
+            "name": "Dyno Run Row",
+            "uri": "",
+            "code": "<tr><td>{@dyno_date}<\/td><td>{@dyno_shop}<\/td><td>{@dyno_hp}<\/td><td>{@dyno_torque}<\/td><td>{@dyno_notes}<\/td><td class=\"dr-thumb\">[each dyno_file]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"\"><\/a>[\/each]<\/td><\/tr>",
+            "id": 150,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787238339:1"
+        },
+        {
+            "name": "Event Type Single",
+            "uri": "",
+            "code": "<style>\r\n.dr-ref{--dr-red:#e01b24;--dr-bg:#141416;--dr-panel:#1c1c20;--dr-line:#2e2e34;--dr-txt:#e8e8ea;--dr-dim:#9a9aa2;\r\n max-width:960px;margin:2rem auto;background:var(--dr-bg);color:var(--dr-txt);padding:2.5rem clamp(1rem,4vw,3rem);\r\n border-radius:10px;font-size:15px;line-height:1.55}\r\n.dr-ref h3{margin:2em 0 .7em;padding-bottom:.35em;color:#fff;font-size:1.1rem;letter-spacing:.03em;\r\n text-transform:uppercase;border-bottom:2px solid var(--dr-red)}\r\n.dr-ref h3:first-of-type{margin-top:0}\r\n.dr-ref table{width:100%;border-collapse:collapse;background:var(--dr-panel);border-radius:6px;overflow:hidden;margin-bottom:.5em}\r\n.dr-ref th,.dr-ref td{padding:.6em .9em;text-align:left;border-bottom:1px solid var(--dr-line);vertical-align:top}\r\n.dr-ref tbody tr:last-child td{border-bottom:none}\r\n.dr-spec th{width:190px;background:#232328;color:var(--dr-dim);font-weight:600;font-size:.85rem}\r\n.dr-ref thead th{background:#000;color:var(--dr-red);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em}\r\n.dr-ref a{color:var(--dr-red);text-decoration:none}\r\n.dr-ref a:hover{text-decoration:underline}\r\n.dr-notes{white-space:pre-line;background:var(--dr-panel);padding:1.1em 1.3em;border-left:3px solid var(--dr-red);border-radius:4px}\r\n\r\n.wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child){display:none}\r\n.wp-block-breadcrumbs a{text-decoration:none;color:var(--dr-dim)}\r\n.wp-block-breadcrumbs a:hover{color:var(--dr-red)}\r\n\r\nfigure.wp-block-post-featured-image{text-align:center;line-height:0}\r\nfigure.wp-block-post-featured-image img{max-height:500px !important;width:auto !important;max-width:100% !important;height:auto !important;aspect-ratio:auto !important;object-fit:contain !important;display:inline-block;border-radius:8px}\r\n\r\n.dr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:.5em}\r\n.dr-photo{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-photo:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-photo img{width:100%;height:100%;object-fit:cover;display:block;max-height:none!important}\r\n.dr-photos:empty{display:none}\r\n.dr-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:99999;cursor:zoom-out;padding:2rem}\r\n.dr-lightbox img{max-width:95vw;max-height:92vh;width:auto;height:auto;border-radius:6px;box-shadow:0 10px 60px rgba(0,0,0,.6);max-height:92vh!important}\r\n.dr-lb-close{position:absolute;top:1rem;right:1.5rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;opacity:.75}\r\n.dr-lb-close:hover{opacity:1}\r\n<\/style>\r\n<div class=\"dr-ref\">\r\n<h3>Notes<\/h3>\r\n<div class=\"dr-notes\">{@event_type_notes}<\/div>\r\n\r\n<h3>Photos<\/h3>\r\n<div class=\"dr-photos\">[each gallery]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"{@post_title}\"><\/a>[\/each]<\/div>\r\n<\/div>\r\n<script>\r\n(function(){\r\nvar SEL='.dr-vehicle,.dr-track,.dr-ref,.dr-slip,.dr-result';\r\nvar RE=\/https?:\\\/\\\/[^\\s<>]+\/g;\r\nfunction strip(u){ while(u.length && \/[.,;:!?)]\/.test(u.slice(-1))) u=u.slice(0,-1); return u; }\r\ndocument.querySelectorAll(SEL).forEach(function(root){\r\nvar w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);\r\nvar list=[],n;\r\nwhile(n=w.nextNode()){\r\nif(n.nodeValue && n.nodeValue.indexOf(String.fromCharCode(104,116,116,112))>-1){\r\nvar p=n.parentNode, skip=false;\r\nwhile(p && p!==root){ var tn=p.nodeName; if(tn==='A'||tn==='SCRIPT'||tn==='STYLE'){skip=true;break;} p=p.parentNode; }\r\nif(!skip) list.push(n); } }\r\nlist.forEach(function(t){\r\nvar s=t.nodeValue, frag=document.createDocumentFragment(), last=0, m, found=false;\r\nRE.lastIndex=0;\r\nwhile((m=RE.exec(s))!==null){\r\nfound=true;\r\nif(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));\r\nvar url=strip(m[0]);\r\nvar a=document.createElement('a');\r\na.href=url; a.target=String.fromCharCode(95)+String.fromCharCode(98,108,97,110,107); a.rel=String.fromCharCode(110,111,111,112,101,110,101,114); a.textContent=url;\r\nfrag.appendChild(a);\r\nlast=m.index+url.length;\r\n}\r\nif(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));\r\nif(found) t.parentNode.replaceChild(frag,t);\r\n});\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLB) return; window.__drLB=1;\r\nvar ov=null;\r\nfunction shut(){ if(ov){ ov.parentNode.removeChild(ov); ov=null; document.removeEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape') shut(); }\r\ndocument.addEventListener('click',function(e){\r\nvar a=e.target && e.target.closest ? e.target.closest('.dr-photo') : null;\r\nif(!a) return;\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox';\r\nvar im=document.createElement('img'); im.src=a.getAttribute('href'); var t=a.querySelector('img'); if(t) im.alt=t.getAttribute('alt')||'';\r\nov.appendChild(im);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.setAttribute('aria-label','Close'); b.textContent=String.fromCharCode(215); ov.appendChild(b);\r\nov.addEventListener('click',shut);\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey);\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drTidy){ return; }\r\nwindow.__drTidy=1;\r\nfunction txt(el){ return el.textContent.replace(\/\\u00a0\/g,\" \").replace(\/\\s+\/g,\" \").trim(); }\r\nfunction hasStuff(el){\r\nif(el.tagName==='TABLE'){\r\nvar rows=el.querySelectorAll('tbody tr');\r\nvar live=0;\r\nfor(var i=0;i<rows.length;i++){\r\nif(rows[i].getAttribute(\"data-dr-hidden\")!==\"1\"){ live++; }\r\n}\r\nif(live>0){ return true; }\r\nreturn false;\r\n}\r\nif(el.querySelector){\r\nif(el.querySelector(\"img,a,iframe,video\")){ return true; }\r\n}\r\nif(txt(el).length>0){ return true; }\r\nreturn false;\r\n}\r\nfunction run(){\r\nvar i,j;\r\nvar specRows=document.querySelectorAll('table.dr-specs tr, table.dr-spec tr');\r\nfor(i=0;i<specRows.length;i++){\r\nvar tr=specRows[i];\r\nvar td=tr.querySelector('td');\r\nif(!td){ continue; }\r\nvar empty=false;\r\nif(txt(td).length===0){\r\nif(!td.querySelector(\"img,a,iframe\")){ empty=true; }\r\n}\r\nif(empty){ tr.setAttribute(\"data-dr-hidden\",\"1\"); tr.style.display=\"none\"; }\r\n}\r\nvar heads=document.querySelectorAll('.dr-vehicle h3, .dr-track h3, .dr-ref h3');\r\nfor(i=0;i<heads.length;i++){\r\nvar h=heads[i]; var block=[]; var n=h.nextElementSibling;\r\nwhile(n){ if(n.tagName==='H3'){ break; } block.push(n); n=n.nextElementSibling; }\r\nvar keep=false;\r\nfor(j=0;j<block.length;j++){ if(hasStuff(block[j])){ keep=true; break; } }\r\nif(!keep){\r\nh.style.display=\"none\";\r\nfor(j=0;j<block.length;j++){ block[j].style.display=\"none\"; }\r\n}\r\n}\r\n}\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }\r\n})();\r\n<\/script>",
+            "id": 402,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194066:1",
+            "_wp_old_date": [
+                "2026-08-16",
+                "2026-08-17"
+            ]
+        },
+        {
+            "name": "Modification Row",
+            "uri": "",
+            "code": "<div class=\"dr-mod\" data-cat=\"{@mod_cat}\"><span class=\"dr-mfr\" data-href=\"{@mfg.mfg_url}\">{@mfg.name}<\/span><span class=\"dr-part\" data-href=\"{@mod_part_link}\">{@mod_part}<\/span><\/div>",
+            "id": 144,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194067:1",
+            "_wp_old_date": "2026-08-17"
+        },
+        {
+            "name": "Race Series Row",
+            "uri": "",
+            "code": "<tr><td><a href=\"{@permalink}\">{@post_title}<\/a><\/td><td>{@series_full_name}<\/td><\/tr>",
+            "id": 396,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194065:1"
+        },
+        {
+            "name": "Race Series Single",
+            "uri": "",
+            "code": "<style>\r\n.dr-ref{--dr-red:#e01b24;--dr-bg:#141416;--dr-panel:#1c1c20;--dr-line:#2e2e34;--dr-txt:#e8e8ea;--dr-dim:#9a9aa2;\r\n max-width:960px;margin:2rem auto;background:var(--dr-bg);color:var(--dr-txt);padding:2.5rem clamp(1rem,4vw,3rem);\r\n border-radius:10px;font-size:15px;line-height:1.55}\r\n.dr-ref h3{margin:2em 0 .7em;padding-bottom:.35em;color:#fff;font-size:1.1rem;letter-spacing:.03em;\r\n text-transform:uppercase;border-bottom:2px solid var(--dr-red)}\r\n.dr-ref h3:first-of-type{margin-top:0}\r\n.dr-ref table{width:100%;border-collapse:collapse;background:var(--dr-panel);border-radius:6px;overflow:hidden;margin-bottom:.5em}\r\n.dr-ref th,.dr-ref td{padding:.6em .9em;text-align:left;border-bottom:1px solid var(--dr-line);vertical-align:top}\r\n.dr-ref tbody tr:last-child td{border-bottom:none}\r\n.dr-spec th{width:190px;background:#232328;color:var(--dr-dim);font-weight:600;font-size:.85rem}\r\n.dr-ref thead th{background:#000;color:var(--dr-red);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em}\r\n.dr-ref a{color:var(--dr-red);text-decoration:none}\r\n.dr-ref a:hover{text-decoration:underline}\r\n.dr-notes{white-space:pre-line;background:var(--dr-panel);padding:1.1em 1.3em;border-left:3px solid var(--dr-red);border-radius:4px}\r\n\r\n.wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child){display:none}\r\n.wp-block-breadcrumbs a{text-decoration:none;color:var(--dr-dim)}\r\n.wp-block-breadcrumbs a:hover{color:var(--dr-red)}\r\n\r\nfigure.wp-block-post-featured-image{text-align:center;line-height:0}\r\nfigure.wp-block-post-featured-image img{max-height:500px !important;width:auto !important;max-width:100% !important;height:auto !important;aspect-ratio:auto !important;object-fit:contain !important;display:inline-block;border-radius:8px}\r\n\r\n.dr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:.5em}\r\n.dr-photo{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-photo:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-photo img{width:100%;height:100%;object-fit:cover;display:block;max-height:none!important}\r\n.dr-photos:empty{display:none}\r\n.dr-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:99999;cursor:zoom-out;padding:2rem}\r\n.dr-lightbox img{max-width:95vw;max-height:92vh;width:auto;height:auto;border-radius:6px;box-shadow:0 10px 60px rgba(0,0,0,.6);max-height:92vh!important}\r\n.dr-lb-close{position:absolute;top:1rem;right:1.5rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;opacity:.75}\r\n.dr-lb-close:hover{opacity:1}\r\n<\/style>\r\n<div class=\"dr-ref\">\r\n<h3>Series<\/h3>\r\n<table class=\"dr-spec\">\r\n<tr><th>Full Name<\/th><td>{@series_full_name}<\/td><\/tr>\r\n<tr><th>Club<\/th><td>{@series_club}<\/td><\/tr>\r\n<tr><th>Website<\/th><td>{@series_website}<\/td><\/tr>\r\n<\/table>\r\n<h3>Notes<\/h3>\r\n<div class=\"dr-notes\">{@series_notes}<\/div>\r\n\r\n<h3>Photos<\/h3>\r\n<div class=\"dr-photos\">[each gallery]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"{@post_title}\"><\/a>[\/each]<\/div>\r\n\r\n<h3>Season Standings<\/h3>\r\n<table>\r\n<thead><tr><th>Season<\/th><th>Vehicle<\/th><th>Class<\/th><th>Points<\/th><th>Place<\/th><\/tr><\/thead>\r\n<tbody>\r\n[pods name=\"season_standing\" where=\"standing_series.ID = {@ID}\" orderby=\"standing_season.meta_value ASC\" limit=\"-1\" template=\"Season Standing Row (Series)\"]\r\n<\/tbody>\r\n<\/table>\r\n<\/div>\r\n<script>\r\n(function(){\r\nvar SEL='.dr-vehicle,.dr-track,.dr-ref,.dr-slip,.dr-result';\r\nvar RE=\/https?:\\\/\\\/[^\\s<>]+\/g;\r\nfunction strip(u){ while(u.length && \/[.,;:!?)]\/.test(u.slice(-1))) u=u.slice(0,-1); return u; }\r\ndocument.querySelectorAll(SEL).forEach(function(root){\r\nvar w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);\r\nvar list=[],n;\r\nwhile(n=w.nextNode()){\r\nif(n.nodeValue && n.nodeValue.indexOf(String.fromCharCode(104,116,116,112))>-1){\r\nvar p=n.parentNode, skip=false;\r\nwhile(p && p!==root){ var tn=p.nodeName; if(tn==='A'||tn==='SCRIPT'||tn==='STYLE'){skip=true;break;} p=p.parentNode; }\r\nif(!skip) list.push(n); } }\r\nlist.forEach(function(t){\r\nvar s=t.nodeValue, frag=document.createDocumentFragment(), last=0, m, found=false;\r\nRE.lastIndex=0;\r\nwhile((m=RE.exec(s))!==null){\r\nfound=true;\r\nif(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));\r\nvar url=strip(m[0]);\r\nvar a=document.createElement('a');\r\na.href=url; a.target=String.fromCharCode(95)+String.fromCharCode(98,108,97,110,107); a.rel=String.fromCharCode(110,111,111,112,101,110,101,114); a.textContent=url;\r\nfrag.appendChild(a);\r\nlast=m.index+url.length;\r\n}\r\nif(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));\r\nif(found) t.parentNode.replaceChild(frag,t);\r\n});\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLB) return; window.__drLB=1;\r\nvar ov=null;\r\nfunction shut(){ if(ov){ ov.parentNode.removeChild(ov); ov=null; document.removeEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape') shut(); }\r\ndocument.addEventListener('click',function(e){\r\nvar a=e.target && e.target.closest ? e.target.closest('.dr-photo') : null;\r\nif(!a) return;\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox';\r\nvar im=document.createElement('img'); im.src=a.getAttribute('href'); var t=a.querySelector('img'); if(t) im.alt=t.getAttribute('alt')||'';\r\nov.appendChild(im);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.setAttribute('aria-label','Close'); b.textContent=String.fromCharCode(215); ov.appendChild(b);\r\nov.addEventListener('click',shut);\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey);\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drTidy){ return; }\r\nwindow.__drTidy=1;\r\nfunction txt(el){ return el.textContent.replace(\/\\u00a0\/g,\" \").replace(\/\\s+\/g,\" \").trim(); }\r\nfunction hasStuff(el){\r\nif(el.tagName==='TABLE'){\r\nvar rows=el.querySelectorAll('tbody tr');\r\nvar live=0;\r\nfor(var i=0;i<rows.length;i++){\r\nif(rows[i].getAttribute(\"data-dr-hidden\")!==\"1\"){ live++; }\r\n}\r\nif(live>0){ return true; }\r\nreturn false;\r\n}\r\nif(el.querySelector){\r\nif(el.querySelector(\"img,a,iframe,video\")){ return true; }\r\n}\r\nif(txt(el).length>0){ return true; }\r\nreturn false;\r\n}\r\nfunction run(){\r\nvar i,j;\r\nvar specRows=document.querySelectorAll('table.dr-specs tr, table.dr-spec tr');\r\nfor(i=0;i<specRows.length;i++){\r\nvar tr=specRows[i];\r\nvar td=tr.querySelector('td');\r\nif(!td){ continue; }\r\nvar empty=false;\r\nif(txt(td).length===0){\r\nif(!td.querySelector(\"img,a,iframe\")){ empty=true; }\r\n}\r\nif(empty){ tr.setAttribute(\"data-dr-hidden\",\"1\"); tr.style.display=\"none\"; }\r\n}\r\nvar heads=document.querySelectorAll('.dr-vehicle h3, .dr-track h3, .dr-ref h3');\r\nfor(i=0;i<heads.length;i++){\r\nvar h=heads[i]; var block=[]; var n=h.nextElementSibling;\r\nwhile(n){ if(n.tagName==='H3'){ break; } block.push(n); n=n.nextElementSibling; }\r\nvar keep=false;\r\nfor(j=0;j<block.length;j++){ if(hasStuff(block[j])){ keep=true; break; } }\r\nif(!keep){\r\nh.style.display=\"none\";\r\nfor(j=0;j<block.length;j++){ block[j].style.display=\"none\"; }\r\n}\r\n}\r\n}\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }\r\n})();\r\n<\/script>",
+            "id": 404,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194066:1",
+            "_wp_old_date": [
+                "2026-08-16",
+                "2026-08-17"
+            ]
+        },
+        {
+            "name": "Season Standing Row",
+            "uri": "",
+            "code": "<tr><td>{@standing_series}<\/td><td>{@standing_class}<\/td><td>{@standing_season}<\/td><td>{@standing_points}<\/td><td>{@standing_place}<\/td><\/tr>",
+            "id": 146,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194068:1"
+        },
+        {
+            "name": "Season Standing Row (Series)",
+            "uri": "",
+            "code": "<tr><td>{@standing_season}<\/td><td>{@standing_vehicle}<\/td><td>{@standing_class}<\/td><td>{@standing_points}<\/td><td>{@standing_place}<\/td><\/tr>",
+            "id": 398,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194065:1"
+        },
+        {
+            "name": "Timeslip Best Eighth",
+            "uri": "",
+            "code": "<tr><th class=\"dr-bestlbl\">Best 1\/8 Mile<\/th><td class=\"dr-dateonly\">{@result_date}<\/td><td>{@result_track}<\/td><td>{@result_sixty}<\/td><td class=\"dr-val dr-bestval\" data-dist=\"1\/8\">{@result_eighth_et}<\/td><td class=\"dr-val\" data-dist=\"1\/8\">{@result_eighth_mph}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 1642,
+            "_edit_lock": "1787230465:1",
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ]
+        },
+        {
+            "name": "Timeslip Best Quarter",
+            "uri": "",
+            "code": "<tr><th class=\"dr-bestlbl\">Best 1\/4 Mile<\/th><td class=\"dr-dateonly\">{@result_date}<\/td><td>{@result_track}<\/td><td>{@result_sixty}<\/td><td class=\"dr-val dr-bestval\" data-dist=\"1\/4\">{@result_et}<\/td><td class=\"dr-val\" data-dist=\"1\/4\">{@result_mph}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 1643,
+            "_edit_lock": "1787230466:1",
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ]
+        },
+        {
+            "name": "Timeslip Best Sixty",
+            "uri": "",
+            "code": "<tr><th class=\"dr-bestlbl\">Best 60 ft<\/th><td class=\"dr-dateonly\">{@result_date}<\/td><td>{@result_track}<\/td><td class=\"dr-bestval\">{@result_sixty}<\/td><td class=\"dr-pick\" data-q=\"{@result_et}\" data-e=\"{@result_eighth_et}\"><\/td><td class=\"dr-pick\" data-q=\"{@result_mph}\" data-e=\"{@result_eighth_mph}\"><\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 1641,
+            "_edit_lock": "1787230464:1",
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ]
+        },
+        {
+            "name": "Timeslip Row",
+            "uri": "",
+            "code": "<tr><td>{@result_date}<\/td><td>{@result_track}<\/td><td>{@result_sixty}<\/td><td>{@result_eighth_et}<\/td><td>{@result_eighth_mph}<\/td><td>{@result_et}<\/td><td>{@result_mph}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 148,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194067:1",
+            "_wp_old_date": "2026-08-16"
+        },
+        {
+            "name": "Timeslip Row (All)",
+            "uri": "",
+            "code": "<tr data-veh=\"{@result_vehicle.post_name}\"><td>{@result_date}<\/td><td class=\"dr-vehcell\" data-nick=\"{@result_vehicle.nickname}\">{@result_vehicle}<\/td><td>{@result_track}<\/td><td>{@result_sixty}<\/td><td>{@result_eighth_et}<\/td><td>{@result_eighth_mph}<\/td><td>{@result_et}<\/td><td>{@result_mph}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 1648
+        },
+        {
+            "name": "Timeslip Row (Track 1\/8)",
+            "uri": "",
+            "code": "<tr><td>{@result_date}<\/td><td>{@result_vehicle}<\/td><td>{@result_da}<\/td><td>{@result_rt}<\/td><td>{@result_eighth_et}<\/td><td>{@result_eighth_mph}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 524,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787238347:1",
+            "_wp_old_date": "2026-08-17"
+        },
+        {
+            "name": "Timeslip Row (Track Other)",
+            "uri": "",
+            "code": "<tr><td>{@result_date}<\/td><td>{@result_vehicle}<\/td><td>{@result_event}<\/td><td>{@result_class}<\/td><td>{@result_notes}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details<\/a><\/td><\/tr>",
+            "id": 526,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787238347:1",
+            "_wp_old_date": "2026-08-17"
+        },
+        {
+            "name": "Timeslip Row (Track)",
+            "uri": "",
+            "code": "<tr><td>{@result_date}<\/td><td>{@result_vehicle}<\/td><td>{@result_da}<\/td><td>{@result_rt}<\/td><td>{@result_et}<\/td><td>{@result_mph}<\/td><td><a class=\"dr-detail\" href=\"{@permalink}\">Details &rsaquo;<\/a><\/td><\/tr>",
+            "id": 388,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787238338:1"
+        },
+        {
+            "name": "Timeslip Single",
+            "uri": "",
+            "code": "<style>\r\n.dr-slip{--dr-red:#e01b24;--dr-bg:#141416;--dr-panel:#1c1c20;--dr-line:#2e2e34;--dr-txt:#e8e8ea;--dr-dim:#9a9aa2;\r\n max-width:960px;margin:2rem auto;background:var(--dr-bg);color:var(--dr-txt);padding:2.5rem clamp(1rem,4vw,3rem);\r\n border-radius:10px;font-size:15px;line-height:1.55}\r\n.dr-slip h3{margin:2em 0 .7em;padding-bottom:.35em;color:#fff;font-size:1.1rem;letter-spacing:.03em;\r\n text-transform:uppercase;border-bottom:2px solid var(--dr-red)}\r\n.dr-slip h3:first-of-type{margin-top:0}\r\n.dr-slip table{width:100%;border-collapse:collapse;background:var(--dr-panel);border-radius:6px;overflow:hidden;margin-bottom:.5em}\r\n.dr-slip th,.dr-slip td{padding:.6em .9em;text-align:left;border-bottom:1px solid var(--dr-line);vertical-align:top}\r\n.dr-slip tbody tr:last-child td{border-bottom:none}\r\n.dr-head th{width:190px;background:#232328;color:var(--dr-dim);font-weight:600;font-size:.85rem}\r\n.dr-slip a{color:var(--dr-red);text-decoration:none}\r\n.dr-slip a:hover{text-decoration:underline}\r\n.dr-inc{table-layout:fixed}\r\n.dr-inc thead th{background:#000;color:var(--dr-red);font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:.7em .3em}\r\n.dr-inc tbody td{font-size:1.25rem;font-weight:700;color:#fff;text-align:center;padding:.75em .3em;border-bottom:none}\r\n.dr-outcome{font-size:1.6rem;font-weight:700;color:#fff;background:var(--dr-panel);padding:.7em 1em;border-left:4px solid var(--dr-red);border-radius:6px}\r\n.dr-notes{white-space:pre-line;background:var(--dr-panel);padding:1.1em 1.3em;border-left:3px solid var(--dr-red);border-radius:4px}\r\n@media(max-width:700px){.dr-inc thead th{font-size:.55rem}.dr-inc tbody td{font-size:.95rem}}\r\n\r\n.wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child){display:none}\r\n.wp-block-breadcrumbs a{text-decoration:none;color:var(--dr-dim)}\r\n.wp-block-breadcrumbs a:hover{color:var(--dr-red)}\r\n\r\nfigure.wp-block-post-featured-image{text-align:center;line-height:0}\r\nfigure.wp-block-post-featured-image img{max-height:500px !important;width:auto !important;max-width:100% !important;height:auto !important;aspect-ratio:auto !important;object-fit:contain !important;display:inline-block;border-radius:8px}\r\n.dr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:.5em}\r\n.dr-photo{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-photo:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-photo img{width:100%;height:100%;object-fit:cover;display:block;max-height:none!important}\r\n.dr-photos:empty{display:none}\r\n.dr-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:99999;cursor:zoom-out;padding:2rem}\r\n.dr-lightbox img{max-width:95vw;width:auto;height:auto;border-radius:6px;max-height:92vh!important}\r\n.dr-lb-close{position:absolute;top:1rem;right:1.5rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;opacity:.75}\r\n.dr-uom{color:var(--dr-dim);font-size:.85em;margin-left:.12em}\r\n<\/style>\r\n<div class=\"dr-slip\">\r\n\r\n<h3>Run<\/h3>\r\n<table class=\"dr-head\">\r\n<tr><th>Vehicle<\/th><td>{@result_vehicle}<\/td><\/tr>\r\n<tr><th>Date<\/th><td>{@result_date}<\/td><\/tr>\r\n<tr><th>Track<\/th><td>{@result_track}<\/td><\/tr>\r\n<tr><th>Temp<\/th><td class=\"dr-unit\" data-unit=\"F\">{@result_temp}<\/td><\/tr>\r\n<tr><th>Lane<\/th><td>{@result_lane}<\/td><\/tr>\r\n<tr><th>Density Altitude<\/th><td class=\"dr-unit\" data-unit=\"ft\">{@result_da}<\/td><\/tr>\r\n<tr><th>Dial In<\/th><td>{@result_dialin}<\/td><\/tr>\r\n<\/table>\r\n\r\n<h3>Increments<\/h3>\r\n<table class=\"dr-inc\">\r\n<thead><tr><th>RT<\/th><th>60 ft<\/th><th>330 ft<\/th><th>1\/8 ET<\/th><th>1\/8 MPH<\/th><th>1000 ft<\/th><th>1\/4 ET<\/th><th>1\/4 MPH<\/th><\/tr><\/thead>\r\n<tbody><tr>\r\n<td>{@result_rt}<\/td><td>{@result_sixty}<\/td><td>{@result_330}<\/td><td>{@result_eighth_et}<\/td>\r\n<td>{@result_eighth_mph}<\/td><td>{@result_thousand}<\/td><td>{@result_et}<\/td><td>{@result_mph}<\/td>\r\n<\/tr><\/tbody>\r\n<\/table>\r\n\r\n<h3>Result<\/h3>\r\n<div class=\"dr-outcome\">{@result_win}<\/div>\r\n\r\n<h3>Image<\/h3>\r\n<div class=\"dr-photos\">[each result_image]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"{@post_title}\"><\/a>[\/each]<\/div>\r\n<h3>Notes<\/h3>\r\n<div class=\"dr-notes\">{@result_notes}<\/div>\r\n\r\n<h3>Event<\/h3>\r\n<table class=\"dr-head\">\r\n<tr><th>Event Type<\/th><td>{@result_event_type}<\/td><\/tr>\r\n<tr><th>Race Series<\/th><td>{@result_series}<\/td><\/tr>\r\n<tr><th>Club<\/th><td>{@result_club}<\/td><\/tr>\r\n<tr><th>Event<\/th><td>{@result_event}<\/td><\/tr>\r\n<tr><th>Class<\/th><td>{@result_class}<\/td><\/tr>\r\n<\/table>\r\n\r\n<\/div>\r\n<script>\r\n(function(){\r\nvar SEL='.dr-vehicle,.dr-track,.dr-ref,.dr-slip,.dr-result';\r\nvar RE=\/https?:\\\/\\\/[^\\s<>]+\/g;\r\nfunction strip(u){ while(u.length && \/[.,;:!?)]\/.test(u.slice(-1))) u=u.slice(0,-1); return u; }\r\ndocument.querySelectorAll(SEL).forEach(function(root){\r\nvar w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);\r\nvar list=[],n;\r\nwhile(n=w.nextNode()){\r\nif(n.nodeValue && n.nodeValue.indexOf(String.fromCharCode(104,116,116,112))>-1){\r\nvar p=n.parentNode, skip=false;\r\nwhile(p && p!==root){ var tn=p.nodeName; if(tn==='A'||tn==='SCRIPT'||tn==='STYLE'){skip=true;break;} p=p.parentNode; }\r\nif(!skip) list.push(n); } }\r\nlist.forEach(function(t){\r\nvar s=t.nodeValue, frag=document.createDocumentFragment(), last=0, m, found=false;\r\nRE.lastIndex=0;\r\nwhile((m=RE.exec(s))!==null){\r\nfound=true;\r\nif(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));\r\nvar url=strip(m[0]);\r\nvar a=document.createElement('a');\r\na.href=url; a.target=String.fromCharCode(95)+String.fromCharCode(98,108,97,110,107); a.rel=String.fromCharCode(110,111,111,112,101,110,101,114); a.textContent=url;\r\nfrag.appendChild(a);\r\nlast=m.index+url.length;\r\n}\r\nif(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));\r\nif(found) t.parentNode.replaceChild(frag,t);\r\n});\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLB){ return; } window.__drLB=1;\r\nvar ov=null;\r\nfunction shut(){ if(ov){ ov.parentNode.removeChild(ov); ov=null; document.removeEventListener(\"keydown\",onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape'){ shut(); } }\r\ndocument.addEventListener('click',function(e){\r\nvar a=e.target && e.target.closest ? e.target.closest('.dr-photo') : null;\r\nif(!a){ return; }\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button){ return; }\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox';\r\nvar im=document.createElement('img'); im.src=a.getAttribute('href');\r\nov.appendChild(im);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.textContent=String.fromCharCode(215); ov.appendChild(b);\r\nov.addEventListener('click',shut);\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener('keydown',onKey);\r\n});\r\n})();\r\n<\/script>\r\n\r\n<script>\r\n(function(){\r\nif(window.__drSlipTidy){ return; } window.__drSlipTidy=1;\r\nfunction txt(el){ return el.textContent.replace(\/\\u00a0\/g,' ').replace(\/\\s+\/g,' ').trim(); }\r\nfunction has(el){\r\nif(el.getAttribute){ if(el.getAttribute('data-dr-hidden')==='1'){ return false; } }\r\nif(el.tagName==='TABLE'){\r\nvar rows=el.querySelectorAll('tr'); var live=0;\r\nfor(var i=0;i<rows.length;i++){\r\nif(rows[i].parentNode.tagName==='THEAD'){ continue; }\r\nif(rows[i].getAttribute('data-dr-hidden')!=='1'){ live++; }\r\n}\r\nreturn live>0;\r\n}\r\nif(el.querySelector){ if(el.querySelector('img,a,iframe,video')){ return true; } }\r\nreturn txt(el).length>0;\r\n}\r\nfunction doUnits(){\r\nvar els=document.querySelectorAll('.dr-unit');\r\nfor(var i=0;i<els.length;i++){\r\nvar el=els[i]; if(el.getAttribute('data-dr-done')){ continue; } el.setAttribute('data-dr-done','1');\r\nvar txt=el.textContent.replace(\/\\u00a0\/g,' ').replace(\/\\s+\/g,' ').trim();\r\nif(!txt){ continue; }\r\nif(!\/[0-9]\\s*$\/.test(txt)){ continue; }\r\nvar u=el.getAttribute('data-unit')||'';\r\nif(!u){ continue; }\r\nif(u==='F'){ u=String.fromCharCode(176)+'F'; }\r\nvar s=document.createElement('span'); s.className='dr-uom'; s.textContent=u;\r\nel.textContent=txt; el.appendChild(document.createTextNode(' ')); el.appendChild(s);\r\n}\r\n}\r\nfunction run(){\r\ndoUnits();\r\nvar roots=document.querySelectorAll('.dr-slip');\r\nfor(var r=0;r<roots.length;r++){\r\nvar root=roots[r], i, j;\r\nvar rows=root.querySelectorAll('table.dr-head tr');\r\nfor(i=0;i<rows.length;i++){\r\nvar td=rows[i].querySelector('td'); if(!td){ continue; }\r\nif(txt(td).length===0){\r\nif(!td.querySelector('img,a,iframe')){ rows[i].setAttribute('data-dr-hidden','1'); rows[i].style.display='none'; }\r\n}\r\n}\r\nvar incs=root.querySelectorAll('table.dr-inc');\r\nfor(i=0;i<incs.length;i++){\r\nvar tbl=incs[i];\r\nvar heads=tbl.querySelectorAll('thead th');\r\nvar body=tbl.querySelectorAll('tbody tr');\r\nvar kept=0;\r\nfor(var c=0;c<heads.length;c++){\r\nvar used=false;\r\nfor(var b=0;b<body.length;b++){\r\nvar cell=body[b].children[c];\r\nif(cell){ if(txt(cell).length>0){ used=true; break; } }\r\n}\r\nif(used){ kept++; continue; }\r\nheads[c].style.display='none';\r\nfor(var b2=0;b2<body.length;b2++){ var cc=body[b2].children[c]; if(cc){ cc.style.display='none'; } }\r\n}\r\nif(kept===0){ tbl.setAttribute('data-dr-hidden','1'); tbl.style.display='none'; }\r\n}\r\nvar hs=root.querySelectorAll('h3');\r\nfor(i=0;i<hs.length;i++){\r\nvar h3=hs[i], block=[], n=h3.nextElementSibling;\r\nwhile(n){ if(n.tagName==='H3'){ break; } block.push(n); n=n.nextElementSibling; }\r\nvar keep=false;\r\nfor(j=0;j<block.length;j++){ if(has(block[j])){ keep=true; break; } }\r\nif(!keep){ h3.style.display='none'; for(j=0;j<block.length;j++){ block[j].style.display='none'; } }\r\n}\r\n}\r\n}\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }\r\n})();\r\n<\/script>",
+            "id": 302,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787238437:1",
+            "_wp_old_date": [
+                "2026-08-16",
+                "2026-08-17"
+            ]
+        },
+        {
+            "name": "Track Single",
+            "uri": "",
+            "code": "<style>\r\n.dr-track{--dr-red:#e01b24;--dr-bg:#141416;--dr-panel:#1c1c20;--dr-line:#2e2e34;--dr-txt:#e8e8ea;--dr-dim:#9a9aa2;\r\n max-width:960px;margin:2rem auto;background:var(--dr-bg);color:var(--dr-txt);padding:2.5rem clamp(1rem,4vw,3rem);\r\n border-radius:10px;font-size:15px;line-height:1.55}\r\n.dr-track h3{margin:2em 0 .7em;padding-bottom:.35em;color:#fff;font-size:1.1rem;letter-spacing:.03em;\r\n text-transform:uppercase;border-bottom:2px solid var(--dr-red)}\r\n.dr-track h3:first-of-type{margin-top:0}\r\n.dr-track table{width:100%;border-collapse:collapse;background:var(--dr-panel);border-radius:6px;overflow:hidden;margin-bottom:.5em}\r\n.dr-track th,.dr-track td{padding:.6em .9em;text-align:left;border-bottom:1px solid var(--dr-line);vertical-align:top}\r\n.dr-track tbody tr:last-child td{border-bottom:none}\r\n.dr-spec th{width:190px;background:#232328;color:var(--dr-dim);font-weight:600;font-size:.85rem}\r\n.dr-track thead th{background:#000;color:var(--dr-red);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em}\r\n.dr-track a{color:var(--dr-red);text-decoration:none}\r\n.dr-track a:hover{text-decoration:underline}\r\n.dr-notes{white-space:pre-line;background:var(--dr-panel);padding:1.1em 1.3em;border-left:3px solid var(--dr-red);border-radius:4px}\r\n\r\n.wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child){display:none}\r\n.wp-block-breadcrumbs a{text-decoration:none;color:var(--dr-dim)}\r\n.wp-block-breadcrumbs a:hover{color:var(--dr-red)}\r\n\r\nfigure.wp-block-post-featured-image{text-align:center;line-height:0}\r\nfigure.wp-block-post-featured-image img{max-height:500px !important;width:auto !important;max-width:100% !important;height:auto !important;aspect-ratio:auto !important;object-fit:contain !important;display:inline-block;border-radius:8px}\r\n\r\n.dr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:.5em}\r\n.dr-photo{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-photo:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-photo img{width:100%;height:100%;object-fit:cover;display:block;max-height:none!important}\r\n.dr-photos:empty{display:none}\r\n.dr-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:99999;cursor:zoom-out;padding:2rem}\r\n.dr-lightbox img{max-width:95vw;max-height:92vh;width:auto;height:auto;border-radius:6px;box-shadow:0 10px 60px rgba(0,0,0,.6);max-height:92vh!important}\r\n.dr-lb-close{position:absolute;top:1rem;right:1.5rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;opacity:.75}\r\n.dr-lb-close:hover{opacity:1}\r\n<\/style>\r\n<div class=\"dr-track\">\r\n\r\n<h3>Track Information<\/h3>\r\n<table class=\"dr-spec\">\r\n<tr><th>Location<\/th><td>{@track_location}<\/td><\/tr>\r\n<tr><th>Coordinates<\/th><td>[if track_coords]<a href=\"https:\/\/www.google.com\/maps\/search\/?api=1&query={@track_coords}\" target=\"_blank\" rel=\"noopener\">{@track_coords}<\/a>[\/if]<\/td><\/tr>\r\n<tr><th>Elevation<\/th><td>[if track_elevation]{@track_elevation} ft[\/if]<\/td><\/tr>\r\n<tr><th>Track Length<\/th><td>{@track_length} {@track_length_other}<\/td><\/tr>\r\n<tr><th>Radio<\/th><td>[if track_radio]{@track_radio}[\/if]<\/td><\/tr>\r\n<tr><th>Status<\/th><td>{@track_status}<\/td><\/tr>\r\n<tr><th>Website<\/th><td>{@track_website}<\/td><\/tr>\r\n<tr><th>Facebook<\/th><td>{@track_facebook}<\/td><\/tr>\r\n<\/table>\r\n\r\n<h3>Notes<\/h3>\r\n<div class=\"dr-notes\">{@track_notes}<\/div>\r\n\r\n\r\n<h3>Photos<\/h3>\r\n<div class=\"dr-photos\">[each gallery]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"{@post_title}\"><\/a>[\/each]<\/div>\r\n\r\n<h3>Timeslips at this Track<\/h3>\r\n[if track_length=\"eighth\"]\r\n<table>\r\n<thead><tr><th>Date<\/th><th>Vehicle<\/th><th>DA (ft)<\/th><th>RT<\/th><th>1\/8 ET<\/th><th>1\/8 MPH<\/th><th><\/th><\/tr><\/thead>\r\n<tbody>[pods name=\"race_result\" where=\"result_track.ID = {@ID}\" orderby=\"result_date.meta_value DESC\" limit=\"-1\" template=\"Timeslip Row (Track 1\/8)\"]<\/tbody>\r\n<\/table>\r\n[\/if]\r\n[if track_length=\"quarter\"]\r\n<table>\r\n<thead><tr><th>Date<\/th><th>Vehicle<\/th><th>DA (ft)<\/th><th>RT<\/th><th>1\/4 ET<\/th><th>1\/4 MPH<\/th><th><\/th><\/tr><\/thead>\r\n<tbody>[pods name=\"race_result\" where=\"result_track.ID = {@ID}\" orderby=\"result_date.meta_value DESC\" limit=\"-1\" template=\"Timeslip Row (Track)\"]<\/tbody>\r\n<\/table>\r\n[\/if]\r\n[if track_length=\"other\"]\r\n<table>\r\n<thead><tr><th>Date<\/th><th>Vehicle<\/th><th>Event<\/th><th>Class<\/th><th>Notes<\/th><th><\/th><\/tr><\/thead>\r\n<tbody>[pods name=\"race_result\" where=\"result_track.ID = {@ID}\" orderby=\"result_date.meta_value DESC\" limit=\"-1\" template=\"Timeslip Row (Track Other)\"]<\/tbody>\r\n<\/table>\r\n[\/if]\r\n\r\n<\/div>\r\n<script>\r\n(function(){\r\nvar SEL='.dr-vehicle,.dr-track,.dr-ref,.dr-slip,.dr-result';\r\nvar RE=\/https?:\\\/\\\/[^\\s<>]+\/g;\r\nfunction strip(u){ while(u.length && \/[.,;:!?)]\/.test(u.slice(-1))) u=u.slice(0,-1); return u; }\r\ndocument.querySelectorAll(SEL).forEach(function(root){\r\nvar w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);\r\nvar list=[],n;\r\nwhile(n=w.nextNode()){\r\nif(n.nodeValue && n.nodeValue.indexOf(String.fromCharCode(104,116,116,112))>-1){\r\nvar p=n.parentNode, skip=false;\r\nwhile(p && p!==root){ var tn=p.nodeName; if(tn==='A'||tn==='SCRIPT'||tn==='STYLE'){skip=true;break;} p=p.parentNode; }\r\nif(!skip) list.push(n); } }\r\nlist.forEach(function(t){\r\nvar s=t.nodeValue, frag=document.createDocumentFragment(), last=0, m, found=false;\r\nRE.lastIndex=0;\r\nwhile((m=RE.exec(s))!==null){\r\nfound=true;\r\nif(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));\r\nvar url=strip(m[0]);\r\nvar a=document.createElement('a');\r\na.href=url; a.target=String.fromCharCode(95)+String.fromCharCode(98,108,97,110,107); a.rel=String.fromCharCode(110,111,111,112,101,110,101,114); a.textContent=url;\r\nfrag.appendChild(a);\r\nlast=m.index+url.length;\r\n}\r\nif(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));\r\nif(found) t.parentNode.replaceChild(frag,t);\r\n});\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLB) return; window.__drLB=1;\r\nvar ov=null;\r\nfunction shut(){ if(ov){ ov.parentNode.removeChild(ov); ov=null; document.removeEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape') shut(); }\r\ndocument.addEventListener('click',function(e){\r\nvar a=e.target && e.target.closest ? e.target.closest('.dr-photo') : null;\r\nif(!a) return;\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox';\r\nvar im=document.createElement('img'); im.src=a.getAttribute('href'); var t=a.querySelector('img'); if(t) im.alt=t.getAttribute('alt')||'';\r\nov.appendChild(im);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.setAttribute('aria-label','Close'); b.textContent=String.fromCharCode(215); ov.appendChild(b);\r\nov.addEventListener('click',shut);\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey);\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drTidy){ return; }\r\nwindow.__drTidy=1;\r\nfunction txt(el){ return el.textContent.replace(\/\\u00a0\/g,\" \").replace(\/\\s+\/g,\" \").trim(); }\r\nfunction hasStuff(el){\r\nif(el.tagName==='TABLE'){\r\nvar rows=el.querySelectorAll('tbody tr');\r\nvar live=0;\r\nfor(var i=0;i<rows.length;i++){\r\nif(rows[i].getAttribute(\"data-dr-hidden\")!==\"1\"){ live++; }\r\n}\r\nif(live>0){ return true; }\r\nreturn false;\r\n}\r\nif(el.querySelector){\r\nif(el.querySelector(\"img,a,iframe,video\")){ return true; }\r\n}\r\nif(txt(el).length>0){ return true; }\r\nreturn false;\r\n}\r\nfunction run(){\r\nvar i,j;\r\nvar specRows=document.querySelectorAll('table.dr-specs tr, table.dr-spec tr');\r\nfor(i=0;i<specRows.length;i++){\r\nvar tr=specRows[i];\r\nvar td=tr.querySelector('td');\r\nif(!td){ continue; }\r\nvar empty=false;\r\nif(txt(td).length===0){\r\nif(!td.querySelector(\"img,a,iframe\")){ empty=true; }\r\n}\r\nif(empty){ tr.setAttribute(\"data-dr-hidden\",\"1\"); tr.style.display=\"none\"; }\r\n}\r\nvar heads=document.querySelectorAll('.dr-vehicle h3, .dr-track h3, .dr-ref h3');\r\nfor(i=0;i<heads.length;i++){\r\nvar h=heads[i]; var block=[]; var n=h.nextElementSibling;\r\nwhile(n){ if(n.tagName==='H3'){ break; } block.push(n); n=n.nextElementSibling; }\r\nvar keep=false;\r\nfor(j=0;j<block.length;j++){ if(hasStuff(block[j])){ keep=true; break; } }\r\nif(!keep){\r\nh.style.display=\"none\";\r\nfor(j=0;j<block.length;j++){ block[j].style.display=\"none\"; }\r\n}\r\n}\r\n}\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }\r\n})();\r\n<\/script>",
+            "id": 390,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787238437:1",
+            "_wp_old_date": [
+                "2026-08-16",
+                "2026-08-17"
+            ]
+        },
+        {
+            "name": "Vehicle Card",
+            "uri": "",
+            "code": "<a class=\"dr-card\" href=\"{@permalink}\">\r\n<span class=\"dr-card-photo\" style=\"background-image:url('{@post_thumbnail_url.medium_large}')\"><\/span>\r\n<span class=\"dr-card-body\">\r\n<span class=\"dr-card-name\" data-nick=\"{@nickname}\">{@post_title}<\/span>\r\n<span class=\"dr-card-ymm\">{@year} {@make} {@model}<\/span>\r\n<span class=\"dr-card-spec\">{@engine_type} &middot; {@drivetrain_type} &middot; {@transmission_type}<\/span>\r\n<span class=\"dr-card-status\">{@ownership_status}<\/span>\r\n<\/span>\r\n<\/a>",
+            "id": 239,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787194067:1"
+        },
+        {
+            "name": "Vehicle Single",
+            "uri": "",
+            "code": "<style>\r\n.dr-vehicle.alignwide{max-width:100%;margin-left:auto;margin-right:auto}\r\n.dr-vehicle{--dr-red:#e01b24;--dr-bg:#141416;--dr-panel:#1c1c20;--dr-line:#2e2e34;--dr-txt:#e8e8ea;--dr-dim:#9a9aa2;\r\n background:var(--dr-bg);color:var(--dr-txt);padding:2.5rem clamp(1rem,4vw,3rem);margin:2rem 0;border-radius:10px;\r\n font-size:15px;line-height:1.55;box-shadow:0 2px 30px rgba(0,0,0,.25)}\r\n.dr-vehicle h3{margin:2.2em 0 .8em;padding-bottom:.35em;color:#fff;font-size:1.25rem;letter-spacing:.02em;\r\n text-transform:uppercase;border-bottom:2px solid var(--dr-red)}\r\n.dr-vehicle h3:first-of-type{margin-top:0}\r\n.dr-vehicle table{width:100%;border-collapse:collapse;margin-bottom:.5em;background:var(--dr-panel);border-radius:6px;overflow:hidden}\r\n.dr-vehicle th,.dr-vehicle td{padding:.6em .9em;text-align:left;border-bottom:1px solid var(--dr-line);vertical-align:top;color:var(--dr-txt)}\r\n.dr-vehicle tbody tr:last-child td{border-bottom:none}\r\n.dr-vehicle thead th{background:#000;color:var(--dr-red);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700}\r\n.dr-specs th{width:200px;background:#232328;color:var(--dr-dim);font-weight:600;font-size:.85rem}\r\n.dr-vehicle tbody tr:hover{background:#26262c}\r\n.dr-notes{white-space:pre-line;background:var(--dr-panel);padding:1.1em 1.3em;border-left:3px solid var(--dr-red);\r\n border-radius:4px;color:var(--dr-txt);font-size:.95rem}\r\n.dr-cat{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dr-red);white-space:nowrap;font-weight:700}\r\n.dr-vehicle table:empty,.dr-vehicle tbody:empty{display:none}\r\n@media(max-width:640px){.dr-vehicle{padding:1.5rem 1rem}.dr-specs th{width:auto}.dr-vehicle th,.dr-vehicle td{padding:.45em .5em;font-size:.85rem}}\r\n\r\n.wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child){display:none}\r\n.wp-block-breadcrumbs a{text-decoration:none;color:var(--dr-dim)}\r\n.wp-block-breadcrumbs a:hover{color:var(--dr-red)}\r\n.dr-vehicle a.dr-detail{color:var(--dr-red);text-decoration:none;font-weight:600;white-space:nowrap}\r\n.dr-vehicle a.dr-detail:hover{text-decoration:underline}\r\n\r\nfigure.wp-block-post-featured-image{text-align:center;line-height:0}\r\nfigure.wp-block-post-featured-image img{max-height:500px !important;width:auto !important;max-width:100% !important;height:auto !important;aspect-ratio:auto !important;object-fit:contain !important;display:inline-block;border-radius:8px}\r\n\r\n.dr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:.5em}\r\n.dr-photo{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-photo:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-photo img{width:100%;height:100%;object-fit:cover;display:block;max-height:none!important}\r\n.dr-photos:empty{display:none}\r\n.dr-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;z-index:99999;cursor:zoom-out;padding:2rem}\r\n.dr-lightbox img{max-width:95vw;max-height:92vh;width:auto;height:auto;border-radius:6px;box-shadow:0 10px 60px rgba(0,0,0,.6);max-height:92vh!important}\r\n.dr-lb-close{position:absolute;top:1rem;right:1.5rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer;opacity:.75}\r\n.dr-lb-close:hover{opacity:1}\r\n.dr-lnk a{color:var(--dr-red);text-decoration:none;border-bottom:1px solid rgba(224,27,36,.4)}\r\n.dr-lnk a:hover{border-bottom-color:var(--dr-red)}\r\n.dr-thumb{width:64px}\r\n.dr-thumb .dr-photo{width:56px;height:56px;aspect-ratio:auto}\r\n.dr-vehicle h3 .dr-viewall{float:right;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dr-dim);text-decoration:none;border:1px solid var(--dr-line);padding:.3em .8em;border-radius:99px;font-weight:600}\r\n.dr-vehicle h3 .dr-viewall:hover{color:#fff;border-color:var(--dr-red)}\r\n.dr-mods{column-width:240px;column-gap:1rem;margin-bottom:.5em}\r\n.dr-modgroup{background:var(--dr-panel);border:1px solid var(--dr-line);border-radius:6px;padding:.85rem 1rem 1rem;margin:0 0 1rem;display:inline-block;width:100%;box-sizing:border-box;break-inside:avoid;-webkit-column-break-inside:avoid}\r\n.dr-modgroup h4{margin:0 0 .55em;padding-bottom:.4em;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dr-red);font-weight:700;border-bottom:1px solid var(--dr-line)}\r\n.dr-modgroup ul{margin:0;padding:0 0 0 1.2em;list-style:disc}\r\n.dr-modgroup li{padding:.22em 0;font-size:.9rem;line-height:1.35;color:var(--dr-txt);list-style:disc}\r\n.dr-modgroup li::marker{color:var(--dr-red)}\r\n.dr-dist{font-size:.72em;color:var(--dr-dim);margin-left:.4em;letter-spacing:.03em}\r\n.dr-modgroup li a{color:var(--dr-txt);text-decoration:none;border-bottom:1px dotted rgba(224,27,36,.7)}\r\n.dr-modgroup li a:hover{color:#fff;border-bottom-color:var(--dr-red)}\r\n.dr-linklist{margin:0;padding:0;list-style:none}\r\n.dr-linklist li{padding:.18em 0}\r\n.dr-linklist a{color:var(--dr-red);text-decoration:none;border-bottom:1px solid rgba(224,27,36,.4)}\r\n.dr-linklist a:hover{border-bottom-color:var(--dr-red)}\r\n.dr-notes.dr-links{white-space:normal}\r\n.dr-videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:.5em}\r\n.dr-vid{position:relative;display:block;border-radius:6px;overflow:hidden;background:#000;text-decoration:none;border:1px solid var(--dr-line);transition:border-color .15s ease,transform .15s ease}\r\n.dr-vid:hover{border-color:var(--dr-red);transform:translateY(-2px)}\r\n.dr-vid img,.dr-vid video{display:block;width:100%;aspect-ratio:16\/9;object-fit:cover;max-height:none!important}\r\n.dr-vidplay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}\r\n.dr-vidplay:before{content:\"\";border-style:solid;border-width:12px 0 12px 21px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 0 7px rgba(0,0,0,.85))}\r\n.dr-vidcap{position:absolute;left:0;right:0;bottom:0;padding:.5em .65em;font-size:.8rem;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.88))}\r\n.dr-lightbox.dr-lb-video{cursor:default}\r\n.dr-lbbox{width:min(94vw,1100px);aspect-ratio:16\/9;max-height:88vh}\r\n.dr-lbbox iframe,.dr-lbbox video{width:100%;height:100%;border:0;background:#000;display:block}\r\n.dr-best th.dr-bestlbl{white-space:nowrap;color:var(--dr-dim);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;background:#232328;width:130px}\r\n.dr-best td.dr-bestval{font-weight:700;color:#fff}\r\n@media(max-width:640px){.dr-vehicle table.dr-best{display:block;overflow-x:auto}.dr-best th.dr-bestlbl{width:auto}}\r\n.dr-notes.dr-bullets{white-space:normal}\r\n.dr-itemlist{margin:0;padding:0 0 0 1.2em;list-style:disc}\r\n.dr-itemlist li{padding:.16em 0}\r\n.dr-itemlist li::marker{color:var(--dr-red)}\r\n.dr-uom{color:var(--dr-dim);font-size:.85em;margin-left:.12em}\r\n<\/style>\r\n<div class=\"dr-vehicle alignwide\">\r\n<h3>General Information<\/h3>\r\n<table class=\"dr-specs\">\r\n<tr><th>Year, Make &amp; Model<\/th><td>{@year} {@make} {@model}<\/td><\/tr>\r\n<tr><th>Tagline<\/th><td>{@tagline}<\/td><\/tr>\r\n<tr><th>Ownership Status<\/th><td>{@ownership_status}<\/td><\/tr>\r\n<tr><th>Color<\/th><td>{@color}<\/td><\/tr>\r\n<tr><th>Curb Weight<\/th><td class=\"dr-unit\" data-unit=\"lbs\">{@weight_lbs}<\/td><\/tr>\r\n<tr><th>Fuel Type<\/th><td>{@fuel_type}<\/td><\/tr>\r\n<tr><th>Engine Type<\/th><td>{@engine_type} {@engine_detail}<\/td><\/tr>\r\n<tr><th>Drivetrain Type<\/th><td>{@drivetrain_type}<\/td><\/tr>\r\n<tr><th>Transmission Type<\/th><td>{@transmission_type} {@transmission_detail}<\/td><\/tr>\r\n<tr><th>Horsepower<\/th><td class=\"dr-unit\" data-unit=\"{@hp_type}\">{@horsepower}<\/td><\/tr><tr><th>Torque<\/th><td class=\"dr-unit\" data-unit=\"lb-ft\">{@torque}<\/td><\/tr>\r\n<tr><th>Final Drive Ratio<\/th><td>{@rear_gear}<\/td><\/tr>\r\n<\/table>\r\n<h3>Modifications<\/h3>\r\n<div class=\"dr-mods\">\r\n[pods name=\"modification\" where=\"mod_vehicle.ID = {@ID}\" orderby=\"mod_cat.name ASC, post_title ASC\" limit=\"-1\" template=\"Modification Row\"]\r\n<\/div>\r\n<h3>Season Standings<\/h3>\r\n<table>\r\n<thead><tr><th>Series<\/th><th>Class<\/th><th>Season<\/th><th>Points<\/th><th>Overall Place<\/th><\/tr><\/thead>\r\n<tbody>\r\n[pods name=\"season_standing\" where=\"standing_vehicle.ID = {@ID}\" orderby=\"standing_season.meta_value ASC\" limit=\"-1\" template=\"Season Standing Row\"]\r\n<\/tbody>\r\n<\/table>\r\n<h3>Timeslips <a class=\"dr-viewall\" href=\"\/timeslips\/?car={@post_name}\">View all<\/a><\/h3>\r\n<table class=\"dr-best\">\r\n<thead><tr><th>Best<\/th><th>Date<\/th><th>Track<\/th><th>60 ft<\/th><th>ET<\/th><th>MPH<\/th><th><\/th><\/tr><\/thead>\r\n<tbody>\r\n[pods name=\"race_result\" where=\"result_vehicle.ID = {@ID} AND result_sixty.meta_value > 0\" orderby=\"CAST(result_sixty.meta_value AS DECIMAL(10,4)) ASC\" limit=\"1\" template=\"Timeslip Best Sixty\"]\r\n[pods name=\"race_result\" where=\"result_vehicle.ID = {@ID} AND result_eighth_et.meta_value > 0\" orderby=\"CAST(result_eighth_et.meta_value AS DECIMAL(10,4)) ASC\" limit=\"1\" template=\"Timeslip Best Eighth\"]\r\n[pods name=\"race_result\" where=\"result_vehicle.ID = {@ID} AND result_et.meta_value > 0\" orderby=\"CAST(result_et.meta_value AS DECIMAL(10,4)) ASC\" limit=\"1\" template=\"Timeslip Best Quarter\"]\r\n<\/tbody>\r\n<\/table>\r\n<h3>Dyno Runs<\/h3>\r\n<table>\r\n<thead><tr><th>Date<\/th><th>Shop<\/th><th>HP<\/th><th>Torque<\/th><th>Notes<\/th><th>Sheet<\/th><\/tr><\/thead>\r\n<tbody>\r\n[pods name=\"dyno_run\" where=\"dyno_vehicle.ID = {@ID}\" orderby=\"dyno_date.meta_value DESC\" limit=\"-1\" template=\"Dyno Run Row\"]\r\n<\/tbody>\r\n<\/table>\r\n<h3>Overview<\/h3>\r\n<div class=\"dr-notes\">{@overview}<\/div>\r\n\r\n<h3>Partsbin<\/h3>\r\n<div class=\"dr-notes dr-bullets\">{@partsbin}<\/div>\r\n<h3>Wishlist<\/h3>\r\n<div class=\"dr-notes dr-bullets\">{@wishlist}<\/div>\r\n<h3>Links<\/h3>\r\n<div class=\"dr-notes dr-links\">{@external_links}<\/div>\r\n<h3>Videos<\/h3>\r\n<div class=\"dr-videos\">{@videos}<\/div>\r\n<h3>Photos<\/h3>\r\n<div class=\"dr-photos\">[each gallery]<a class=\"dr-photo\" href=\"{@guid}\" target=\"_blank\" rel=\"noopener\"><img src=\"{@guid}\" loading=\"lazy\" alt=\"{@post_title}\"><\/a>[\/each]<\/div>\r\n<\/div>\r\n<script>\r\n(function(){\r\nif(window.__drRich){ return; } window.__drRich=1;\r\nvar AMP=String.fromCharCode(38);\r\nfunction clean(u){ while(u.length>1){ var c=u.slice(-1); if('.,;:!)'.indexOf(c)>-1){ u=u.slice(0,-1); } else { break; } } return u; }\r\nfunction lines(el){\r\nvar html=el.innerHTML;\r\nhtml=html.replace(\/<\\\/p>\\s*<p[^>]*>\/gi,'<br>');\r\nhtml=html.replace(\/<\\\/?p[^>]*>\/gi,'');\r\nvar parts=html.split(\/<br\\s*\\\/?>\/i);\r\nvar out=[];\r\nfor(var i=0;i<parts.length;i++){\r\nvar d=document.createElement('div'); d.innerHTML=parts[i];\r\nvar t=d.textContent.replace(\/\\u00a0\/g,' ').trim();\r\nif(!t){ continue; }\r\nvar m=t.match(\/https?:\\\/\\\/\\S+\/);\r\nvar url=m?clean(m[0]):'';\r\nvar title=m?t.slice(0,m.index):t;\r\ntitle=title.replace(\/[\\s|:\\u2013\\u2014-]+$\/,'').trim();\r\nif(url){ if(!title){ title=url; } }\r\nout.push({title:title,url:url});\r\n}\r\nreturn out;\r\n}\r\nfunction doLinks(){\r\nvar els=document.querySelectorAll('.dr-links');\r\nfor(var i=0;i<els.length;i++){\r\nvar el=els[i]; if(el.getAttribute('data-dr-done')){ continue; } el.setAttribute('data-dr-done','1');\r\nvar items=lines(el); if(!items.length){ el.innerHTML=''; continue; }\r\nvar ul=document.createElement('ul'); ul.className='dr-linklist';\r\nfor(var j=0;j<items.length;j++){\r\nvar li=document.createElement('li');\r\nif(items[j].url){ var a=document.createElement('a'); a.href=items[j].url; a.target='_blank'; a.rel='noopener'; a.textContent=items[j].title; li.appendChild(a); }\r\nelse { li.textContent=items[j].title; }\r\nul.appendChild(li);\r\n}\r\nel.innerHTML=''; el.appendChild(ul);\r\n}\r\n}\r\nfunction ytId(u){ var re=new RegExp('(?:youtu\\\\.be\/|[?'+AMP+']v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{6,})'); var m=u.match(re); return m?m[1]:''; }\r\nfunction doVideos(){\r\nvar els=document.querySelectorAll('.dr-videos');\r\nfor(var i=0;i<els.length;i++){\r\nvar el=els[i]; if(el.getAttribute('data-dr-done')){ continue; } el.setAttribute('data-dr-done','1');\r\nvar items=lines(el); var frag=document.createDocumentFragment(); var n=0;\r\nfor(var j=0;j<items.length;j++){\r\nvar url=items[j].url; if(!url){ continue; }\r\nvar title=items[j].title===url?'':items[j].title;\r\nvar a=document.createElement('a'); a.className='dr-vid dr-play'; a.href=url; a.target='_blank'; a.rel='noopener';\r\nvar id=ytId(url);\r\nif(id){ a.setAttribute('data-yt',id); var im=document.createElement('img'); im.loading='lazy'; im.alt=title||'Video'; im.src='https:\/\/i.ytimg.com\/vi\/'+id+'\/hqdefault.jpg'; a.appendChild(im); }\r\nelse { a.setAttribute('data-file',url); var vd=document.createElement('video'); vd.src=url+'#t=0.5'; vd.preload='metadata'; vd.muted=true; vd.setAttribute('playsinline',''); a.appendChild(vd); }\r\nvar pl=document.createElement('span'); pl.className='dr-vidplay'; a.appendChild(pl);\r\nif(title){ var cp=document.createElement('span'); cp.className='dr-vidcap'; cp.textContent=title; a.appendChild(cp); }\r\nfrag.appendChild(a); n++;\r\n}\r\nel.innerHTML=''; if(n){ el.appendChild(frag); }\r\n}\r\n}\r\nfunction bit(el){\r\nif(!el){ return null; }\r\nvar txt=el.textContent.replace(\/\\s+\/g,' ').trim();\r\nif(!txt){ return null; }\r\nvar u=(el.getAttribute('data-href')||'').trim();\r\nif(!u){ return document.createTextNode(txt); }\r\nif(!\/^https?:\/i.test(u)){ u='https:\/\/'+u.replace(\/^\\\/+\/,''); }\r\nvar a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=txt;\r\nreturn a;\r\n}\r\nfunction piece(src){\r\nvar me=src.querySelector('.dr-mfr'), pe=src.querySelector('.dr-part');\r\nvar mt=me?me.textContent.replace(\/\\s+\/g,' ').trim():'';\r\nvar pt=pe?pe.textContent.replace(\/\\s+\/g,' ').trim():'';\r\nif(mt){ if(pt){ if(pt.toLowerCase().indexOf(mt.toLowerCase())===0){ me=null; } } }\r\nvar m=bit(me);\r\nvar p=bit(pe);\r\nif(!m){ if(!p){ return null; } }\r\nvar li=document.createElement('li');\r\nif(m){ li.appendChild(m); }\r\nif(m){ if(p){ li.appendChild(document.createTextNode(' ')); } }\r\nif(p){ li.appendChild(p); }\r\nreturn li;\r\n}\r\nfunction doUnits(){\r\nvar els=document.querySelectorAll('.dr-unit');\r\nfor(var i=0;i<els.length;i++){\r\nvar el=els[i]; if(el.getAttribute('data-dr-done')){ continue; } el.setAttribute('data-dr-done','1');\r\nvar txt=el.textContent.replace(\/\\u00a0\/g,' ').replace(\/\\s+\/g,' ').trim();\r\nif(!txt){ continue; }\r\nif(!\/[0-9]\\s*$\/.test(txt)){ continue; }\r\nvar u=el.getAttribute('data-unit')||'';\r\nvar pm=u.match(\/\\(([^)]+)\\)\/); if(pm){ u=pm[1]; }\r\nif(!u){ continue; }\r\nif(u==='F'){ u=String.fromCharCode(176)+'F'; }\r\nvar s=document.createElement('span'); s.className='dr-uom'; s.textContent=u;\r\nel.textContent=txt; el.appendChild(document.createTextNode(' ')); el.appendChild(s);\r\n}\r\n}\r\nfunction doBullets(){\r\nvar els=document.querySelectorAll('.dr-bullets');\r\nfor(var i=0;i<els.length;i++){\r\nvar el=els[i]; if(el.getAttribute('data-dr-done')){ continue; } el.setAttribute('data-dr-done','1');\r\nvar html=el.innerHTML;\r\nhtml=html.replace(\/<\\\/p>\\s*<p[^>]*>\/gi,'<br>');\r\nhtml=html.replace(\/<\\\/?p[^>]*>\/gi,'');\r\nvar parts=html.split(\/<br\\s*\\\/?>\/i);\r\nvar ul=document.createElement('ul'); ul.className='dr-itemlist'; var n=0;\r\nfor(var j=0;j<parts.length;j++){\r\nvar probe=document.createElement('div'); probe.innerHTML=parts[j];\r\nif(!probe.textContent.replace(\/\\u00a0\/g,' ').trim()){ continue; }\r\nvar li=document.createElement('li'); li.innerHTML=parts[j]; ul.appendChild(li); n++;\r\n}\r\nel.innerHTML=''; if(n){ el.appendChild(ul); }\r\n}\r\n}\r\nfunction doMods(){\r\nvar wraps=document.querySelectorAll('.dr-mods');\r\nfor(var w=0;w<wraps.length;w++){\r\nvar wrap=wraps[w]; if(wrap.getAttribute('data-dr-done')){ continue; }\r\nvar items=wrap.querySelectorAll('.dr-mod'); if(!items.length){ continue; }\r\nwrap.setAttribute('data-dr-done','1');\r\nvar order=[], map={};\r\nfor(var i=0;i<items.length;i++){\r\nvar it=items[i]; var cat=(it.getAttribute('data-cat')||'').trim(); if(!cat){ cat='Other'; }\r\nif(!map[cat]){ map[cat]=[]; order.push(cat); }\r\nmap[cat].push(it);\r\n}\r\nvar frag=document.createDocumentFragment();\r\nfor(var c=0;c<order.length;c++){\r\nvar sec=document.createElement('section'); sec.className='dr-modgroup';\r\nvar h=document.createElement('h4'); h.textContent=order[c]; sec.appendChild(h);\r\nvar ul=document.createElement('ul'); var list=map[order[c]];\r\nfor(var j=0;j<list.length;j++){ var li=piece(list[j]); if(li){ ul.appendChild(li); } }\r\nsec.appendChild(ul); frag.appendChild(sec);\r\n}\r\nwrap.innerHTML=''; wrap.appendChild(frag);\r\n}\r\n}\r\nfunction chip(d){ var s=document.createElement('span'); s.className='dr-dist'; s.textContent=d; return s; }\r\nfunction doSlips(){\r\nvar cells=document.querySelectorAll('.dr-dateonly');\r\nfor(var i=0;i<cells.length;i++){\r\nvar c=cells[i]; if(c.getAttribute('data-dr-done')){ continue; } c.setAttribute('data-dr-done','1');\r\nvar tx=c.textContent.replace(\/\\s+\/g,' ').trim();\r\nc.textContent=tx.replace(\/\\s+\\d{1,2}:\\d{2}\\s*([ap]m)?$\/i,'');\r\n}\r\nvar picks=document.querySelectorAll('.dr-pick');\r\nfor(var k=0;k<picks.length;k++){\r\nvar pc=picks[k]; if(pc.getAttribute('data-dr-done')){ continue; } pc.setAttribute('data-dr-done','1');\r\nvar q=(pc.getAttribute('data-q')||'').trim();\r\nvar e=(pc.getAttribute('data-e')||'').trim();\r\nvar v=q, d='1\/4';\r\nif(!q){ v=e; d='1\/8'; }\r\nif(!v){ continue; }\r\npc.textContent=v; pc.appendChild(chip(d));\r\n}\r\nvar vals=document.querySelectorAll('.dr-val');\r\nfor(var n=0;n<vals.length;n++){\r\nvar vc=vals[n]; if(vc.getAttribute('data-dr-done')){ continue; } vc.setAttribute('data-dr-done','1');\r\nif(!vc.textContent.replace(\/\\s+\/g,' ').trim()){ continue; }\r\nvc.appendChild(chip(vc.getAttribute('data-dist')||''));\r\n}\r\n}\r\nfunction run(){ doLinks(); doVideos(); doBullets(); doMods(); doSlips(); doUnits(); }\r\nrun();\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); }\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nvar SEL='.dr-vehicle,.dr-track,.dr-ref,.dr-slip,.dr-result';\r\nvar RE=\/https?:\\\/\\\/[^\\s<>]+\/g;\r\nfunction strip(u){ while(u.length && \/[.,;:!?)]\/.test(u.slice(-1))) u=u.slice(0,-1); return u; }\r\ndocument.querySelectorAll(SEL).forEach(function(root){\r\nvar w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);\r\nvar list=[],n;\r\nwhile(n=w.nextNode()){\r\nif(n.nodeValue && n.nodeValue.indexOf(String.fromCharCode(104,116,116,112))>-1){\r\nvar p=n.parentNode, skip=false;\r\nwhile(p && p!==root){ var tn=p.nodeName; if(tn==='A'||tn==='SCRIPT'||tn==='STYLE'){skip=true;break;} p=p.parentNode; }\r\nif(!skip) list.push(n); } }\r\nlist.forEach(function(t){\r\nvar s=t.nodeValue, frag=document.createDocumentFragment(), last=0, m, found=false;\r\nRE.lastIndex=0;\r\nwhile((m=RE.exec(s))!==null){\r\nfound=true;\r\nif(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));\r\nvar url=strip(m[0]);\r\nvar a=document.createElement('a');\r\na.href=url; a.target=String.fromCharCode(95)+String.fromCharCode(98,108,97,110,107); a.rel=String.fromCharCode(110,111,111,112,101,110,101,114); a.textContent=url;\r\nfrag.appendChild(a);\r\nlast=m.index+url.length;\r\n}\r\nif(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));\r\nif(found) t.parentNode.replaceChild(frag,t);\r\n});\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLB) return; window.__drLB=1;\r\nvar ov=null;\r\nfunction shut(){ if(ov){ ov.parentNode.removeChild(ov); ov=null; document.removeEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape') shut(); }\r\ndocument.addEventListener('click',function(e){\r\nvar a=e.target && e.target.closest ? e.target.closest('.dr-photo') : null;\r\nif(!a) return;\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox';\r\nvar im=document.createElement('img'); im.src=a.getAttribute('href'); var t=a.querySelector('img'); if(t) im.alt=t.getAttribute('alt')||'';\r\nov.appendChild(im);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.setAttribute('aria-label','Close'); b.textContent=String.fromCharCode(215); ov.appendChild(b);\r\nov.addEventListener('click',shut);\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener(String.fromCharCode(107,101,121,100,111,119,110),onKey);\r\n});\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drLnk) return; window.__drLnk=1;\r\nfunction run(){\r\nvar cells=document.querySelectorAll('td.dr-lnk[data-href]');\r\nfor(var i=0;i<cells.length;i++){\r\nvar c=cells[i]; var u=(c.getAttribute(\"data-href\")||\"\").trim();\r\nif(!u) continue;\r\nif(c.querySelector(\"a\")) continue;\r\nif(!\/^https?:\/i.test(u)) u=\"https:\/\/\"+u.replace(\/^\\\/+\/,\"\");\r\nvar txt=c.textContent.trim(); if(!txt) continue;\r\nvar a=document.createElement(\"a\"); a.href=u; a.target=\"_blank\"; a.rel=\"noopener\"; a.textContent=txt;\r\nc.textContent=\"\"; c.appendChild(a);\r\n}}\r\nif(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();\r\n})();\r\n<\/script>\r\n<script>\r\n(function(){\r\nif(window.__drTidy){ return; }\r\nwindow.__drTidy=1;\r\nfunction txt(el){ return el.textContent.replace(\/\\u00a0\/g,\" \").replace(\/\\s+\/g,\" \").trim(); }\r\nfunction hasStuff(el){\r\nif(el.tagName==='TABLE'){\r\nvar rows=el.querySelectorAll('tbody tr');\r\nvar live=0;\r\nfor(var i=0;i<rows.length;i++){\r\nif(rows[i].getAttribute(\"data-dr-hidden\")!==\"1\"){ live++; }\r\n}\r\nif(live>0){ return true; }\r\nreturn false;\r\n}\r\nif(el.querySelector){\r\nif(el.querySelector(\"img,a,iframe,video\")){ return true; }\r\n}\r\nif(txt(el).length>0){ return true; }\r\nreturn false;\r\n}\r\nfunction run(){\r\nvar i,j;\r\nvar specRows=document.querySelectorAll('table.dr-specs tr, table.dr-spec tr');\r\nfor(i=0;i<specRows.length;i++){\r\nvar tr=specRows[i];\r\nvar td=tr.querySelector('td');\r\nif(!td){ continue; }\r\nvar empty=false;\r\nif(txt(td).length===0){\r\nif(!td.querySelector(\"img,a,iframe\")){ empty=true; }\r\n}\r\nif(empty){ tr.setAttribute(\"data-dr-hidden\",\"1\"); tr.style.display=\"none\"; }\r\n}\r\nvar heads=document.querySelectorAll('.dr-vehicle h3, .dr-track h3, .dr-ref h3');\r\nfor(i=0;i<heads.length;i++){\r\nvar h=heads[i]; var block=[]; var n=h.nextElementSibling;\r\nwhile(n){ if(n.tagName==='H3'){ break; } block.push(n); n=n.nextElementSibling; }\r\nvar keep=false;\r\nfor(j=0;j<block.length;j++){ if(hasStuff(block[j])){ keep=true; break; } }\r\nif(!keep){\r\nh.style.display=\"none\";\r\nfor(j=0;j<block.length;j++){ block[j].style.display=\"none\"; }\r\n}\r\n}\r\n}\r\nif(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',run); } else { run(); }\r\n})();\r\n<\/script>\r\n\r\n<script>\r\n(function(){\r\nif(window.__drVLB){ return; } window.__drVLB=1;\r\nvar AMP=String.fromCharCode(38);\r\nvar ov=null;\r\nfunction shut(){ if(ov){ if(ov.parentNode){ ov.parentNode.removeChild(ov); } ov=null; document.removeEventListener('keydown',onKey); } }\r\nfunction onKey(e){ if(e.key==='Escape'){ shut(); } }\r\ndocument.addEventListener('click',function(e){\r\nvar a=null; if(e.target){ if(e.target.closest){ a=e.target.closest('.dr-play'); } }\r\nif(!a){ return; }\r\nif(e.metaKey||e.ctrlKey||e.shiftKey||e.button){ return; }\r\ne.preventDefault(); shut();\r\nov=document.createElement('div'); ov.className='dr-lightbox dr-lb-video';\r\nvar box=document.createElement('div'); box.className='dr-lbbox';\r\nvar yt=a.getAttribute('data-yt');\r\nif(yt){\r\nvar f=document.createElement('iframe');\r\nf.src='https:\/\/www.youtube-nocookie.com\/embed\/'+yt+'?autoplay=1'+AMP+'rel=0'+AMP+'modestbranding=1';\r\nf.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture');\r\nf.setAttribute('allowfullscreen','');\r\nf.setAttribute('title','Video');\r\nbox.appendChild(f);\r\n} else {\r\nvar v=document.createElement('video');\r\nv.src=a.getAttribute('data-file')||a.getAttribute('href');\r\nv.controls=true; v.autoplay=true; v.setAttribute('playsinline','');\r\nbox.appendChild(v);\r\n}\r\nov.appendChild(box);\r\nvar b=document.createElement('button'); b.className='dr-lb-close'; b.setAttribute('aria-label','Close'); b.textContent=String.fromCharCode(215);\r\nov.appendChild(b);\r\nov.addEventListener('click',function(ev){ if(ev.target===ov||ev.target===b){ shut(); } });\r\ndocument.body.appendChild(ov);\r\ndocument.addEventListener('keydown',onKey);\r\n});\r\n})();\r\n<\/script>",
+            "id": 142,
+            "_edit_last": "1",
+            "admin_only": "0",
+            "restrict_capability": "0",
+            "show_restrict_message": "0",
+            "_pods_capability_allowed": [
+                ""
+            ],
+            "_edit_lock": "1787239204:1",
+            "_wp_old_date": [
+                "2026-08-02",
+                "2026-08-16",
+                "2026-08-17"
+            ],
+            "pod_reference": {
+                "pod": ""
+            }
+        }
+    ]
+}

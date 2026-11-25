@@ -1,0 +1,431 @@
+<?php
+/**
+ * Vehicle illustrations.
+ *
+ * Generates a featured image for a vehicle published without one. Settings under The Garage > Vehicle Images.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/**
+ * Generates an illustration for a vehicle and sets it as the featured image
+ * when one is published without a picture of its own.
+ *
+ * Provider, model and API key are configured in The Garage > Vehicle Images.
+ * Keys are stored in the options table, never in this file.
+ */
+
+function dsg_img_defaults() {
+	return array(
+		'enabled'      => 0,
+		'provider'     => 'gemini',
+		'key_openai'   => '',
+		'key_gemini'   => '',
+		'model_openai' => 'gpt-image-1',
+		'model_pollinations' => 'flux',
+		'token_pollinations' => '',
+		'model_gemini' => 'gemini-2.5-flash-image',
+		'size'         => '1536x1024',
+		'prompt'       => 'Flat vector illustration of a {year} {make} {model} in {color}, three quarter front left view, parked on a stylised city street with simple geometric buildings and trees under a clear blue sky. Clean modern digital art, flat colours, soft shadows, wide cinematic composition. No text, no lettering, no watermark.',
+	);
+}
+
+function dsg_img_opt( $key = null ) {
+	$o = wp_parse_args( (array) get_option( 'dsg_img_settings', array() ), dsg_img_defaults() );
+	if ( null === $key ) { return $o; }
+	return isset( $o[ $key ] ) ? $o[ $key ] : '';
+}
+
+/** Build the prompt for one vehicle. */
+function dsg_img_prompt_for( $vid ) {
+	$vid = (int) $vid;
+	$repl = array(
+		'{year}'  => (string) get_post_meta( $vid, 'year', true ),
+		'{make}'  => (string) get_post_meta( $vid, 'make', true ),
+		'{model}' => (string) get_post_meta( $vid, 'model', true ),
+		'{color}' => (string) get_post_meta( $vid, 'color', true ),
+		'{trim}'  => (string) get_post_meta( $vid, 'trim', true ),
+	);
+	if ( '' === $repl['{color}'] ) { $repl['{color}'] = 'its factory colour'; }
+	$p = strtr( dsg_img_opt( 'prompt' ), $repl );
+	return trim( preg_replace( '/\s+/', ' ', $p ) );
+}
+
+/** Ask Gemini for a picture. Returns raw bytes or WP_Error. */
+function dsg_img_call_gemini( $prompt ) {
+	$key = dsg_img_opt( 'key_gemini' );
+	if ( '' === $key ) { return new WP_Error( 'nokey', 'No Gemini API key saved.' ); }
+	$url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( dsg_img_opt( 'model_gemini' ) ) . ':generateContent';
+	$r = wp_remote_post( $url, array(
+		'timeout' => 120,
+		'headers' => array( 'Content-Type' => 'application/json', 'x-goog-api-key' => $key ),
+		'body'    => wp_json_encode( array( 'contents' => array( array( 'parts' => array( array( 'text' => $prompt ) ) ) ) ) ),
+	) );
+	if ( is_wp_error( $r ) ) { return $r; }
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$body = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( 200 !== $code ) {
+		$msg = isset( $body['error']['message'] ) ? $body['error']['message'] : 'HTTP ' . $code;
+		return new WP_Error( 'api', 'Gemini: ' . $msg );
+	}
+	if ( ! empty( $body['candidates'][0]['content']['parts'] ) ) {
+		foreach ( $body['candidates'][0]['content']['parts'] as $part ) {
+			if ( ! empty( $part['inlineData']['data'] ) ) { return base64_decode( $part['inlineData']['data'] ); }
+			if ( ! empty( $part['inline_data']['data'] ) ) { return base64_decode( $part['inline_data']['data'] ); }
+		}
+	}
+	return new WP_Error( 'noimage', 'Gemini replied without an image. Check the model name supports image output.' );
+}
+
+/** Ask OpenAI for a picture. Returns raw bytes or WP_Error. */
+function dsg_img_call_openai( $prompt ) {
+	$key = dsg_img_opt( 'key_openai' );
+	if ( '' === $key ) { return new WP_Error( 'nokey', 'No OpenAI API key saved.' ); }
+	$r = wp_remote_post( 'https://api.openai.com/v1/images/generations', array(
+		'timeout' => 120,
+		'headers' => array( 'Content-Type' => 'application/json', 'Authorization' => 'Bearer ' . $key ),
+		'body'    => wp_json_encode( array(
+			'model'  => dsg_img_opt( 'model_openai' ),
+			'prompt' => $prompt,
+			'n'      => 1,
+			'size'   => dsg_img_opt( 'size' ),
+		) ),
+	) );
+	if ( is_wp_error( $r ) ) { return $r; }
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$body = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( 200 !== $code ) {
+		$msg = isset( $body['error']['message'] ) ? $body['error']['message'] : 'HTTP ' . $code;
+		return new WP_Error( 'api', 'OpenAI: ' . $msg );
+	}
+	if ( ! empty( $body['data'][0]['b64_json'] ) ) { return base64_decode( $body['data'][0]['b64_json'] ); }
+	if ( ! empty( $body['data'][0]['url'] ) ) {
+		$img = wp_remote_get( $body['data'][0]['url'], array( 'timeout' => 90 ) );
+		if ( is_wp_error( $img ) ) { return $img; }
+		return wp_remote_retrieve_body( $img );
+	}
+	return new WP_Error( 'noimage', 'OpenAI replied without an image.' );
+}
+
+/** Ask Pollinations for a picture. Free, no key, lower quality. Returns bytes or WP_Error. */
+function dsg_img_call_pollinations( $prompt ) {
+	$args = array(
+		'model'  => dsg_img_opt( 'model_pollinations' ),
+		'nologo' => 'true',
+		'seed'   => wp_rand( 1, 999999 ),
+	);
+	$size = explode( 'x', (string) dsg_img_opt( 'size' ) );
+	if ( 2 === count( $size ) ) {
+		$args['width']  = (int) $size[0];
+		$args['height'] = (int) $size[1];
+	}
+	$token = trim( (string) dsg_img_opt( 'token_pollinations' ) );
+	if ( '' !== $token ) { $args['token'] = $token; }
+
+	$url = add_query_arg( $args, 'https://image.pollinations.ai/prompt/' . rawurlencode( $prompt ) );
+	$r   = wp_remote_get( $url, array( 'timeout' => 180 ) );
+	if ( is_wp_error( $r ) ) { return $r; }
+
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$type = (string) wp_remote_retrieve_header( $r, 'content-type' );
+	$body = wp_remote_retrieve_body( $r );
+	if ( 200 !== $code ) {
+		return new WP_Error( 'api', 'Pollinations: HTTP ' . $code . ' ' . substr( wp_strip_all_tags( $body ), 0, 200 ) );
+	}
+	if ( 0 !== strpos( $type, 'image/' ) ) {
+		return new WP_Error( 'api', 'Pollinations returned ' . ( $type ? $type : 'no content type' ) . ': ' . substr( wp_strip_all_tags( $body ), 0, 200 ) );
+	}
+	if ( strlen( $body ) < 1000 ) { return new WP_Error( 'api', 'Pollinations returned only ' . strlen( $body ) . ' bytes.' ); }
+	return $body;
+}
+
+/** Route to the configured provider. Returns raw bytes or WP_Error. */
+function dsg_img_call( $prompt ) {
+	$provider = dsg_img_opt( 'provider' );
+	if ( 'openai' === $provider ) {
+		$bytes = dsg_img_call_openai( $prompt );
+	} elseif ( 'pollinations' === $provider ) {
+		$bytes = dsg_img_call_pollinations( $prompt );
+	} else {
+		$bytes = dsg_img_call_gemini( $prompt );
+	}
+	if ( is_wp_error( $bytes ) ) { return $bytes; }
+	if ( ! $bytes ) { return new WP_Error( 'empty', 'The provider returned no image data.' ); }
+	return $bytes;
+}
+
+/** Sideload bytes into the media library and make them the featured image. */
+function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
+	$vid = (int) $vid;
+	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
+
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+
+	// Trust the bytes, not the provider: Pollinations returns JPEG, Gemini PNG.
+	$info = @getimagesizefromstring( $bytes );
+	$mime = ( $info && ! empty( $info['mime'] ) ) ? $info['mime'] : 'image/png';
+	$ext  = 'png';
+	if ( 'image/jpeg' === $mime ) { $ext = 'jpg'; }
+	if ( 'image/webp' === $mime ) { $ext = 'webp'; }
+
+	$slug = sanitize_title( get_the_title( $vid ) );
+	if ( '' === $slug ) { $slug = 'vehicle-' . $vid; }
+	$up = wp_upload_bits( $slug . '-illustration.' . $ext, null, $bytes );
+	if ( ! empty( $up['error'] ) ) { return new WP_Error( 'upload', $up['error'] ); }
+
+	$aid = wp_insert_attachment( array(
+		'post_mime_type' => $mime,
+		'post_title'     => get_the_title( $vid ) . ' illustration',
+		'post_status'    => 'inherit',
+	), $up['file'], $vid );
+	if ( is_wp_error( $aid ) ) { return $aid; }
+
+	wp_update_attachment_metadata( $aid, wp_generate_attachment_metadata( $aid, $up['file'] ) );
+	update_post_meta( $aid, '_wp_attachment_image_alt', get_the_title( $vid ) );
+	update_post_meta( $aid, '_dsg_img_generated', 1 );
+	set_post_thumbnail( $vid, $aid );
+	update_post_meta( $vid, '_dsg_img_auto', $aid );
+	if ( '' !== $prompt ) { update_post_meta( $vid, '_dsg_img_prompt', $prompt ); }
+	delete_post_meta( $vid, '_dsg_img_error' );
+	return $aid;
+}
+
+/** Generate, sideload and attach. Returns attachment ID or WP_Error. */
+function dsg_img_generate( $vid, $force = false ) {
+	$vid = (int) $vid;
+	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
+	if ( ! $force && has_post_thumbnail( $vid ) ) { return new WP_Error( 'has', 'Already has a featured image.' ); }
+
+	$prompt = dsg_img_prompt_for( $vid );
+	$bytes  = dsg_img_call( $prompt );
+	if ( is_wp_error( $bytes ) ) { return $bytes; }
+	return dsg_img_attach( $vid, $bytes, $prompt );
+}
+
+/** Cron worker. */
+add_action( 'dsg_img_make', 'dsg_img_cron', 10, 1 );
+function dsg_img_cron( $vid ) {
+	$r = dsg_img_generate( $vid, false );
+	if ( is_wp_error( $r ) ) { update_post_meta( (int) $vid, '_dsg_img_error', $r->get_error_message() ); }
+}
+
+/**
+ * Queue a job when a vehicle is published without a featured image.
+ * Deferred to cron so the editor never waits on the API, and so Pods has
+ * finished writing year/make/model/colour before the prompt is built.
+ */
+add_action( 'save_post_vehicle', 'dsg_img_maybe_queue', 100, 1 );
+function dsg_img_maybe_queue( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) { return; }
+	if ( wp_is_post_revision( $post_id ) ) { return; }
+	if ( ! dsg_img_opt( 'enabled' ) ) { return; }
+	if ( 'publish' !== get_post_status( $post_id ) ) { return; }
+	if ( has_post_thumbnail( $post_id ) ) { return; }
+	if ( get_post_meta( $post_id, '_dsg_img_tried', true ) ) { return; }
+	update_post_meta( $post_id, '_dsg_img_tried', 1 );
+	if ( ! wp_next_scheduled( 'dsg_img_make', array( $post_id ) ) ) {
+		wp_schedule_single_event( time() + 15, 'dsg_img_make', array( $post_id ) );
+	}
+}
+
+/** Vehicles that are published with no featured image. */
+function dsg_img_missing() {
+	$out = array();
+	foreach ( get_posts( array( 'post_type' => 'vehicle', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $v ) {
+		if ( has_post_thumbnail( $v->ID ) ) { continue; }
+		$out[ $v->ID ] = $v->post_title;
+	}
+	return $out;
+}
+
+/** Settings screen under The Garage. */
+add_action( 'admin_menu', function () {
+	add_submenu_page( 'edit.php?post_type=vehicle', 'Vehicle Images', 'Vehicle Images', 'manage_options', 'dsg-vehicle-images', 'dsg_img_page' );
+}, 30 );
+
+function dsg_img_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	$notice  = '';
+	$preview = array();
+
+	if ( ! empty( $_POST['dsg_img_nonce'] ) && wp_verify_nonce( $_POST['dsg_img_nonce'], 'dsg_img_save' ) ) {
+		$o = dsg_img_opt();
+		if ( isset( $_POST['dsg_save'] ) ) {
+			$o['enabled']      = empty( $_POST['enabled'] ) ? 0 : 1;
+			$prov = sanitize_text_field( wp_unslash( $_POST['provider'] ) );
+			$o['provider'] = in_array( $prov, array( 'gemini', 'openai', 'pollinations' ), true ) ? $prov : 'gemini';
+			$o['model_gemini'] = sanitize_text_field( wp_unslash( $_POST['model_gemini'] ) );
+			$o['model_openai'] = sanitize_text_field( wp_unslash( $_POST['model_openai'] ) );
+			$o['model_pollinations'] = sanitize_text_field( wp_unslash( $_POST['model_pollinations'] ) );
+			$o['size']         = sanitize_text_field( wp_unslash( $_POST['size'] ) );
+			$o['prompt']       = sanitize_textarea_field( wp_unslash( $_POST['prompt'] ) );
+			$kg = trim( (string) wp_unslash( $_POST['key_gemini'] ) );
+			$ko = trim( (string) wp_unslash( $_POST['key_openai'] ) );
+			if ( '' !== $kg ) { $o['key_gemini'] = $kg; }
+			if ( '' !== $ko ) { $o['key_openai'] = $ko; }
+			if ( ! empty( $_POST['clear_gemini'] ) ) { $o['key_gemini'] = ''; }
+			if ( ! empty( $_POST['clear_openai'] ) ) { $o['key_openai'] = ''; }
+			$kp = trim( (string) wp_unslash( $_POST['token_pollinations'] ) );
+			if ( '' !== $kp ) { $o['token_pollinations'] = $kp; }
+			if ( ! empty( $_POST['clear_pollinations'] ) ) { $o['token_pollinations'] = ''; }
+			update_option( 'dsg_img_settings', $o );
+			$notice = 'Settings saved.';
+		}
+		if ( isset( $_POST['dsg_one'] ) ) {
+			$vid = (int) $_POST['vehicle'];
+			$r = dsg_img_generate( $vid, ! empty( $_POST['replace'] ) );
+			$notice = is_wp_error( $r ) ? 'Failed: ' . $r->get_error_message() : 'Generated and set as the featured image for ' . esc_html( get_the_title( $vid ) ) . '.';
+		}
+		if ( isset( $_POST['dsg_test'] ) ) {
+			$vid    = (int) $_POST['vehicle'];
+			$prompt = dsg_img_prompt_for( $vid );
+			$t0     = microtime( true );
+			$bytes  = dsg_img_call( $prompt );
+			$secs   = round( microtime( true ) - $t0, 1 );
+			if ( is_wp_error( $bytes ) ) {
+				$notice = 'Test failed after ' . $secs . 's: ' . $bytes->get_error_message();
+			} else {
+				$dim  = @getimagesizefromstring( $bytes );
+				$mime = ( $dim && ! empty( $dim['mime'] ) ) ? $dim['mime'] : 'image/png';
+				set_transient( 'dsg_img_preview_' . get_current_user_id(), array( 'vid' => $vid, 'bytes' => $bytes, 'prompt' => $prompt ), 20 * MINUTE_IN_SECONDS );
+				$preview = array(
+					'vid'    => $vid,
+					'src'    => 'data:' . $mime . ';base64,' . base64_encode( $bytes ),
+					'meta'   => size_format( strlen( $bytes ) ) . ( $dim ? ', ' . (int) $dim[0] . ' x ' . (int) $dim[1] . ' ' . $mime : '' ) . ', ' . $secs . 's',
+					'prompt' => $prompt,
+				);
+			}
+		}
+		if ( isset( $_POST['dsg_keep'] ) ) {
+			$stash = get_transient( 'dsg_img_preview_' . get_current_user_id() );
+			if ( empty( $stash['bytes'] ) ) {
+				$notice = 'That preview has expired. Run the test again.';
+			} else {
+				$r = dsg_img_attach( (int) $stash['vid'], $stash['bytes'], (string) $stash['prompt'] );
+				delete_transient( 'dsg_img_preview_' . get_current_user_id() );
+				$notice = is_wp_error( $r )
+					? 'Could not save it: ' . $r->get_error_message()
+					: 'Saved as the featured image for ' . get_the_title( (int) $stash['vid'] ) . '.';
+			}
+		}
+		if ( isset( $_POST['dsg_all'] ) ) {
+			$n = 0; $when = time() + 10;
+			foreach ( array_keys( dsg_img_missing() ) as $vid ) {
+				delete_post_meta( $vid, '_dsg_img_tried' );
+				if ( ! wp_next_scheduled( 'dsg_img_make', array( $vid ) ) ) {
+					wp_schedule_single_event( $when, 'dsg_img_make', array( $vid ) );
+					$when += 20; $n++;
+				}
+			}
+			$notice = 'Queued ' . $n . ' vehicle(s). They will fill in over the next few minutes as the site gets traffic.';
+		}
+	}
+
+	$o       = dsg_img_opt();
+	$missing = dsg_img_missing();
+	$vehicles = get_posts( array( 'post_type' => 'vehicle', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
+	?>
+	<div class="wrap">
+	<h1>Vehicle Images</h1>
+	<?php if ( $notice ) { echo '<div class="notice notice-info"><p>' . esc_html( $notice ) . '</p></div>'; } ?>
+	<p>When a vehicle is published without a featured image, an illustration is generated from its year, make, model and colour and attached automatically. Nothing you upload yourself is ever replaced.</p>
+	<form method="post">
+	<?php wp_nonce_field( 'dsg_img_save', 'dsg_img_nonce' ); ?>
+	<table class="form-table" role="presentation">
+		<tr><th scope="row">Automatic generation</th><td>
+			<label><input type="checkbox" name="enabled" value="1" <?php checked( $o['enabled'], 1 ); ?>> Generate on publish when no featured image is set</label>
+		</td></tr>
+		<tr><th scope="row"><label for="provider">Provider</label></th><td>
+			<select name="provider" id="provider">
+				<option value="gemini" <?php selected( $o['provider'], 'gemini' ); ?>>Google Gemini (paid API)</option>
+				<option value="openai" <?php selected( $o['provider'], 'openai' ); ?>>OpenAI (paid API)</option>
+				<option value="pollinations" <?php selected( $o['provider'], 'pollinations' ); ?>>Pollinations (free, no key)</option>
+			</select>
+			<p class="description">
+				<strong>Pollinations</strong> is free: no account, no key, no billing. The results are rougher.<br>
+				<strong>Gemini</strong> and <strong>OpenAI</strong> give better pictures but need an API account with
+				billing enabled, charged per image. That is separate from a ChatGPT Plus or Gemini Advanced
+				subscription, which does not include API access.
+			</p>
+		</td></tr>
+		<tr><th scope="row"><label for="key_gemini">Gemini API key</label></th><td>
+			<input type="password" name="key_gemini" id="key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<?php if ( $o['key_gemini'] ) { ?><label><input type="checkbox" name="clear_gemini" value="1"> clear</label><?php } ?>
+			<p class="description">From Google AI Studio. Stored in the database, never shown again.</p>
+		</td></tr>
+		<tr><th scope="row"><label for="model_gemini">Gemini model</label></th><td>
+			<input type="text" name="model_gemini" id="model_gemini" value="<?php echo esc_attr( $o['model_gemini'] ); ?>" class="regular-text">
+		</td></tr>
+		<tr><th scope="row"><label for="key_openai">OpenAI API key</label></th><td>
+			<input type="password" name="key_openai" id="key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<?php if ( $o['key_openai'] ) { ?><label><input type="checkbox" name="clear_openai" value="1"> clear</label><?php } ?>
+		</td></tr>
+		<tr><th scope="row"><label for="model_openai">OpenAI model</label></th><td>
+			<input type="text" name="model_openai" id="model_openai" value="<?php echo esc_attr( $o['model_openai'] ); ?>" class="regular-text">
+		</td></tr>
+		<tr><th scope="row"><label for="model_pollinations">Pollinations model</label></th><td>
+			<input type="text" name="model_pollinations" id="model_pollinations" value="<?php echo esc_attr( $o['model_pollinations'] ); ?>" class="regular-text">
+			<p class="description">flux is the usual choice. No account or key needed.</p>
+		</td></tr>
+		<tr><th scope="row"><label for="token_pollinations">Pollinations token</label></th><td>
+			<input type="password" name="token_pollinations" id="token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'saved - leave blank to keep' : 'optional'; ?>">
+			<?php if ( $o['token_pollinations'] ) { ?><label><input type="checkbox" name="clear_pollinations" value="1"> clear</label><?php } ?>
+			<p class="description">Only needed if you have signed up for a higher rate limit. Leave blank otherwise.</p>
+		</td></tr>
+		<tr><th scope="row"><label for="size">Image size</label></th><td>
+			<input type="text" name="size" id="size" value="<?php echo esc_attr( $o['size'] ); ?>" class="regular-text">
+			<p class="description">OpenAI only. Gemini picks its own.</p>
+		</td></tr>
+		<tr><th scope="row"><label for="prompt">Prompt</label></th><td>
+			<textarea name="prompt" id="prompt" rows="5" class="large-text"><?php echo esc_textarea( $o['prompt'] ); ?></textarea>
+			<p class="description">Placeholders: {year} {make} {model} {color} {trim}</p>
+		</td></tr>
+	</table>
+	<?php submit_button( 'Save Settings', 'primary', 'dsg_save' ); ?>
+
+	<hr>
+	<h2>Generate one now</h2>
+	<p>Also the quickest way to check the key works.</p>
+	<p>
+		<select name="vehicle">
+		<?php foreach ( $vehicles as $v ) { echo '<option value="' . (int) $v->ID . '">' . esc_html( $v->post_title ) . ( has_post_thumbnail( $v->ID ) ? '' : '  (no image)' ) . '</option>'; } ?>
+		</select>
+		<label style="margin-left:.75rem"><input type="checkbox" name="replace" value="1"> replace the existing image</label>
+	</p>
+	<p>
+	<?php submit_button( 'Generate for this vehicle', 'primary', 'dsg_one', false ); ?>
+	<?php submit_button( 'Test only (nothing saved)', 'secondary', 'dsg_test', false ); ?>
+	</p>
+
+	<?php if ( ! empty( $preview['src'] ) ) { ?>
+		<div id="dsg-preview" style="margin:1rem 0;padding:1rem;background:#fff;border:1px solid #c3c4c7;max-width:820px">
+			<p style="margin-top:0"><strong>Preview for <?php echo esc_html( get_the_title( $preview['vid'] ) ); ?></strong>
+			&mdash; <?php echo esc_html( $preview['meta'] ); ?>. Not saved yet.</p>
+			<img src="<?php echo esc_attr( $preview['src'] ); ?>" alt="Generated preview" style="max-width:100%;height:auto;border-radius:6px;display:block">
+			<p style="color:#646970;font-size:12px;margin-bottom:.5em"><?php echo esc_html( $preview['prompt'] ); ?></p>
+			<?php submit_button( 'Keep this one', 'primary', 'dsg_keep', false ); ?>
+			<?php submit_button( 'Try again', 'secondary', 'dsg_test', false ); ?>
+		</div>
+		<script>
+		(function(){
+			var el = document.getElementById('dsg-preview');
+			if(!el){ return; }
+			var go = function(){ el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); };
+			if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', go); } else { go(); }
+			var img = el.querySelector('img');
+			if(img){ if(!img.complete){ img.addEventListener('load', go); } }
+		})();
+		</script>
+	<?php } ?>
+
+	<hr>
+	<h2>Vehicles with no featured image (<?php echo count( $missing ); ?>)</h2>
+	<?php if ( $missing ) { echo '<p>' . esc_html( implode( ', ', $missing ) ) . '</p>'; } else { echo '<p>None. Every published vehicle has an image.</p>'; } ?>
+	<?php if ( $missing ) { submit_button( 'Queue all of them', 'secondary', 'dsg_all', false ); } ?>
+	</form>
+	</div>
+	<?php
+}
+

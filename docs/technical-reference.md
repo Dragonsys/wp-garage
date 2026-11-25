@@ -1,0 +1,750 @@
+# Garage Registry — Technical Reference
+
+Implementation notes for the plugin: how the content model is shaped, how the
+display layer works, what the automatic behaviours do, and the Pods-specific
+traps that shaped the design.
+
+For installation and day-to-day use, see [`install.md`](install.md) and
+[`user-guide.md`](user-guide.md).
+
+---
+
+## Contents
+
+1. [Architecture](#architecture)
+2. [Content model](#content-model)
+3. [Display layer](#display-layer)
+4. [Derived titles](#derived-titles)
+5. [Track weather and density altitude](#track-weather-and-density-altitude)
+6. [Vehicle illustrations](#vehicle-illustrations)
+7. [Appearance](#appearance)
+8. [Edit screen behaviour](#edit-screen-behaviour)
+9. [Install, upgrade and migration](#install-upgrade-and-migration)
+10. [Working with Pods — pitfalls](#working-with-pods--pitfalls)
+11. [Version history](#version-history)
+
+---
+
+## Architecture
+
+The plugin is a thin layer over [Pods](https://wordpress.org/plugins/pods/).
+Pods owns the content types, the fields and the template engine; the plugin
+ships the definitions and adds the behaviour Pods does not provide.
+
+```
+garage-registry.php          bootstrap, version constant, Pods dependency guard
+includes/
+  install.php                activation: package import, page creation, Pods settings
+  structure.php              deliberate re-import for existing installs
+  titles.php                 derived post titles and slugs
+  weather.php                Open-Meteo lookup and density altitude
+  vehicle-images.php         generated illustrations, settings screen
+  appearance.php             colour settings, layout import, template refresh
+  manufacturers.php          manufacturer list, migration, Add New control
+  vehicle-picker.php         disambiguating labels in vehicle relationship fields
+  editor.php                 forces the Pods form, hides redundant meta boxes
+  hp-inline.php              puts the horsepower unit dropdown beside the number
+  media-titles.php           filename-derived attachment titles
+data/
+  garage-package.json        the complete Pods package: 11 types, 20 templates
+  look.json                  block templates, parts, menu, global styles
+  pages.json                 the Garage and Timeslips pages
+```
+
+**Load order matters.** `garage-registry` sorts before `pods` alphabetically, so
+a file-scope `function_exists( 'pods_api' )` check runs before Pods exists and is
+always false. Every Pods-dependent include is therefore required on
+`plugins_loaded` at priority 5. The failure mode is subtle: the front end looks
+perfect, because Pods renders the templates itself, while the settings page 404s
+and the admin JavaScript never runs.
+
+### Where the data lives
+
+Everything is standard WordPress. Records are rows in `wp_posts`; fields are rows
+in `wp_postmeta` keyed by the field name. Relationships are additionally stored
+in Pods' `wp_podsrel` table.
+
+That dual storage is the single most important fact about this schema. Writing
+relationship meta directly leaves `podsrel` empty, which produces records that
+look correct in the database and render blank on the front end.
+
+---
+
+## Content model
+
+Eleven types: nine post types, two taxonomies.
+
+| Type | Slug | Public | Purpose |
+|---|---|---|---|
+| Vehicles | `vehicle` | yes | The cars |
+| Modifications | `modification` | no | Parts fitted to one or more vehicles |
+| Timeslips | `race_result` | yes | Individual drag strip passes |
+| Dyno Runs | `dyno_run` | no | Dyno sessions |
+| Season Standings | `season_standing` | no | Championship placings |
+| Tracks | `track` | yes | Venues, with coordinates and elevation |
+| Clubs | `club` | yes | Reference |
+| Event Types | `event_type` | yes | Reference |
+| Race Series | `race_series` | yes | Reference |
+| Mod Categories | `mod_cat` | taxonomy | Groups modifications on the vehicle page |
+| Manufacturers | `mfg` | taxonomy | Shared brand list, carries a website URL |
+
+> **The Timeslips pod is internally named `race_result`** and its fields are
+> `result_*`. Pods will not rename a pod slug after creation — the input accepts
+> a new value and silently keeps the original. The public URL was changed with
+> **Custom Rewrite Slug** (`rewrite_custom_slug: "timeslip"`) instead. Cosmetic
+> only; renaming the internals means deleting and recreating the pod.
+
+### Vehicle
+
+**Identity** — `year`, `make`, `model`, `nickname`, `tagline`,
+`ownership_status`, `display_order`, `vin`, `color`, `weight_lbs`, `overview`
+
+**Powertrain** — `engine_type`, `engine_detail`, `horsepower`, `hp_type`,
+`torque`, `fuel_type`, `drivetrain_type`, `transmission_type`,
+`transmission_detail`, `rear_gear`
+
+**Partsbin, Wishlist & Photos** — `partsbin`, `wishlist`, `external_links`,
+`videos`, `gallery`
+
+`horsepower`, `torque` and `weight_lbs` store **bare numbers**. They were
+originally Plain Number fields, which silently stripped typed units such as
+"whp" and "lbs"; they became Plain Text so units could be typed, and then moved
+back to bare numbers with the unit supplied at display time. `hp_type` is a
+dropdown (`bhp|Advertised (bhp)`, `whp|Measured (whp)`) rendered inline beside
+the number.
+
+`ownership_status` drives which section of the Garage page a vehicle appears in.
+Both sponsor states map to *Other Vehicles*:
+
+```
+owned|Currently Owned          previous|Previously Owned
+sold|Sold                      sponsor_current|Sponsor - Current
+sponsor|Sponsor - Previous     wanted|Wanted
+other|Other
+```
+
+> When a dropdown's labels change but the stored values do not, no data
+> migration is needed and the front end updates by itself — a pick field's magic
+> tag renders the **label**, not the value.
+
+### Modification
+
+`mod_vehicle` (relationship → vehicle, **multi-select**), `mod_part`,
+`mod_mfg` (relationship → `mfg` taxonomy), `mod_part_number`, `mod_cost`,
+`mod_notes`, `mod_part_link`.
+
+Category is a taxonomy (`mod_cat`), not a field. That matters: assignments follow
+the term ID, so renaming a category updates every modification using it. The
+original design stored a text key in postmeta, where renaming silently orphaned
+every record that referenced it.
+
+The manufacturer website lives on the **term**, not on each part, so it is
+entered once per brand.
+
+### Timeslip (`race_result`)
+
+Modelled on a printed slip.
+
+**Run** — `result_vehicle`, `result_date` (date **and time**), `result_track`,
+`result_temp`, `result_da`, `result_lane`, `result_dialin`
+
+**Increments** — `result_rt`, `result_sixty`, `result_330`, `result_eighth_et`,
+`result_eighth_mph`, `result_thousand`, `result_et`, `result_mph`
+
+**Result and context** — `result_win`, `result_notes`, `result_event_type`,
+`result_series`, `result_club`, `result_event`, `result_class`, `result_image`
+
+`result_et` and `result_mph` mean **quarter mile**; they predate the 1/8 and
+1000 ft fields, which is why they are not named `result_quarter_*`.
+
+The time on `result_date` is load-bearing — it is what the weather lookup uses.
+
+### Track
+
+`track_location`, `track_coords` (`"lat, long"`), `track_elevation` (ft),
+`track_length` (`quarter` / `eighth` / `other`), `track_length_other`,
+`track_status`, `track_website`, `track_facebook`, `track_notes`, `gallery`.
+
+`track_length` selects which columns the track page renders.
+`track_length_other` appears through Pods **Conditional Logic**, which matches on
+the stored **value** (`other`), not the label or an ID.
+
+Coordinates and elevation are what the density altitude calculation needs. A
+missing elevation must be left blank rather than set to zero — a literal 0 reads
+as sea level and silently corrupts every calculation at that venue.
+
+---
+
+## Display layer
+
+Twenty Pod Templates render the front end. Detail pages are generic: WordPress
+resolves the slug to a post ID, Pods loads that record, the template renders it.
+One template serves any number of records.
+
+### Every public post type needs two templates
+
+1. A **Pods template** attached via Auto Template Options (`pfat_enable`,
+   `pfat_single`) — supplies the content.
+2. A **block template** (`single-<type>`) — suppresses the theme's byline and
+   post navigation.
+
+Without the second, a post type falls through to the theme default and renders a
+stray "Written by" byline and a "More posts" list.
+
+### Non-public types need explicit access rights
+
+`modification`, `dyno_run` and `season_standing` are non-public — they are only
+ever seen through a vehicle page:
+
+```
+public: 0   publicly_queryable: 0   has_archive: 0
+exclude_from_search: 1   rest_enable: 0
+show_ui: 1  show_in_menu: 1
+```
+
+Setting a pod non-public also disables Pods' **Dynamic Features** for it, because
+the per-pod default is "enabled if the content type is public". The symptom is
+that `[pods]` shortcodes render fully for an administrator and **completely
+empty for anonymous visitors**.
+
+The fix, per pod, under **Pods Admin → Edit Pod → Access Rights**:
+
+- *Dynamic Features* → enable for this content type
+- *Dynamic Features to Restrict* → untick **Restricted Display**
+
+Both are required; the first alone is not enough.
+
+> **Never test visibility while logged in as an administrator.** Admins can view
+> non-public types, so the pages will look correct. Use a private window, or
+> fetch with `credentials: 'omit'` and a cache-busting query string.
+
+### Client-side enhancement
+
+Several behaviours are implemented as scripts appended to the templates, each
+guarded by a `window.__*` flag so multiple copies bind once:
+
+| Behaviour | What it does |
+|---|---|
+| Lightbox | Gallery thumbnails and videos open in an overlay |
+| Mods grid | Groups `.dr-mod` divs by category into a CSS multi-column masonry layout |
+| `Title \| URL` parser | Renders one link per line from the Links and Videos fields |
+| Bullet lists | Splits Partsbin and Wishlist on line breaks, preserving inner HTML |
+| Tidy pass | Hides empty rows, empty columns and whole empty sections |
+| Units | Appends `lbs`, `lb-ft`, `°F`, `ft` to values that end in a digit |
+
+The mods layout uses `column-width`, not CSS grid — grid leaves ragged
+whitespace because the tallest card sets the row height. `box-sizing:border-box`
+is required, or `width:100%` plus padding overflows the column.
+
+The unit pass only appends when the value ends in a digit, which is what stops it
+doubling up on a field where the unit was typed by hand.
+
+---
+
+## Derived titles
+
+Titles are generated from field values, never typed.
+
+| Type | Title | Slug synced |
+|---|---|---|
+| vehicle | `year` + `make` + `model` | yes |
+| modification | manufacturer + `mod_part` | no (non-public) |
+| race_result | `Y-m-d H:i` + vehicle name | yes |
+
+Nickname is display-only: a `the_title` filter swaps it in for front-end output,
+bailing on `is_admin()` and `REST_REQUEST` so the editor and admin list keep
+showing the real title. Otherwise the block editor fights the sync.
+
+If a part already starts with the manufacturer name, the manufacturer is dropped,
+so "Flowmaster" + "Flowmaster Muffler" does not become
+"Flowmaster Flowmaster Muffler".
+
+> **`save_post` alone does not work.** Pods writes its field meta *after*
+> `save_post` fires, so a handler hooked there reads stale values. The sync hooks
+> `added_post_meta` / `updated_post_meta` for the watched field names and treats
+> `save_post_<type>` only as a backstop. A static `$busy` flag guards the
+> recursive `wp_update_post`.
+
+Previous titles are preserved in `_dsg_old_title` before any bulk retitle.
+WordPress writes the previous slug to `_wp_old_slug`, so old URLs 301-redirect
+automatically.
+
+### The empty-title problem
+
+Pods renders its fields in **classic meta boxes**, which the block editor does
+not monitor. On a new record with no typed title the editor reports
+`isEditedPostEmpty() === true` and `isEditedPostSaveable() === false`, so the
+Publish button is inert — with no error message, because it is an editor state
+problem rather than a validation failure.
+
+A small script mirrors the derived name into the editor title as the relevant
+fields are typed:
+
+```js
+wp.data.dispatch( 'core/editor' ).editPost( { title: want } );
+```
+
+That sets the title *and* marks the post dirty. The server rewrites it with the
+canonical value on save, so the mirrored value only needs to satisfy the editor.
+
+---
+
+## Track weather and density altitude
+
+`result_temp` (°F) and `result_da` (ft) are filled from the weather at the
+track at the time of the run.
+
+**Source: Open-Meteo** — no API key, no account.
+
+- Past dates: `archive-api.open-meteo.com/v1/archive`
+- Within the last ~6 days (the archive lags about 5): `api.open-meteo.com/v1/forecast`
+- Hourly: `temperature_2m, relative_humidity_2m, pressure_msl, dew_point_2m`
+- `timezone=auto`, so returned timestamps are local to the track — which is how
+  `result_date` is stored. No timezone conversion is performed, and none should be.
+
+Each request covers the run's date **and the following day**, so a 23:4x run that
+rounds up to the next hour still finds its slot. Responses are cached in a
+transient for a month, keyed on latitude/longitude/date.
+
+### Calculation
+
+1. Reduce `pressure_msl` to the **track's** elevation, not the model cell's:
+   `P = P_msl · (1 − 0.0065h / 288.15)^5.25588`
+2. Lapse-rate correct temperature and dew point for the difference between the
+   model cell elevation and the track: `−0.0065 °C/m` and `−0.0018 °C/m`.
+3. Humid air density, Buck equation for vapour pressure:
+   `ρ = (P − Pv)/(287.058T) + Pv/(461.495T)`
+4. `DA_km = 44.3308 − 42.2665 · ρ^0.234969`, then × 3280.84 for feet.
+
+This is humidity-corrected density altitude — the figure a trackside weather
+station reports, not the dry-air approximation.
+
+### Accuracy
+
+Validated against 64 slips carrying measured readings from the original
+printouts:
+
+| | bias | mean abs error | median | 90th pct | worst |
+|---|---|---|---|---|---|
+| Temperature | −0.2 °F | 2.8 °F | 2.7 °F | 4.6 °F | 6.4 °F |
+| Density altitude | +51 ft | 253 ft | 212 ft | 460 ft | 803 ft |
+
+95% of temperatures land within 5 °F and 88% of density altitudes within 400 ft.
+The largest misses cluster on one evening where temperature matched closely but
+the recorded DA implies a much higher pressure than the reanalysis — most likely
+a different altimeter setting on the venue's own weather station.
+
+### Firing order
+
+Pods writes meta after `save_post`, so the ordering is sidestepped rather than
+fought:
+
+```php
+add_action( 'save_post_race_result', 'dsg_wx_queue', 100, 1 );
+add_action( 'added_post_meta',   'dsg_wx_meta_touch', 10, 3 );
+add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
+```
+
+The meta hooks queue the post when `result_track` or `result_date` is written;
+the queue is resolved once per request on `shutdown`, by which point Pods has
+finished. `wp_send_json` calls `die()`, but the shutdown hook is registered via
+`register_shutdown_function` and still runs.
+
+**Weather is resolved once, at creation.** Editing a timeslip never rewrites it,
+so a correction made by hand sticks. Values written automatically are tagged
+`_dsg_wx_auto`; a maintenance endpoint can deliberately refill everything.
+
+The two fields are hidden from the form rather than removed, so their values
+still submit:
+
+```php
+echo '<style>tr.pods-form-ui-row-name-result-temp,'
+   . 'tr.pods-form-ui-row-name-result-da{display:none !important;}</style>';
+```
+
+Pods wraps every field in `<tr class="… pods-form-ui-row-name-<field>">`, which
+is the hook for hiding any field on any Pods form. Removing the input from the
+DOM instead makes Pods save an empty value — hide, do not delete.
+
+`admin_head-post.php` does not fire for this; plain `admin_head` with a
+`$typenow` check does.
+
+---
+
+## Vehicle illustrations
+
+Generates an illustration for a vehicle with no featured image. Off by default.
+
+Only providers exposing a raster image-generation HTTP API are offered:
+
+| Provider | Endpoint | Key |
+|---|---|---|
+| Pollinations | `image.pollinations.ai/prompt/…` | none |
+| Google Gemini | `generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | `x-goog-api-key` |
+| OpenAI | `api.openai.com/v1/images/generations` | `Authorization: Bearer` |
+
+Model names are settings fields rather than constants, so a model rename needs no
+code change.
+
+The legacy Pollinations URL endpoint is keyless and returns image bytes directly;
+the newer API documents authentication as required, which is why the older
+URL-shaped endpoint is the no-signup option.
+
+Responses are validated before use — HTTP 200, a `content-type` beginning
+`image/`, and at least 1 KB of body — otherwise an HTML error page would be
+sideloaded as an image. The attachment's MIME type is **sniffed from the bytes**
+with `getimagesizefromstring()` rather than assumed, since providers differ
+(PNG from one, JPEG from another).
+
+### Firing
+
+`save_post_vehicle` checks: generation enabled, status `publish`, no featured
+image, no `_dsg_img_tried` flag. If all pass it schedules
+`wp_schedule_single_event( time() + 15, 'dsg_img_make', array( $id ) )`.
+
+Deferring to cron does two jobs: the editor never waits on a slow API call, and
+by the time the job runs Pods has finished writing the fields the prompt needs.
+The `_dsg_img_tried` flag caps a failure at one call rather than one per save.
+
+**An uploaded image is never replaced.** `has_post_thumbnail()` is checked first;
+the only override is an explicit checkbox.
+
+### Test, preview, keep
+
+The test button generates an image, renders it inline as a data URI and offers to
+save **that exact image** — the bytes are held in a transient, so "Keep this one"
+does not reroll with a different seed. This is what makes the prompt box
+practical to tune.
+
+The refactor that enabled it: generation split into `dsg_img_call( $prompt )`
+(provider routing) and `dsg_img_attach( $vid, $bytes, $prompt )` (sideload and
+set), so test, keep and generate share one code path.
+
+---
+
+## Appearance
+
+**The Garage → Appearance.** Three sections.
+
+### Colours
+
+Six variables control every garage panel: `--dr-red`, `--dr-bg`, `--dr-panel`,
+`--dr-line`, `--dr-txt`, `--dr-dim`. The settings screen offers pickers, hex
+inputs that stay in sync, four presets and a live preview.
+
+The interesting part is specificity. The Pod Templates declare
+`.dr-vehicle{--dr-red:…}` in a `<style>` tag **inside the body**, so an override
+printed in `wp_head` at equal specificity loses on document order. The fix raises
+specificity rather than fighting over position:
+
+```css
+:root:root { --dr-red: …; }
+body [class^="dr-"], body [class*=" dr-"] { --dr-red: …; }
+```
+
+`(0,0,1,1)` beats `(0,0,1,0)` wherever it sits. The `:root:root` copy covers
+markup outside those wrappers, such as breadcrumbs. The full palette is always
+emitted so `var(--dr-*)` resolves everywhere.
+
+> Colour settings are only effective if the templates actually *use* the
+> variables. An early version hardcoded the palette in about a third of the CSS
+> rules, so the picker moved a variable that much of the stylesheet never
+> consulted. Verify by looking at the rendered page, not by reading the computed
+> value of the variable.
+
+An optional setting maps the same six colours onto the theme's preset palette
+(`--wp--preset--color--base`, `contrast`, `accent-1`…`accent-5`), so the header,
+footer and background follow. Off by default; unticking hands control back.
+
+### Match the reference site
+
+Imports `data/look.json` — block templates, header and footer parts, the
+navigation menu and global styles — for the active theme.
+
+Navigation is imported first, because the header block references it by post ID;
+the exported `"ref":N` is rewritten to whatever ID the import produced. Records
+are matched by `post_name` **scoped to the `wp_theme` term**, so they update in
+place rather than creating a duplicate the site editor then ignores.
+
+Links are rewritten to the target domain and the footer credit uses the target
+site name, via `{{HOME}}` and `{{SITENAME}}` tokens. Everything replaced is
+backed up first and an Undo button appears.
+
+Site title, tagline, logo, icon, permalinks, pages and posts are deliberately
+untouched. A layout importer that renames someone's site is a bad neighbour.
+
+### Display templates
+
+Re-applies the Pod Templates and the two plugin pages from the shipped package.
+Reports what changed and keeps a backup. Idempotent — a second run reports
+everything already current.
+
+---
+
+## Edit screen behaviour
+
+Every garage type is edited through the Pods form. The pod definitions set
+`supports_editor: 0`, but that alone is not enough on a site that installed an
+earlier version, so it is also enforced in code:
+
+```php
+add_action( 'init', 'garage_registry_drop_editor_support', 99 );
+add_filter( 'use_block_editor_for_post_type', 'garage_registry_no_block_editor', 20, 2 );
+```
+
+Both are filterable via `garage_registry_use_pods_form`.
+
+Redundant meta boxes are removed: the raw Custom Fields editor (which duplicates
+the Pods groups and makes it easy to corrupt a record by hand) and Discussion.
+The underlying support is left intact — only the boxes go.
+
+> Meta boxes live in different contexts. Custom Fields and Discussion are
+> `normal`; a non-hierarchical taxonomy box is `side`. Asking for all three
+> contexts is more reliable than guessing.
+
+Relationship dropdowns pointing at vehicles are relabelled with the nickname, or
+the colour when there is no nickname, so two cars of the same year, make and
+model can be told apart. Implemented through `pods_field_pick_data`,
+`pods_field_pick_value_to_label` and `pods_field_pick_data_ajax_items`.
+
+> The option that looks like it should do this, `pick_display`, **does not exist**
+> in Pods 3.3.9 — zero matches in the entire plugin source. Checking took one
+> command and avoided building on something imaginary.
+
+---
+
+## Install, upgrade and migration
+
+### Activation
+
+Imports the package, creates the Garage and Timeslips pages, and ensures the Pods
+settings the templates need. If a `vehicle` pod already exists the import is
+**skipped entirely** rather than overwriting anything, and pages are only created
+if their slug is free.
+
+### Pods SQL clause setting
+
+The Garage page needs `where="ownership_status.meta_value = 'owned'"`, which
+requires dynamic-feature SQL clauses. Sites whose **first** Pods version predates
+3.1 are grandfathered to `simple`; anything installed since defaults to `0`,
+which blocks every `where`, `orderby`, `select` and `having` in a Pods shortcode:
+
+```php
+$allow_sql_clauses = pods_get_setting(
+    'dynamic_features_allow_sql_clauses',
+    version_compare( $first_pods_version, '3.1.0-a-1', '<' ) ? 'simple' : '0'
+);
+```
+
+Activation sets `simple` — the narrowest level that works — only when the setting
+is missing or `0`, never downgrading a site that already allows `all`. The
+`pods_dynamic_features_allow_sql_clauses` transient must be cleared or the change
+does nothing until it expires. The change is reported in a dismissible notice,
+because it is security-relevant.
+
+An `admin_init` healer gated by a version option runs the same check, so an
+existing install repairs itself without a reactivation.
+
+### The upgrade gap
+
+**An upgrade deliberately does not re-import the content structure.** That guard
+is correct — it stops an upgrade trampling a site in use — but it means a release
+that changes *fields* never reaches an existing install.
+
+This caused the same class of failure three times before it was addressed
+generally:
+
+| Release | Shipped as data | Reached existing installs? |
+|---|---|---|
+| 1.0.2 | `supports_editor: 0` in the package | No — fixed later with a runtime filter |
+| 1.0.4 | Corrected Pod Template CSS | No — fixed with an "Update display templates" button |
+| 1.0.7 | New and changed fields | No — which is what prompted a general fix |
+
+**Update content structure** is the deliberate opt-in.
+`Pods_Migrate_Packages::import( $json, false )` matches pods, groups and fields
+by name and sets the existing ID, so it updates in place: adds what is missing,
+corrects what changed, duplicates nothing, deletes nothing. The `$replace = true`
+path sets `overwrite`, which does delete, and is not used.
+
+Because the importer never deletes, retired fields are listed explicitly in
+`garage_registry_obsolete_fields()` and removed separately — and only after the
+data that lived in them has moved. The sequencing falls out of hook order:
+
+1. Button — import structure, refresh templates, record the version, reload.
+2. `admin_init` @20 — migrate manufacturers, which needs the old text field
+   still readable.
+3. `admin_init` @30 — drop the obsolete fields, gated on the migration
+   reporting `done`.
+
+Taxonomies register on `init`, so a taxonomy created by the import does not exist
+in the request that created it. The migration therefore runs on the next request,
+which is why the notice asks for one reload.
+
+An admin notice fires whenever `garage_registry_structure_version` does not match
+the plugin version.
+
+### Data migrations
+
+Migrations live in the plugin, not in throwaway scripts, so an existing install
+receives them. They claim their option **before** doing the work, so a timeout
+cannot leave them looping.
+
+The manufacturer migration is the reference example: free text → taxonomy terms,
+carrying the per-part manufacturer URL onto the term, saving through
+`pods_api()->save_pod_item()` so Pods' own relationship storage is populated, and
+preserving the original text in `_mod_manufacturer_text`.
+
+---
+
+## Working with Pods — pitfalls
+
+Hard-won, in rough order of how much time each one costs.
+
+### Partial package imports are destructive
+
+**A package import replaces a group's fields wholesale — it does not merge.**
+Importing a package containing one field deleted the other seven in that group.
+Importing one containing only `pfat_*` options deleted all 18 fields on the
+vehicle pod.
+
+Worse: deleting a relationship field definition **destroys the stored
+relationships**. Plain meta survives; relationships do not.
+
+Always import the complete package, never a fragment.
+
+### Use the Pods API for relationship fields
+
+`wp_insert_post` + `update_post_meta` stores everything and renders **blank**,
+because relationships also live in `podsrel`. Build the record through Pods:
+
+```php
+$pod = pods( 'race_result' );
+$id  = $pod->add( $data );
+```
+
+The same applies to updates — `pods_api()->save_pod_item()` rather than
+`wp_set_object_terms()` alone, which assigns the term but leaves the Pods
+relationship empty. The symptom is a correct front end and an edit screen whose
+dropdown shows nothing selected.
+
+### Saving a pod can wipe file-field data
+
+Saving a pod to change an unrelated label emptied a `gallery` field, dropping the
+stored attachment IDs while every other field survived. The suspected trigger is
+the *"You may need to repair this Pod"* notice — saving reconciles those fields,
+and gallery values did not survive it.
+
+Inventory galleries before any pod-level save. Prefer `pods_api()->save_field()`,
+which touches one field and sidesteps the risk entirely.
+
+### `save_field` and `save_pod` need the ID
+
+With only `name`, Pods treats the call as a rename and throws *"Field … already
+exists, you cannot rename"* or *"Pod … already exists"*. Pass `id` alongside
+`pod` and `name`.
+
+`'group' => 10` fails with *"Group (Slug: 10) not found"* — `save_field` wants
+the group **slug**, not its ID.
+
+### Field order and grouping
+
+The obvious guess is wrong:
+
+- `post_parent` on a `_pods_field` post is the **pod** ID, not the group.
+  Setting it to a group ID detaches the field from the pod.
+- Group membership is post meta **`group`** = the group post ID.
+- Order within the group is the post's **`menu_order`**.
+
+A safe reorder is `update_post_meta( $fid, 'group', $gid )` plus
+`wp_update_post( [ 'ID' => $fid, 'menu_order' => $w ] )`, then
+`pods_api()->cache_flush_pods()` — touching no field options at all.
+
+### Magic tags are parsed before shortcodes run
+
+`{@field}` placed directly inside a `[pods]` loop resolves against the *parent*
+record and blanks out before the loop executes. Child fields must live in a
+separate template referenced with `template="…"`. That is why row templates
+exist.
+
+Correspondingly, **shortcodes do not run inside a row template**. An `[if]` there
+makes the whole row render as nothing. Use a data attribute plus a small script.
+
+### Never put `&&` in a Pod Template
+
+WordPress rewrites `&&` to `&#038;&#038;` on save, producing
+`SyntaxError: Invalid or unexpected token` and silently killing the entire
+script. The `<script>` is present in the page and never executes. Use nested
+`if` statements; `||` is unaffected.
+
+### Template saves can be scheduled, not published
+
+Saving a Pod Template by POSTing to `wp-admin/post.php` can set `post_status` to
+**`future`** when the site clock runs ahead of the form's date fields. A scheduled
+template is invisible to Pods: `template="…"` resolves to nothing and every row
+renders empty, which looks exactly like a query returning no results.
+
+Send an explicit past date, then confirm `post_status` reads `publish` by
+re-fetching the edit screen.
+
+Diagnose a "query returns nothing" symptom by replacing the row template with an
+inline loop — `[pods name="x" limit="3"]{@field}|[/pods]`. Pipes with empty
+fields mean the query is fine and the template is at fault.
+
+### Reserved query variables
+
+`?vehicle=` silently serves the vehicle post instead of the page, because
+`vehicle` is the post type's public query var. `?m=` is WordPress's date query
+var and returns 404. Use an unreserved name such as `?car=` or `?cb=`.
+
+### `wp_insert_post` unslashes for you
+
+Passing `wp_unslash( $_POST['code'] )` strips slashes twice, destroying every
+`\/`, `\s` and `\.` in a regex. Pass the slashed value and let `wp_insert_post`
+do the single unslash.
+
+`_pods_template` keeps post revisions, so a mangled template can be recovered
+with `wp_get_post_revisions()`.
+
+### Verify on the stored value, not the response
+
+A template patch reported success while the stored content was unchanged. Always
+re-read after writing and assert on what is stored.
+
+The same applies to caches: a change that "will not take effect" is often a save
+that never happened. Confirm the URL or a success notice changed, and verify by
+re-fetching rather than reading the DOM you just typed into.
+
+---
+
+## Version history
+
+| Version | Change |
+|---|---|
+| **1.0.0** | Initial package: ten content types, twenty display templates, two pages, derived titles, weather lookup, illustrations |
+| **1.0.1** | Enable the Pods SQL-clause setting the Garage page needs, instead of failing with an embed error |
+| **1.0.2** | Vehicle add/edit screen uses the same inline Pods form as every other type |
+| **1.0.3** | Appearance screen: panel colours with presets and live preview; one-click import of the reference layout, with undo |
+| **1.0.4** | Colour settings reach every panel — a third of the CSS had the palette hardcoded. Garage types always use the Pods form regardless of install history. Optional whole-site palette. Button to pull in display template fixes |
+| **1.0.5** | Hide the raw Custom Fields box on garage edit screens |
+| **1.0.6** | Hide the Discussion and Trackbacks boxes as well |
+| **1.0.7** | A modification can be fitted to several vehicles. Manufacturers become a shared list with a website per brand, migrated from free text. Vehicle dropdowns disambiguated by nickname or colour. Date Installed removed |
+| **1.0.8** | **Update content structure** — applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
+
+### Notes on the 1.0.7 migration
+
+59 distinct manufacturer names across 94 modifications, 77 blank. A normalised
+comparison found no case variants and no prefix near-duplicates, so the migration
+ran without a merge step. 15 per-part manufacturer URLs moved onto their terms.
+
+`mod_installed` held `0000-00-00` on all 171 records — no data was lost by
+removing it.
+
+Pods draws an **Add New** control for post-type relationships but not for
+taxonomies, so the plugin supplies one: a button beside the dropdown, an AJAX
+handler behind a nonce and a capability check, creating the term and selecting it
+in place.
+
+A taxonomy must stay **attached to the post type** for Pods to render a
+relationship field pointing at it. Detaching it to avoid a duplicate meta box
+makes the Pods field render nothing at all; remove the duplicate box with
+`remove_meta_box` instead.

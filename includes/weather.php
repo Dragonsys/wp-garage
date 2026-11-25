@@ -1,0 +1,260 @@
+<?php
+/**
+ * Track weather for timeslips.
+ *
+ * Fills Temp and Density Altitude from Open-Meteo using the track coordinates and the time of the run. Fills blanks only; editing a timeslip never rewrites them.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+/**
+ * Fills Temp (F) and Density Altitude (ft) on timeslips from the weather at the
+ * track at the time of the run. Data: Open-Meteo (no API key). Values written
+ * here are tagged _dsg_wx_auto so hand-entered readings are never overwritten.
+ */
+
+/** Latitude, longitude and elevation for a track, or null. */
+function dsg_wx_track_point( $track_id ) {
+	$track_id = (int) $track_id;
+	if ( ! $track_id ) { return null; }
+	$coords = trim( (string) get_post_meta( $track_id, 'track_coords', true ) );
+	if ( '' === $coords ) { return null; }
+	$parts = array_map( 'trim', explode( ',', $coords ) );
+	if ( count( $parts ) < 2 ) { return null; }
+	$lat = (float) $parts[0];
+	$lon = (float) $parts[1];
+	if ( 0.0 === $lat ) { return null; }
+	$elev = (string) get_post_meta( $track_id, 'track_elevation', true );
+	$elev = (float) preg_replace( '/[^0-9.-]/', '', $elev );
+	return array( 'lat' => $lat, 'lon' => $lon, 'elev_ft' => $elev );
+}
+
+/** One day (plus the next, to cover rounding past midnight) of hourly weather. */
+function dsg_wx_day( $lat, $lon, $date ) {
+	$key = 'dsg_wx_' . md5( $lat . '|' . $lon . '|' . $date );
+	$hit = get_transient( $key );
+	if ( false !== $hit ) { return $hit; }
+
+	$end  = gmdate( 'Y-m-d', strtotime( $date . ' +1 day' ) );
+	$host = 'https://archive-api.open-meteo.com/v1/archive';
+	if ( strtotime( $date ) > ( time() - 6 * DAY_IN_SECONDS ) ) {
+		$host = 'https://api.open-meteo.com/v1/forecast';
+	}
+	$url = add_query_arg( array(
+		'latitude'   => $lat,
+		'longitude'  => $lon,
+		'start_date' => $date,
+		'end_date'   => $end,
+		'hourly'     => 'temperature_2m,relative_humidity_2m,pressure_msl,dew_point_2m',
+		'timezone'   => 'auto',
+	), $host );
+
+	$r = wp_remote_get( $url, array( 'timeout' => 25 ) );
+	if ( is_wp_error( $r ) ) { return null; }
+	if ( 200 !== (int) wp_remote_retrieve_response_code( $r ) ) { return null; }
+	$j = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( empty( $j['hourly']['time'] ) ) { return null; }
+	set_transient( $key, $j, MONTH_IN_SECONDS );
+	return $j;
+}
+
+/** Reduce mean sea level pressure (hPa) to a station elevation (metres). */
+function dsg_wx_station_pressure( $msl_hpa, $elev_m ) {
+	return $msl_hpa * pow( 1 - ( 0.0065 * $elev_m / 288.15 ), 5.25588 );
+}
+
+/** Density altitude in feet from temperature, dew point (C) and station pressure (hPa). */
+function dsg_wx_density_altitude( $t_c, $td_c, $p_hpa ) {
+	$t_k = $t_c + 273.15;
+	$pv  = 6.1121 * exp( ( 18.678 - $td_c / 234.5 ) * ( $td_c / ( 257.14 + $td_c ) ) ) * 100.0;
+	$p   = $p_hpa * 100.0;
+	$pd  = $p - $pv;
+	$rho = ( $pd / ( 287.058 * $t_k ) ) + ( $pv / ( 461.495 * $t_k ) );
+	$km  = 44.3308 - 42.2665 * pow( $rho, 0.234969 );
+	return $km * 3280.8399;
+}
+
+/** Work out the conditions for one timeslip. Returns array or WP_Error. */
+function dsg_wx_for_slip( $post_id ) {
+	$post_id  = (int) $post_id;
+	$track_id = (int) get_post_meta( $post_id, 'result_track', true );
+	if ( ! $track_id ) { return new WP_Error( 'no_track', 'No track on this timeslip' ); }
+	$pt = dsg_wx_track_point( $track_id );
+	if ( ! $pt ) { return new WP_Error( 'no_coords', 'Track has no coordinates' ); }
+
+	$raw = (string) get_post_meta( $post_id, 'result_date', true );
+	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/', $raw, $m ) ) {
+		return new WP_Error( 'no_date', 'No usable date and time' );
+	}
+	if ( '0000' === $m[1] ) { return new WP_Error( 'no_date', 'No usable date and time' ); }
+	$date  = $m[1] . '-' . $m[2] . '-' . $m[3];
+	$stamp = strtotime( $date . ' ' . $m[4] . ':' . $m[5] . ':00 UTC' );
+	$stamp = (int) ( round( $stamp / 3600 ) * 3600 );
+	$want  = gmdate( 'Y-m-d\TH:00', $stamp );
+
+	$j = dsg_wx_day( $pt['lat'], $pt['lon'], $date );
+	if ( ! $j ) { return new WP_Error( 'no_data', 'Weather lookup failed' ); }
+
+	$idx = array_search( $want, $j['hourly']['time'], true );
+	if ( false === $idx ) { return new WP_Error( 'no_hour', 'Hour ' . $want . ' not in response' ); }
+
+	$t_c  = $j['hourly']['temperature_2m'][ $idx ];
+	$td_c = $j['hourly']['dew_point_2m'][ $idx ];
+	$msl  = $j['hourly']['pressure_msl'][ $idx ];
+	if ( null === $t_c || null === $msl ) { return new WP_Error( 'gap', 'Weather data has a gap at that hour' ); }
+	if ( null === $td_c ) { $td_c = $t_c - 10; }
+
+	$model_m = isset( $j['elevation'] ) ? (float) $j['elevation'] : 0.0;
+	$track_m = $pt['elev_ft'] * 0.3048;
+	$delta   = $track_m - $model_m;
+	$t_c     = $t_c - 0.0065 * $delta;
+	$td_c    = $td_c - 0.0018 * $delta;
+
+	$p_station = dsg_wx_station_pressure( (float) $msl, $track_m );
+	$da        = dsg_wx_density_altitude( $t_c, $td_c, $p_station );
+
+	return array(
+		'temp_f'  => round( $t_c * 9 / 5 + 32, 1 ),
+		'da_ft'   => (int) round( $da ),
+		'hour'    => $want,
+		'rh'      => $j['hourly']['relative_humidity_2m'][ $idx ],
+		'press'   => round( $p_station, 1 ),
+	);
+}
+
+/** Write the conditions onto a timeslip. Returns array or WP_Error. */
+function dsg_wx_fill( $post_id, $force = false ) {
+	$post_id = (int) $post_id;
+	$temp = trim( (string) get_post_meta( $post_id, 'result_temp', true ) );
+	$da   = trim( (string) get_post_meta( $post_id, 'result_da', true ) );
+	$key  = (int) get_post_meta( $post_id, 'result_track', true ) . '|' . (string) get_post_meta( $post_id, 'result_date', true );
+
+	// Only ever fills blanks. Editing a timeslip never rewrites its weather.
+	if ( ! $force ) {
+		if ( '' !== $temp && '' !== $da ) { return new WP_Error( 'current', 'Already has readings' ); }
+	}
+
+	$wx = dsg_wx_for_slip( $post_id );
+	if ( is_wp_error( $wx ) ) { return $wx; }
+
+	update_post_meta( $post_id, 'result_temp', $wx['temp_f'] );
+	update_post_meta( $post_id, 'result_da', $wx['da_ft'] );
+	update_post_meta( $post_id, '_dsg_wx_auto', 1 );
+	update_post_meta( $post_id, '_dsg_wx_key', $key );
+	return $wx;
+}
+
+/**
+ * Run the lookup at shutdown, once per timeslip touched in this request.
+ * Pods writes its meta after save_post, so deferring is what makes this reliable.
+ */
+function dsg_wx_queue( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( ! $post_id ) { return; }
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) { return; }
+	if ( wp_is_post_revision( $post_id ) ) { return; }
+	if ( 'race_result' !== get_post_type( $post_id ) ) { return; }
+	if ( ! isset( $GLOBALS['dsg_wx_queue'] ) ) { $GLOBALS['dsg_wx_queue'] = array(); }
+	$GLOBALS['dsg_wx_queue'][ $post_id ] = 1;
+	add_action( 'shutdown', 'dsg_wx_run_queue', 5 );
+}
+
+function dsg_wx_run_queue() {
+	if ( empty( $GLOBALS['dsg_wx_queue'] ) ) { return; }
+	$ids = array_keys( $GLOBALS['dsg_wx_queue'] );
+	$GLOBALS['dsg_wx_queue'] = array();
+	foreach ( $ids as $id ) { dsg_wx_fill( $id, false ); }
+}
+
+function dsg_wx_meta_touch( $mid, $post_id, $key ) {
+	if ( 'result_track' === $key || 'result_date' === $key ) { dsg_wx_queue( $post_id ); }
+}
+
+add_action( 'save_post_race_result', 'dsg_wx_queue', 100, 1 );
+add_action( 'added_post_meta', 'dsg_wx_meta_touch', 10, 3 );
+add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
+
+
+/** Temp and DA are filled automatically, so keep them off the timeslip form. */
+function dsg_wx_hide_fields() {
+	global $typenow, $post;
+	$type = $typenow;
+	if ( ! $type && $post ) { $type = $post->post_type; }
+	if ( 'race_result' !== $type ) { return; }
+	echo '<style>tr.pods-form-ui-row-name-result-temp,tr.pods-form-ui-row-name-result-da{display:none !important;}</style>';
+}
+add_action( 'admin_head', 'dsg_wx_hide_fields' );
+
+/** Admin only maintenance endpoints. */
+add_action( 'admin_init', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+	if ( empty( $_GET['dsg_wx'] ) ) { return; }
+	$tool = sanitize_text_field( $_GET['dsg_wx'] );
+	@set_time_limit( 0 );
+	global $wpdb;
+
+	if ( 'one' === $tool ) {
+		$id = (int) $_GET['id'];
+		$wx = dsg_wx_for_slip( $id );
+		if ( is_wp_error( $wx ) ) { wp_send_json_error( $wx->get_error_message() ); }
+		$wx['storedTemp'] = get_post_meta( $id, 'result_temp', true );
+		$wx['storedDa']   = get_post_meta( $id, 'result_da', true );
+		wp_send_json_success( $wx );
+	}
+
+	if ( 'compare' === $tool ) {
+		$limit = isset( $_GET['limit'] ) ? (int) $_GET['limit'] : 25;
+		$skip  = isset( $_GET['skip'] ) ? (int) $_GET['skip'] : 0;
+		$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'race_result' AND post_status = 'publish' ORDER BY ID" );
+		$rows = array(); $done = 0; $seen = 0;
+		foreach ( $ids as $pid ) {
+			$pid = (int) $pid;
+			$t = trim( (string) get_post_meta( $pid, 'result_temp', true ) );
+			$d = trim( (string) get_post_meta( $pid, 'result_da', true ) );
+			if ( '' === $t || '' === $d ) { continue; }
+			if ( get_post_meta( $pid, '_dsg_wx_auto', true ) ) { continue; }
+			$seen++;
+			if ( $seen <= $skip ) { continue; }
+			if ( $done >= $limit ) { break; }
+			$wx = dsg_wx_for_slip( $pid );
+			$done++;
+			if ( is_wp_error( $wx ) ) { $rows[] = array( 'id' => $pid, 'err' => $wx->get_error_message() ); continue; }
+			$rows[] = array(
+				'id'   => $pid,
+				'when' => get_post_meta( $pid, 'result_date', true ),
+				'tAct' => (float) $t,  'tMod' => $wx['temp_f'],
+				'dAct' => (float) $d,  'dMod' => $wx['da_ft'],
+			);
+		}
+		wp_send_json_success( array( 'withReadings' => $seen, 'compared' => $done, 'rows' => $rows ) );
+	}
+
+	if ( 'fill' === $tool ) {
+		$go    = ! empty( $_GET['go'] );
+		$limit = isset( $_GET['limit'] ) ? (int) $_GET['limit'] : 40;
+		$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'race_result' AND post_status = 'publish' ORDER BY ID" );
+		$out = array( 'dry' => ! $go, 'filled' => 0, 'skipped' => 0, 'errors' => array(), 'remaining' => 0, 'sample' => array() );
+		foreach ( $ids as $pid ) {
+			$pid = (int) $pid;
+			$t = trim( (string) get_post_meta( $pid, 'result_temp', true ) );
+			$d = trim( (string) get_post_meta( $pid, 'result_da', true ) );
+			if ( '' !== $t && '' !== $d ) {
+				$already = get_post_meta( $pid, '_dsg_wx_auto', true );
+				if ( empty( $_GET['all'] ) || $already ) { $out['skipped']++; continue; }
+			}
+			if ( $out['filled'] >= $limit ) { $out['remaining']++; continue; }
+			$wx = $go ? dsg_wx_fill( $pid, true ) : dsg_wx_for_slip( $pid );
+			if ( is_wp_error( $wx ) ) {
+				$msg = $wx->get_error_message();
+				if ( ! isset( $out['errors'][ $msg ] ) ) { $out['errors'][ $msg ] = 0; }
+				$out['errors'][ $msg ]++;
+				continue;
+			}
+			$out['filled']++;
+			if ( count( $out['sample'] ) < 5 ) { $out['sample'][] = array( 'id' => $pid, 'temp' => $wx['temp_f'], 'da' => $wx['da_ft'], 'hour' => $wx['hour'] ); }
+		}
+		wp_send_json_success( $out );
+	}
+
+	wp_send_json_error( 'unknown tool' );
+} );
