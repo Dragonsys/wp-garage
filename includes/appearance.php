@@ -716,7 +716,7 @@ function dsg_look_page() {
 	}
 	echo '</select> <span class="description">Picking one fills the boxes below. Nothing is saved until you press Save colours.</span></p>';
 
-	echo '<table class="form-table" role="presentation"><tbody>';
+	echo '<table class="form-table"><tbody>';
 	foreach ( $colors as $key => $value ) {
 		echo '<tr><th scope="row"><label for="dsg-c-' . esc_attr( $key ) . '">' . esc_html( $labels[ $key ] ) . '</label></th><td>';
 		echo '<input type="color" id="dsg-c-' . esc_attr( $key ) . '" class="dsg-color" data-key="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" style="vertical-align:middle;height:34px;width:60px">';
