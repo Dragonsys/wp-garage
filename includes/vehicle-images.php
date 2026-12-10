@@ -333,7 +333,7 @@ function dsg_img_page() {
 	<p>When a vehicle is published without a featured image, an illustration is generated from its year, make, model and colour and attached automatically. Nothing you upload yourself is ever replaced.</p>
 	<form method="post">
 	<?php wp_nonce_field( 'dsg_img_save', 'dsg_img_nonce' ); ?>
-	<table class="form-table" role="presentation">
+	<table class="form-table">
 		<tr><th scope="row">Automatic generation</th><td>
 			<label><input type="checkbox" name="enabled" value="1" <?php checked( $o['enabled'], 1 ); ?>> Generate on publish when no featured image is set</label>
 		</td></tr>
