@@ -389,7 +389,8 @@ function dsg_img_page() {
 	<h2>Generate one now</h2>
 	<p>Also the quickest way to check the key works.</p>
 	<p>
-		<select name="vehicle">
+		<label for="dsg_img_vehicle">Vehicle</label>
+		<select name="vehicle" id="dsg_img_vehicle">
 		<?php foreach ( $vehicles as $v ) { echo '<option value="' . (int) $v->ID . '">' . esc_html( $v->post_title ) . ( has_post_thumbnail( $v->ID ) ? '' : '  (no image)' ) . '</option>'; } ?>
 		</select>
 		<label style="margin-left:.75rem"><input type="checkbox" name="replace" value="1"> replace the existing image</label>
