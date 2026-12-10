@@ -31,7 +31,7 @@ function dsg_wx_track_point( $track_id ) {
 
 /** One day (plus the next, to cover rounding past midnight) of hourly weather. */
 function dsg_wx_day( $lat, $lon, $date ) {
-	$key = 'dsg_wx_' . md5( $lat . '|' . $lon . '|' . $date );
+	$key = 'dsg_wx_' . hash( 'sha256', $lat . '|' . $lon . '|' . $date );
 	$hit = get_transient( $key );
 	if ( false !== $hit ) { return $hit; }
 
