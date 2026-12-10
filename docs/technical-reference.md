@@ -729,6 +729,7 @@ re-fetching rather than reading the DOM you just typed into.
 | **1.0.6** | Hide the Discussion and Trackbacks boxes as well |
 | **1.0.7** | A modification can be fitted to several vehicles. Manufacturers become a shared list with a website per brand, migrated from free text. Vehicle dropdowns disambiguated by nickname or colour. Date Installed removed |
 | **1.0.8** | **Update content structure** — applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
+| **1.0.9** | Accessibility fixes: the Vehicle Images and Appearance settings tables are no longer marked layout-only, and the Vehicle Images dropdown has a label. Weather cache key uses SHA-256 instead of MD5 |
 
 ### Notes on the 1.0.7 migration
 
