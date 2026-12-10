@@ -3,9 +3,9 @@
 A WordPress plugin that turns a site into a project-car log: vehicles, the parts
 you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 
-**Download:** https://garage.dragonsys.org/wp-content/uploads/dsg-pkg/garage-registry.zip
-(v1.0.8, 57 KB — that link is public, so delete `wp-content/uploads/dsg-pkg/`
-once you've grabbed the file)
+**Download:** https://github.com/Dragonsys/wp-garage/releases/latest/download/garage-registry.zip
+(the latest release; every version is listed under
+[Releases](https://github.com/Dragonsys/wp-garage/releases))
 
 ---
 

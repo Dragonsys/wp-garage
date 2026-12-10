@@ -3,7 +3,7 @@ Contributors: dragonsys
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,11 @@ have it and are left alone.
 To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 
 == Changelog ==
+
+= 1.0.9 =
+* Fixed: the settings tables on the Vehicle Images and Appearance screens were marked as layout-only, which hid their row headings from screen readers.
+* Fixed: the Vehicle dropdown on the Vehicle Images screen now has a label.
+* Changed: the weather cache uses a SHA-256 key instead of MD5. Weather already cached is fetched once more the next time a timeslip needs it.
 
 = 1.0.8 =
 * New: Update content structure. An upgrade never re-imported the fields, so structural changes in 1.0.7 could not reach a site that was already running. This applies them, refreshes the display templates, and warns you when your fields are older than the plugin.
