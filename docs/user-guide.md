@@ -30,7 +30,10 @@ Down the left-hand side is a dark menu. Everything you need is in one place:
 | **Categories** | The groups your parts get sorted into |
 | **All Dyno Runs** | Dyno results |
 | **All Season Standings** | Championship placings |
-| **Vehicle Images** | Have a picture drawn for a car you have no photo of |
+| **All Clubs** | Clubs a run can be linked to |
+| **All Event Types** | The kinds of event you enter |
+| **All Race Series** | The series and championships you race in |
+| **Vehicle Images** | Have a picture generated for a car you have no photo of |
 | **Appearance** | Colours and layout |
 
 Blue buttons save. The main one is **Publish** the first time, and **Update**
@@ -49,7 +52,8 @@ Timeslips need a track to point at, so add these before you add any runs.
 ### 2. Add your parts categories
 
 Categories are the boxes your parts get grouped into on the car's page —
-Engine, Suspension, Brakes, and so on. Some are already there. Add any you need.
+Engine, Suspension, Brakes, and so on. A new site starts with none, so add the
+ones you need.
 
 1. Click **The Garage**, then **Categories**.
 2. Type a name in the **Name** box on the left.
@@ -175,8 +179,9 @@ Do this before adding runs at that track.
    **Photos** are all optional.
 8. Click **Publish**.
 
-> If you skip the coordinates and elevation, runs at this track won't get their
-> weather filled in.
+> If you skip the coordinates, runs at this track won't get their weather filled
+> in. If you skip the elevation, the density altitude is worked out as if the
+> track were at sea level, so it will be off.
 
 ---
 
@@ -196,11 +201,12 @@ Do this before adding runs at that track.
 7. Click **Publish**.
 
 **You won't find boxes for Temperature or Density Altitude.** That's on purpose.
-About fifteen seconds after you publish, the site looks up what the weather was
-at that track at that time and fills them in for you.
+When you publish, the site looks up what the weather was at that track at that
+time and fills them in for you. Reload the run to see them.
 
-This happens **once**, when you first create the run. If you edit the run later
-those numbers are left alone, so any correction you make by hand sticks.
+They are only filled in while they are blank. Once a run has its numbers,
+editing the run later leaves them alone. If the track had no coordinates when
+you published, add them and save the run again.
 
 ### Where your runs appear
 
@@ -246,14 +252,14 @@ background and links follow along too. Untick it to hand control back.
 
 ---
 
-## Get a picture drawn for a car with no photos
+## Get a picture generated for a car with no photos
 
 1. Click **The Garage**, then **Vehicle Images**.
 2. Under **Provider**, pick **Pollinations**. It's free and needs no sign-up.
 3. Tick **Generate on publish when no featured image is set**, then click
    **Save Settings**.
 
-Now any car you add without a photo gets a picture drawn for it automatically.
+Now any car you add without a photo gets a picture generated for it automatically.
 
 **To try one first, without committing:**
 
@@ -305,8 +311,8 @@ You don't need to do any of these.
 **A part isn't in the right box** — check you ticked a Category. Parts with no
 category go into a box called *Other*.
 
-**No weather on a new run** — the track is missing its coordinates or elevation.
-Open the track and fill them in.
+**No weather on a new run** — the track is probably missing its coordinates.
+Open the track and fill them in, then open the run and click **Update**.
 
 **The form looks the same after an update** — you need to click *Update content
 structure*. See above.
