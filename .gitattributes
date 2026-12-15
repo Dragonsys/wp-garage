@@ -1,0 +1,10 @@
+# Development files that stay out of the release zip (git archive).
+/.github/ export-ignore
+/tests/ export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+/phpunit.xml.dist export-ignore
+/phpstan.neon.dist export-ignore
+/sonar-project.properties export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

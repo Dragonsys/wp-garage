@@ -53,9 +53,11 @@ the page once. A notice on the Garage screens reminds you.
 | | |
 |---|---|
 | **Required** | Pods (free) |
-| WordPress | 6.4 or newer |
-| PHP | 7.4 or newer |
+| WordPress | 6.7 or newer |
+| PHP | 8.4 or newer |
 | Outbound HTTP | Needed for the weather lookup and image generation |
 
-Built and tested against WordPress 7.1, Pods 3.3.9.1, PHP 8.2, on Twenty
-Twenty-Five.
+Requires WordPress 6.7 or newer, tested up to 7.2, with Pods 3.3.9.1 on Twenty
+Twenty-Five. PHP 8.4 is the minimum: the automated checks lint the code on PHP
+8.4, 8.5 and 8.6 and run the PHPUnit test suite on 8.4 (see
+[`docs/technical-reference.md`](docs/technical-reference.md#running-the-tests)).

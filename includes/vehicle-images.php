@@ -44,7 +44,7 @@ function dsg_img_prompt_for( $vid ) {
 		'{make}'  => (string) get_post_meta( $vid, 'make', true ),
 		'{model}' => (string) get_post_meta( $vid, 'model', true ),
 		'{color}' => (string) get_post_meta( $vid, 'color', true ),
-		'{trim}'  => (string) get_post_meta( $vid, 'trim', true ),
+		'{trim}'  => '', // Retired: vehicles have no trim field. Kept so saved prompts that still use it render cleanly.
 	);
 	if ( '' === $repl['{color}'] ) { $repl['{color}'] = 'its factory colour'; }
 	$p = strtr( dsg_img_opt( 'prompt' ), $repl );
@@ -376,11 +376,11 @@ function dsg_img_page() {
 		</td></tr>
 		<tr><th scope="row"><label for="size">Image size</label></th><td>
 			<input type="text" name="size" id="size" value="<?php echo esc_attr( $o['size'] ); ?>" class="regular-text">
-			<p class="description">OpenAI only. Gemini picks its own.</p>
+			<p class="description">Used by OpenAI and Pollinations. Gemini picks its own.</p>
 		</td></tr>
 		<tr><th scope="row"><label for="prompt">Prompt</label></th><td>
 			<textarea name="prompt" id="prompt" rows="5" class="large-text"><?php echo esc_textarea( $o['prompt'] ); ?></textarea>
-			<p class="description">Placeholders: {year} {make} {model} {color} {trim}</p>
+			<p class="description">Placeholders: {year} {make} {model} {color}</p>
 		</td></tr>
 	</table>
 	<?php submit_button( 'Save Settings', 'primary', 'dsg_save' ); ?>

@@ -21,7 +21,8 @@ For installation and day-to-day use, see [`install.md`](install.md) and
 8. [Edit screen behaviour](#edit-screen-behaviour)
 9. [Install, upgrade and migration](#install-upgrade-and-migration)
 10. [Working with Pods — pitfalls](#working-with-pods--pitfalls)
-11. [Version history](#version-history)
+11. [Running the tests](#running-the-tests)
+12. [Version history](#version-history)
 
 ---
 
@@ -44,11 +45,15 @@ includes/
   vehicle-picker.php         disambiguating labels in vehicle relationship fields
   editor.php                 forces the Pods form, hides redundant meta boxes
   hp-inline.php              puts the horsepower unit dropdown beside the number
-  media-titles.php           filename-derived attachment titles
+  media-titles.php           filename-derived attachment titles, and an admin-only
+                             re-title tool (?dsg_retitle_media=go, a dry run without go)
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates
   look.json                  block templates, parts, menu, global styles
   pages.json                 the Garage and Timeslips pages
+tests/                       PHPUnit unit tests (development only, not in the release zip)
+composer.json, phpunit.xml.dist, phpstan.neon.dist
+                             development tooling, also left out of the release zip
 ```
 
 **Load order matters.** `garage-registry` sorts before `pods` alphabetically, so
@@ -163,15 +168,17 @@ The time on `result_date` is load-bearing — it is what the weather lookup uses
 
 `track_location`, `track_coords` (`"lat, long"`), `track_elevation` (ft),
 `track_length` (`quarter` / `eighth` / `other`), `track_length_other`,
-`track_status`, `track_website`, `track_facebook`, `track_notes`, `gallery`.
+`track_status`, `track_radio`, `track_website`, `track_facebook`, `track_notes`,
+`gallery`.
 
 `track_length` selects which columns the track page renders.
 `track_length_other` appears through Pods **Conditional Logic**, which matches on
 the stored **value** (`other`), not the label or an ID.
 
-Coordinates and elevation are what the density altitude calculation needs. A
-missing elevation must be left blank rather than set to zero — a literal 0 reads
-as sea level and silently corrupts every calculation at that venue.
+Coordinates and elevation are what the density altitude calculation needs. With
+no coordinates there is no lookup at all. A blank elevation is read as 0 ft, the
+same as a literal 0, so the density altitude comes out as if the venue were at
+sea level — fill it in rather than leave it blank.
 
 ---
 
@@ -207,7 +214,9 @@ the per-pod default is "enabled if the content type is public". The symptom is
 that `[pods]` shortcodes render fully for an administrator and **completely
 empty for anonymous visitors**.
 
-The fix, per pod, under **Pods Admin → Edit Pod → Access Rights**:
+The package ships *Dynamic Features* enabled on these three pods, but if an
+install still shows empty tables to visitors, the fix, per pod, is under
+**Pods Admin → Edit Pod → Access Rights**:
 
 - *Dynamic Features* → enable for this content type
 - *Dynamic Features to Restrict* → untick **Restricted Display**
@@ -230,7 +239,7 @@ guarded by a `window.__*` flag so multiple copies bind once:
 | `Title \| URL` parser | Renders one link per line from the Links and Videos fields |
 | Bullet lists | Splits Partsbin and Wishlist on line breaks, preserving inner HTML |
 | Tidy pass | Hides empty rows, empty columns and whole empty sections |
-| Units | Appends `lbs`, `lb-ft`, `°F`, `ft` to values that end in a digit |
+| Units | Appends `lbs`, `lb-ft`, `bhp` / `whp`, `°F`, `ft` to values that end in a digit |
 
 The mods layout uses `column-width`, not CSS grid — grid leaves ragged
 whitespace because the tallest card sets the row height. `box-sizing:border-box`
@@ -265,7 +274,6 @@ so "Flowmaster" + "Flowmaster Muffler" does not become
 > `save_post_<type>` only as a backstop. A static `$busy` flag guards the
 > recursive `wp_update_post`.
 
-Previous titles are preserved in `_dsg_old_title` before any bulk retitle.
 WordPress writes the previous slug to `_wp_old_slug`, so old URLs 301-redirect
 automatically.
 
@@ -304,7 +312,9 @@ track at the time of the run.
 
 Each request covers the run's date **and the following day**, so a 23:4x run that
 rounds up to the next hour still finds its slot. Responses are cached in a
-transient for a month, keyed on latitude/longitude/date.
+transient for a month. The key is `dsg_wx_` plus the SHA-256 hash of
+latitude, longitude and date, so a cache written before 1.0.9 (MD5 keys) is
+simply fetched again.
 
 ### Calculation
 
@@ -347,12 +357,19 @@ add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
 
 The meta hooks queue the post when `result_track` or `result_date` is written;
 the queue is resolved once per request on `shutdown`, by which point Pods has
-finished. `wp_send_json` calls `die()`, but the shutdown hook is registered via
-`register_shutdown_function` and still runs.
+finished. `wp_send_json` calls `die()`, but the `shutdown` action still fires, because
+WordPress runs it from a PHP shutdown function.
 
-**Weather is resolved once, at creation.** Editing a timeslip never rewrites it,
-so a correction made by hand sticks. Values written automatically are tagged
-`_dsg_wx_auto`; a maintenance endpoint can deliberately refill everything.
+**Only blank readings are filled.** A reading that is already there, whether the
+temperature or the density altitude, is never rewritten when the timeslip is
+edited, so a correction made by hand sticks; one whose lookup failed (no
+coordinates yet, say) is tried again the next time it is saved. Values written
+automatically are tagged `_dsg_wx_auto`; an admin-only maintenance endpoint
+(`?dsg_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
+writes only the blank readings. Adding `all=1` makes it force the fill: it also
+picks up timeslips that have both readings but were not filled automatically, and
+it rewrites both readings on every timeslip it fills, including one that had only
+a single reading.
 
 The two fields are hidden from the form rather than removed, so their values
 still submit:
@@ -384,15 +401,23 @@ Only providers exposing a raster image-generation HTTP API are offered:
 | OpenAI | `api.openai.com/v1/images/generations` | `Authorization: Bearer` |
 
 Model names are settings fields rather than constants, so a model rename needs no
-code change.
+code change. The image size setting (default `1536x1024`) is sent to OpenAI and
+Pollinations; Gemini picks its own size.
+
+The prompt is a setting too, with the placeholders `{year}`, `{make}`, `{model}`
+and `{color}` (an empty colour becomes "its factory colour"). `{trim}` is retired,
+because vehicles have no trim field; it is replaced with nothing, so a saved
+prompt that still contains it renders cleanly.
 
 The legacy Pollinations URL endpoint is keyless and returns image bytes directly;
 the newer API documents authentication as required, which is why the older
 URL-shaped endpoint is the no-signup option.
 
-Responses are validated before use — HTTP 200, a `content-type` beginning
-`image/`, and at least 1 KB of body — otherwise an HTML error page would be
-sideloaded as an image. The attachment's MIME type is **sniffed from the bytes**
+Pollinations responses are validated before use — HTTP 200, a `content-type`
+beginning `image/`, and at least 1 KB of body — otherwise an HTML error page
+would be sideloaded as an image. An optional Pollinations token (for a higher
+rate limit) can be saved but is not needed. Gemini and OpenAI replies must be
+HTTP 200 and carry image data. The attachment's MIME type is **sniffed from the bytes**
 with `getimagesizefromstring()` rather than assumed, since providers differ
 (PNG from one, JPEG from another).
 
@@ -424,7 +449,7 @@ set), so test, keep and generate share one code path.
 
 ## Appearance
 
-**The Garage → Appearance.** Three sections.
+**The Garage → Appearance.** Four sections.
 
 ### Colours
 
@@ -444,7 +469,8 @@ body [class^="dr-"], body [class*=" dr-"] { --dr-red: …; }
 
 `(0,0,1,1)` beats `(0,0,1,0)` wherever it sits. The `:root:root` copy covers
 markup outside those wrappers, such as breadcrumbs. The full palette is always
-emitted so `var(--dr-*)` resolves everywhere.
+emitted so `var(--dr-*)` resolves everywhere. **Reset to defaults** restores the
+shipped palette and switches the whole-site option off.
 
 > Colour settings are only effective if the templates actually *use* the
 > variables. An early version hardcoded the palette in about a third of the CSS
@@ -473,11 +499,18 @@ backed up first and an Undo button appears.
 Site title, tagline, logo, icon, permalinks, pages and posts are deliberately
 untouched. A layout importer that renames someone's site is a bad neighbour.
 
+### Content structure
+
+**Update content structure** runs the structure update described under
+[Install, upgrade and migration](#install-upgrade-and-migration) and refreshes
+the display templates afterwards. The section also reports whether the installed
+fields match the plugin version.
+
 ### Display templates
 
 Re-applies the Pod Templates and the two plugin pages from the shipped package.
-Reports what changed and keeps a backup. Idempotent — a second run reports
-everything already current.
+Reports what changed and keeps a backup, with an Undo button. Idempotent — a
+second run reports everything already current.
 
 ---
 
@@ -495,8 +528,11 @@ add_filter( 'use_block_editor_for_post_type', 'garage_registry_no_block_editor',
 Both are filterable via `garage_registry_use_pods_form`.
 
 Redundant meta boxes are removed: the raw Custom Fields editor (which duplicates
-the Pods groups and makes it easy to corrupt a record by hand) and Discussion.
-The underlying support is left intact — only the boxes go.
+the Pods groups and makes it easy to corrupt a record by hand), Discussion and
+Trackbacks, and WordPress' own Manufacturers box (the Pods dropdown is the one
+way to set it). The underlying support is left intact — only the boxes go. Each
+box has its own filter (`garage_registry_hide_custom_fields`,
+`garage_registry_hide_discussion`, `garage_registry_hide_manufacturer_box`).
 
 > Meta boxes live in different contexts. Custom Fields and Discussion are
 > `normal`; a non-hierarchical taxonomy box is `side`. Asking for all three
@@ -537,7 +573,8 @@ $allow_sql_clauses = pods_get_setting(
 ```
 
 Activation sets `simple` — the narrowest level that works — only when the setting
-is missing or `0`, never downgrading a site that already allows `all`. The
+is missing or `0`, never downgrading a site that already allows `all`. It also
+turns on Pods' dynamic features and their `display` feature when either is off. The
 `pods_dynamic_features_allow_sql_clauses` transient must be cleared or the change
 does nothing until it expires. The change is reported in a dismissible notice,
 because it is security-relevant.
@@ -581,7 +618,12 @@ in the request that created it. The migration therefore runs on the next request
 which is why the notice asks for one reload.
 
 An admin notice fires whenever `garage_registry_structure_version` does not match
-the plugin version.
+the plugin version, on the vehicle and Garage settings screens and for
+administrators only. A fresh install records the current version when its
+structure is imported on activation, so the notice appears only after an upgrade.
+If the import is skipped because a `vehicle` pod already exists, nothing is
+recorded and the notice does appear, which is right: that structure did not come
+from this plugin version.
 
 ### Data migrations
 
@@ -716,6 +758,38 @@ re-fetching rather than reading the DOM you just typed into.
 
 ---
 
+## Running the tests
+
+The plugin has a PHPUnit unit-test suite in `tests/`. It runs without WordPress
+or Pods: [Brain Monkey](https://brain-wp.github.io/BrainMonkey/) stands in for
+the WordPress functions, and `tests/Stubs/` holds small test doubles for
+`WP_Error` and the Pods package importer. The include files are loaded as they
+are, so the tests exercise the real plugin code. The tools are development
+dependencies only; the plugin itself has no Composer dependencies.
+
+Run them in WSL (PHP 8.4 or newer and Composer), from the plugin folder:
+
+```
+composer install
+composer test
+```
+
+`composer install` creates `vendor/`, which is not committed. The same two
+commands run in the `PHPUnit` job of `.github/workflows/check.yml`, on PHP 8.4.
+
+That workflow runs on every push to `master` and `dev`, on every pull request and
+on manual runs. Besides PHPUnit it has a `Lint` job (PHP and JSON syntax, on PHP
+8.4, 8.5 and 8.6), a `PHPStan` job (level 0, PHP 8.4, with the WordPress stubs)
+and a SonarQube Cloud scan, which is skipped with a notice while the
+`SONAR_TOKEN` secret is not set.
+
+Add a test as a class in `tests/Unit/` extending `TestCase`, which sets Brain
+Monkey up per test and provides in-memory post meta and options
+(`$this->meta`, `$this->options`). Stub any other WordPress function a test
+needs with `Brain\Monkey\Functions\when()` or `expect()`.
+
+---
+
 ## Version history
 
 | Version | Change |
@@ -730,6 +804,7 @@ re-fetching rather than reading the DOM you just typed into.
 | **1.0.7** | A modification can be fitted to several vehicles. Manufacturers become a shared list with a website per brand, migrated from free text. Vehicle dropdowns disambiguated by nickname or colour. Date Installed removed |
 | **1.0.8** | **Update content structure** — applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
 | **1.0.9** | Accessibility fixes: the Vehicle Images and Appearance settings tables are no longer marked layout-only, and the Vehicle Images dropdown has a label. Weather cache key uses SHA-256 instead of MD5 |
+| **1.1.0** | Minimums raised to PHP 8.4 and WordPress 6.7. A fresh install no longer shows the structure-update notice. The weather lookup fills only blank readings, so a temperature or density altitude entered by hand is kept. The Image size help text names OpenAI and Pollinations, and the retired `{trim}` placeholder resolves to empty. PHPUnit test suite and CI job added |
 
 ### Notes on the 1.0.7 migration
 

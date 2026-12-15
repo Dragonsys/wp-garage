@@ -14,13 +14,13 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 ### Eleven content types
 | Type | Holds |
 |---|---|
-| **Vehicle** | Year, make, model, nickname, ownership status, colour, VIN, curb weight, engine, drivetrain, transmission, gearing, horsepower + type, torque, fuel, overview, partsbin, wishlist, links, videos, photo gallery |
+| **Vehicle** | Year, make, model, nickname, tagline, ownership status, colour, VIN, curb weight, engine, drivetrain, transmission, gearing, horsepower + type, torque, fuel, overview, partsbin, wishlist, links, videos, photo gallery |
 | **Modification** | Part, manufacturer (from a shared list), part number, cost, notes, part link, category, and one or more vehicles |
 | **Manufacturer** | A reusable name plus its website, shared by every part from that company |
-| **Timeslip** | Date/time, vehicle, track, RT, 60 ft, 330 ft, 1/8 ET & MPH, 1000 ft, 1/4 ET & MPH, lane, dial-in, temp, density altitude, win/lose, event type, series, club, class, notes, image |
-| **Dyno Run** | Date, shop, HP, torque, notes, dyno sheet image |
-| **Season Standing** | Series, class, season, points, overall place |
-| **Track** | Location, coordinates, elevation, track length, radio frequency, status, website, Facebook, notes, photos |
+| **Timeslip** | Date/time, vehicle, track, RT, 60 ft, 330 ft, 1/8 ET & MPH, 1000 ft, 1/4 ET & MPH, lane, dial-in, temp, density altitude, win/lose, event type, series, club, event, class, notes, image |
+| **Dyno Run** | Vehicle, date, shop, HP, torque, notes, dyno sheet image |
+| **Season Standing** | Vehicle, series, class, season, points, overall place, notes |
+| **Track** | Location, coordinates, elevation, track length, radio station, status, website, Facebook, notes, photos |
 | **Club**, **Event Type**, **Race Series** | Supporting records a timeslip can reference |
 | **Mod Categories** | Taxonomy — Engine, Transmission, Suspension, Brakes and so on |
 
@@ -41,7 +41,8 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 ### Display
 - A **Garage page** grouping vehicles into Current, Previous and Other
 - **Vehicle pages** with a spec table, a responsive mods grid by category, the
-  three best timeslips, dyno runs, notes, links, videos and a photo lightbox
+  three best timeslips, dyno runs, season standings, overview, partsbin, wishlist,
+  links, videos and a photo lightbox
 - A **Timeslips page** listing every run with a per-vehicle filter
 - **Track pages** whose columns follow the track length — 1/8 mile tracks show
   1/8 figures, 1/4 mile tracks show 1/4
@@ -111,8 +112,9 @@ result won't be an exact match, and the Appearance screen will warn you.
 
 That imports, for your active theme:
 
-- **11 block templates** — the page template plus the single and archive
-  templates for vehicles, tracks, clubs, event types, race series and results
+- **11 block templates** — the page template, single templates for vehicles,
+  timeslips, tracks, clubs, event types and race series, and archive templates
+  for tracks, clubs, event types and race series
 - **2 template parts** — header and footer
 - **1 navigation menu** — The Garage, Timeslips, Tracks, Event Types, Clubs
 - **Global Styles** — the theme's colour and button settings
@@ -169,7 +171,8 @@ the preview below updates live before you save. Four presets are included
 (Garage dark, Garage light, Midnight blue, British racing green); choosing one
 just fills the boxes, it doesn't save until you press **Save colours**.
 
-**Reset to defaults** puts every box back to the shipped dark palette.
+**Reset to defaults** puts every box back to the shipped dark palette and
+unticks *Use these colours for the whole site*.
 
 If you're going for a light theme, remember to change *all six* — leaving the
 text at `#e8e8ea` on a white panel is the usual mistake.
@@ -235,8 +238,8 @@ A fresh install needs none of this — it gets everything on activation.
 | | |
 |---|---|
 | **Required** | Pods (free, wordpress.org) |
-| WordPress | 6.4 or newer |
-| PHP | 7.4 or newer |
+| WordPress | 6.7 or newer |
+| PHP | 8.4 or newer |
 | Outbound HTTP | Needed for the weather lookup and image generation |
 | Nothing else | No page builder, no theme dependency |
 
@@ -245,8 +248,9 @@ bundled in the plugin's `includes/` folder. Verified: no plugin file references
 Code Snippets, and the origin site currently runs with all five of its former
 garage snippets switched off.
 
-Built and tested against WordPress 7.1, Pods 3.3.9.1, PHP 8.2, on the default
-Twenty Twenty-Five theme.
+Requires WordPress 6.7 or newer, tested up to 7.2, with Pods 3.3.9.1 on the default
+Twenty Twenty-Five theme. PHP 8.4 is the minimum: the automated checks lint the
+code on PHP 8.4, 8.5 and 8.6 and run the PHPUnit test suite on 8.4.
 
 ---
 
@@ -274,8 +278,9 @@ Keys are stored in the database and never shown again once saved.
 ## First things to set up
 
 1. **Add your tracks before your timeslips.** A track needs its *Coordinates*
-   (`32.3286, -96.7179`) and *Elevation* (`515 ft`) filled in, or the weather
-   lookup has nothing to work from.
+   (`32.3286, -96.7179`) filled in, or the weather lookup has nothing to work
+   from, and its *Elevation* (`515 ft`), or the density altitude is worked out
+   as if the track were at sea level.
 2. **Add mod categories** to suit your car — Pods Admin, or The Garage →
    Categories.
 3. **Add a vehicle**, then its modifications and timeslips.
@@ -300,8 +305,9 @@ The plugin switches on the narrowest setting that works (Pods Admin → Settings
 Dynamic Features → *Allow SQL clauses* = **Simple**) and tells you in a notice.
 If you still see it, load any wp-admin page once, or set it there by hand.
 
-**No weather on new timeslips** — check the track has coordinates and elevation,
-and that your host allows outbound HTTP.
+**No weather on new timeslips** — check the track has coordinates, and that your
+host allows outbound HTTP. Once that is fixed, open the timeslip and click
+Update; only blank readings are filled in, so nothing already there is changed.
 
 ---
 

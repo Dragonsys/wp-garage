@@ -1,0 +1,90 @@
+# Checks every push to master and dev, every pull request, and manual runs: PHP and JSON syntax, static analysis, the
+# PHPUnit unit tests and a SonarQube Cloud scan.
+#
+# The plugin supports PHP 8.4 and newer (readme.txt), so the syntax check runs on the minimum and the two newest releases.
+name: Check
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']   # the plugin's minimum and the two newest releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962   # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: PHP syntax
+        run: git ls-files -z '*.php' | xargs -0 -r -n1 -P4 php -l -d display_errors=1 > /dev/null
+      - name: JSON syntax
+        run: git ls-files -z '*.json' | xargs -0 -r -n1 jq empty
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962   # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: phpstan, composer
+      - name: WordPress stubs
+        run: |
+          mkdir -p "$RUNNER_TEMP/wp-stubs"
+          echo "WP_STUBS=$RUNNER_TEMP/wp-stubs" >> "$GITHUB_ENV"
+          composer require --working-dir="$RUNNER_TEMP/wp-stubs" --no-interaction --quiet php-stubs/wordpress-stubs
+      - name: Static analysis
+        run: phpstan analyse --no-progress --memory-limit=1G --error-format=github   # the WordPress stubs need more than the 128M default
+
+  test:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962   # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      - name: Install dev dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Unit tests
+        run: composer test
+
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        if: env.SONAR_TOKEN != ''
+        with:
+          fetch-depth: 0   # full history for blame and new-code detection
+      - name: Scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16   # v8.5.1
+      - name: No token yet
+        if: env.SONAR_TOKEN == ''
+        run: echo '::notice::SONAR_TOKEN is not set, so the SonarQube Cloud scan was skipped'

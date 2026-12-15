@@ -1,0 +1,14 @@
+# Static analysis (run by .github/workflows/check.yml): phpstan analyse
+# It needs the WordPress stubs: composer require --working-dir="$WP_STUBS" php-stubs/wordpress-stubs, with WP_STUBS
+# set to a folder outside the repository.
+parameters:
+    level: 0
+    phpVersion: 80400   # the plugin's minimum PHP, 8.4
+    paths:
+        - garage-registry.php
+        - includes
+    scanFiles:
+        - %env.WP_STUBS%/vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+    ignoreErrors:
+        # Functions of the Pods plugin, which this plugin requires; there are no stubs for them.
+        - '#^Function pods_\w+ not found\.$#'
