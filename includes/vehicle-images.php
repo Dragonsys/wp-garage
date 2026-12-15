@@ -376,7 +376,7 @@ function dsg_img_page() {
 		</td></tr>
 		<tr><th scope="row"><label for="size">Image size</label></th><td>
 			<input type="text" name="size" id="size" value="<?php echo esc_attr( $o['size'] ); ?>" class="regular-text">
-			<p class="description">OpenAI only. Gemini picks its own.</p>
+			<p class="description">Used by OpenAI and Pollinations. Gemini picks its own.</p>
 		</td></tr>
 		<tr><th scope="row"><label for="prompt">Prompt</label></th><td>
 			<textarea name="prompt" id="prompt" rows="5" class="large-text"><?php echo esc_textarea( $o['prompt'] ); ?></textarea>
