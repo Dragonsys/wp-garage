@@ -21,7 +21,8 @@ For installation and day-to-day use, see [`install.md`](install.md) and
 8. [Edit screen behaviour](#edit-screen-behaviour)
 9. [Install, upgrade and migration](#install-upgrade-and-migration)
 10. [Working with Pods — pitfalls](#working-with-pods--pitfalls)
-11. [Version history](#version-history)
+11. [Running the tests](#running-the-tests)
+12. [Version history](#version-history)
 
 ---
 
@@ -739,6 +740,33 @@ re-read after writing and assert on what is stored.
 The same applies to caches: a change that "will not take effect" is often a save
 that never happened. Confirm the URL or a success notice changed, and verify by
 re-fetching rather than reading the DOM you just typed into.
+
+---
+
+## Running the tests
+
+The plugin has a PHPUnit unit-test suite in `tests/`. It runs without WordPress
+or Pods: [Brain Monkey](https://brain-wp.github.io/BrainMonkey/) stands in for
+the WordPress functions, and `tests/Stubs/` holds small test doubles for
+`WP_Error` and the Pods package importer. The include files are loaded as they
+are, so the tests exercise the real plugin code. The tools are development
+dependencies only; the plugin itself has no Composer dependencies.
+
+Run them in WSL (PHP 8.4 or newer and Composer), from the plugin folder:
+
+```
+composer install
+composer test
+```
+
+`composer install` creates `vendor/`, which is not committed. The same two
+commands run in the `PHPUnit` job of `.github/workflows/check.yml` on every push
+and pull request.
+
+Add a test as a class in `tests/Unit/` extending `TestCase`, which sets Brain
+Monkey up per test and provides in-memory post meta and options
+(`$this->meta`, `$this->options`). Stub any other WordPress function a test
+needs with `Brain\Monkey\Functions\when()` or `expect()`.
 
 ---
 
