@@ -258,7 +258,7 @@ Titles are generated from field values, never typed.
 |---|---|---|
 | vehicle | `year` + `make` + `model` | yes |
 | modification | manufacturer + `mod_part` | no (non-public) |
-| race_result | `Y-m-d H:i` + vehicle name | yes |
+| race_result | `result_date` as `Y-m-d H:i` (the post date when it is empty, including the Pods empty date `0000-00-00`) + vehicle name | yes |
 
 Nickname is display-only: a `the_title` filter swaps it in for front-end output,
 bailing on `is_admin()` and `REST_REQUEST` so the editor and admin list keep

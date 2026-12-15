@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Dragonsys\GarageRegistry\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * titles.php: the automatic titles and slugs of vehicles, modifications and timeslips (race_result posts), the
@@ -140,17 +141,36 @@ final class TitlesTest extends TestCase {
 		$this->assertSame( '2024-06-01 14:10 Betsy', dsg_slip_title( 20 ) );
 	}
 
-	public function testSlipTitleIgnoresAnEmptyPodsDate(): void {
-		// Bug: Pods stores an empty date as 0000-00-00 00:00:00. strtotime() turns that into -0001-11-30, so the
-		// title becomes "-0001-11-30 00:00 Betsy" instead of falling back to the post date. weather.php already
-		// guards against the zero year; titles.php does not (includes/titles.php, dsg_slip_title).
-		$this->markTestIncomplete( 'Known bug: dsg_slip_title() formats a 0000-00-00 result_date as -0001-11-30.' );
-
+	/**
+	 * Pods stores an empty date as 0000-00-00 00:00:00; an empty or unreadable date falls back to the post date.
+	 */
+	#[DataProvider( 'unusableDates' )]
+	public function testSlipTitleFallsBackToThePostDateForAnUnusableDate( string $date ): void {
 		$this->post( 20, 'race_result', '', 'publish', '2023-03-04 09:30:00' );
-		$this->meta[20] = array( 'result_vehicle' => '7', 'result_date' => '0000-00-00 00:00:00' );
+		$this->meta[20] = array( 'result_vehicle' => '7', 'result_date' => $date );
 		$this->meta[7]  = array( 'nickname' => 'Betsy' );
 
 		$this->assertSame( '2023-03-04 09:30 Betsy', dsg_slip_title( 20 ) );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function unusableDates(): array {
+		return array(
+			'Pods empty date-time' => array( '0000-00-00 00:00:00' ),
+			'Pods empty date'      => array( '0000-00-00' ),
+			'whitespace'           => array( '   ' ),
+			'not a date'           => array( 'next race' ),
+		);
+	}
+
+	public function testSlipTitleHasNoDateWhenBothDatesAreUnusable(): void {
+		$this->post( 20, 'race_result', '', 'publish', '0000-00-00 00:00:00' );
+		$this->meta[20] = array( 'result_vehicle' => '7', 'result_date' => '0000-00-00 00:00:00' );
+		$this->meta[7]  = array( 'nickname' => 'Betsy' );
+
+		$this->assertSame( 'Betsy', dsg_slip_title( 20 ) );
 	}
 
 	// dsg_desired_title(): vehicles

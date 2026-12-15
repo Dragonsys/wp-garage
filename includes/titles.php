@@ -43,6 +43,21 @@ function dsg_vehicle_name( $vehicle_id ) {
 }
 
 /**
+ * A stored date as a timestamp, or false when it is empty or unusable.
+ *
+ * Pods stores an empty date as 0000-00-00 00:00:00, which strtotime() reads as -0001-11-30.
+ *
+ * @param string $date Date as stored, e.g. Y-m-d H:i:s.
+ * @return int|false
+ */
+function dsg_slip_stamp( $date ) {
+	$date = trim( $date );
+	if ( '' === $date || str_starts_with( $date, '0000-00-00' ) ) { return false; }
+	$stamp = strtotime( $date );
+	return ( false === $stamp || $stamp <= 0 ) ? false : $stamp;
+}
+
+/**
  * Timeslip title: date, time and vehicle name.
  *
  * @param int $post_id Timeslip post ID.
@@ -50,11 +65,10 @@ function dsg_vehicle_name( $vehicle_id ) {
  */
 function dsg_slip_title( $post_id ) {
 	$vid  = dsg_meta( $post_id, 'result_vehicle' );
-	$date = dsg_meta( $post_id, 'result_date' );
-	if ( '' === $date ) { $date = get_post_field( 'post_date', $post_id ); }
-	$stamp = $date ? strtotime( $date ) : 0;
+	$stamp = dsg_slip_stamp( dsg_meta( $post_id, 'result_date' ) );
+	if ( false === $stamp ) { $stamp = dsg_slip_stamp( (string) get_post_field( 'post_date', $post_id ) ); }
 	$bits = array();
-	if ( $stamp ) { $bits[] = date_i18n( 'Y-m-d H:i', $stamp ); }
+	if ( false !== $stamp ) { $bits[] = date_i18n( 'Y-m-d H:i', $stamp ); }
 	$name = dsg_vehicle_name( $vid );
 	if ( '' !== $name ) { $bits[] = $name; }
 	return implode( ' ', $bits );
