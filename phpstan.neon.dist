@@ -3,6 +3,7 @@
 # set to a folder outside the repository.
 parameters:
     level: 0
+    phpVersion: 80400   # the plugin's minimum PHP, 8.4
     paths:
         - garage-registry.php
         - includes
