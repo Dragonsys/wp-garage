@@ -14,12 +14,12 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 ### Eleven content types
 | Type | Holds |
 |---|---|
-| **Vehicle** | Year, make, model, nickname, ownership status, colour, VIN, curb weight, engine, drivetrain, transmission, gearing, horsepower + type, torque, fuel, overview, partsbin, wishlist, links, videos, photo gallery |
+| **Vehicle** | Year, make, model, nickname, tagline, ownership status, colour, VIN, curb weight, engine, drivetrain, transmission, gearing, horsepower + type, torque, fuel, overview, partsbin, wishlist, links, videos, photo gallery |
 | **Modification** | Part, manufacturer (from a shared list), part number, cost, notes, part link, category, and one or more vehicles |
 | **Manufacturer** | A reusable name plus its website, shared by every part from that company |
 | **Timeslip** | Date/time, vehicle, track, RT, 60 ft, 330 ft, 1/8 ET & MPH, 1000 ft, 1/4 ET & MPH, lane, dial-in, temp, density altitude, win/lose, event type, series, club, event, class, notes, image |
-| **Dyno Run** | Date, shop, HP, torque, notes, dyno sheet image |
-| **Season Standing** | Series, class, season, points, overall place |
+| **Dyno Run** | Vehicle, date, shop, HP, torque, notes, dyno sheet image |
+| **Season Standing** | Vehicle, series, class, season, points, overall place, notes |
 | **Track** | Location, coordinates, elevation, track length, radio station, status, website, Facebook, notes, photos |
 | **Club**, **Event Type**, **Race Series** | Supporting records a timeslip can reference |
 | **Mod Categories** | Taxonomy — Engine, Transmission, Suspension, Brakes and so on |
@@ -248,8 +248,9 @@ bundled in the plugin's `includes/` folder. Verified: no plugin file references
 Code Snippets, and the origin site currently runs with all five of its former
 garage snippets switched off.
 
-Built and tested against WordPress 7.1, Pods 3.3.9.1, PHP 8.2, on the default
-Twenty Twenty-Five theme.
+Requires WordPress 6.7 or newer, tested up to 7.2, with Pods 3.3.9.1 on the default
+Twenty Twenty-Five theme. PHP 8.4 is the minimum: the automated checks lint the
+code on PHP 8.4, 8.5 and 8.6 and run the PHPUnit test suite on 8.4.
 
 ---
 

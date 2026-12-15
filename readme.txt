@@ -1,9 +1,9 @@
 === Garage Registry ===
 Contributors: dragonsys
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,14 @@ To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 
 == Changelog ==
 
+= 1.1.0 (2026-12-14) =
+* Changed: the minimums are now PHP 8.4 and WordPress 6.7.
+* Fixed: a fresh install no longer shows the "Update content structure" notice straight after activation.
+* Fixed: the weather lookup fills only the readings that are blank. A temperature or density altitude you typed yourself is no longer overwritten. The admin bulk tool overwrites them only when run with all=1.
+* Fixed: the help text for Image size on the Vehicle Images screen now says it applies to OpenAI and Pollinations. Gemini picks its own size.
+* Fixed: the retired {trim} placeholder in a saved image prompt is now replaced with nothing instead of showing up in the prompt.
+* Development: a PHPUnit test suite, run by the checks on every push and pull request. It is not part of the plugin zip.
+
 = 1.0.9 =
 * Fixed: the settings tables on the Vehicle Images and Appearance screens were marked as layout-only, which hid their row headings from screen readers.
 * Fixed: the Vehicle dropdown on the Vehicle Images screen now has a label.
@@ -118,3 +126,8 @@ To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 
 = 1.0.0 =
 * First release.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Requires PHP 8.4 and WordPress 6.7 or newer. Check your host before updating.

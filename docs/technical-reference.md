@@ -45,11 +45,15 @@ includes/
   vehicle-picker.php         disambiguating labels in vehicle relationship fields
   editor.php                 forces the Pods form, hides redundant meta boxes
   hp-inline.php              puts the horsepower unit dropdown beside the number
-  media-titles.php           filename-derived attachment titles
+  media-titles.php           filename-derived attachment titles, and an admin-only
+                             re-title tool (?dsg_retitle_media=go, a dry run without go)
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates
   look.json                  block templates, parts, menu, global styles
   pages.json                 the Garage and Timeslips pages
+tests/                       PHPUnit unit tests (development only, not in the release zip)
+composer.json, phpunit.xml.dist, phpstan.neon.dist
+                             development tooling, also left out of the release zip
 ```
 
 **Load order matters.** `garage-registry` sorts before `pods` alphabetically, so
@@ -353,8 +357,8 @@ add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
 
 The meta hooks queue the post when `result_track` or `result_date` is written;
 the queue is resolved once per request on `shutdown`, by which point Pods has
-finished. `wp_send_json` calls `die()`, but the shutdown hook is registered via
-`register_shutdown_function` and still runs.
+finished. `wp_send_json` calls `die()`, but the `shutdown` action still fires, because
+WordPress runs it from a PHP shutdown function.
 
 **Only blank readings are filled.** A reading that is already there, whether the
 temperature or the density altitude, is never rewritten when the timeslip is
@@ -362,8 +366,10 @@ edited, so a correction made by hand sticks; one whose lookup failed (no
 coordinates yet, say) is tried again the next time it is saved. Values written
 automatically are tagged `_dsg_wx_auto`; an admin-only maintenance endpoint
 (`?dsg_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
-writes only the blank readings. Adding `all=1` makes it rewrite both readings on
-timeslips that have them but were not filled automatically.
+writes only the blank readings. Adding `all=1` makes it force the fill: it also
+picks up timeslips that have both readings but were not filled automatically, and
+it rewrites both readings on every timeslip it fills, including one that had only
+a single reading.
 
 The two fields are hidden from the form rather than removed, so their values
 still submit:
@@ -395,7 +401,13 @@ Only providers exposing a raster image-generation HTTP API are offered:
 | OpenAI | `api.openai.com/v1/images/generations` | `Authorization: Bearer` |
 
 Model names are settings fields rather than constants, so a model rename needs no
-code change.
+code change. The image size setting (default `1536x1024`) is sent to OpenAI and
+Pollinations; Gemini picks its own size.
+
+The prompt is a setting too, with the placeholders `{year}`, `{make}`, `{model}`
+and `{color}` (an empty colour becomes "its factory colour"). `{trim}` is retired,
+because vehicles have no trim field; it is replaced with nothing, so a saved
+prompt that still contains it renders cleanly.
 
 The legacy Pollinations URL endpoint is keyless and returns image bytes directly;
 the newer API documents authentication as required, which is why the older
@@ -609,6 +621,9 @@ An admin notice fires whenever `garage_registry_structure_version` does not matc
 the plugin version, on the vehicle and Garage settings screens and for
 administrators only. A fresh install records the current version when its
 structure is imported on activation, so the notice appears only after an upgrade.
+If the import is skipped because a `vehicle` pod already exists, nothing is
+recorded and the notice does appear, which is right: that structure did not come
+from this plugin version.
 
 ### Data migrations
 
@@ -760,8 +775,13 @@ composer test
 ```
 
 `composer install` creates `vendor/`, which is not committed. The same two
-commands run in the `PHPUnit` job of `.github/workflows/check.yml` on every push
-and pull request.
+commands run in the `PHPUnit` job of `.github/workflows/check.yml`, on PHP 8.4.
+
+That workflow runs on every push to `master` and `dev`, on every pull request and
+on manual runs. Besides PHPUnit it has a `Lint` job (PHP and JSON syntax, on PHP
+8.4, 8.5 and 8.6), a `PHPStan` job (level 0, PHP 8.4, with the WordPress stubs)
+and a SonarQube Cloud scan, which is skipped with a notice while the
+`SONAR_TOKEN` secret is not set.
 
 Add a test as a class in `tests/Unit/` extending `TestCase`, which sets Brain
 Monkey up per test and provides in-memory post meta and options
@@ -784,6 +804,7 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.0.7** | A modification can be fitted to several vehicles. Manufacturers become a shared list with a website per brand, migrated from free text. Vehicle dropdowns disambiguated by nickname or colour. Date Installed removed |
 | **1.0.8** | **Update content structure** — applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
 | **1.0.9** | Accessibility fixes: the Vehicle Images and Appearance settings tables are no longer marked layout-only, and the Vehicle Images dropdown has a label. Weather cache key uses SHA-256 instead of MD5 |
+| **1.1.0** | Minimums raised to PHP 8.4 and WordPress 6.7. A fresh install no longer shows the structure-update notice. The weather lookup fills only blank readings, so a temperature or density altitude entered by hand is kept. The Image size help text names OpenAI and Pollinations, and the retired `{trim}` placeholder resolves to empty. PHPUnit test suite and CI job added |
 
 ### Notes on the 1.0.7 migration
 
