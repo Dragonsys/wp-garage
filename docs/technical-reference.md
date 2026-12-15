@@ -779,7 +779,7 @@ commands run in the `PHPUnit` job of `.github/workflows/check.yml`, on PHP 8.4.
 
 That workflow runs on every push to `master` and `dev`, on every pull request and
 on manual runs. Besides PHPUnit it has a `Lint` job (PHP and JSON syntax, on PHP
-8.4, 8.5 and 8.6), a `PHPStan` job (level 0, PHP 8.4, with the WordPress stubs)
+8.4, 8.5 and 8.6), a `PHPStan` job (level 6, PHP 8.4, with the WordPress stubs)
 and a SonarQube Cloud scan, which is skipped with a notice while the
 `SONAR_TOKEN` secret is not set.
 

@@ -1,8 +1,13 @@
 # Static analysis (run by .github/workflows/check.yml): phpstan analyse
 # It needs the WordPress stubs: composer require --working-dir="$WP_STUBS" php-stubs/wordpress-stubs, with WP_STUBS
 # set to a folder outside the repository.
+#
+# Level 6 of 10: the code is checked for unknown symbols, wrong argument counts, possibly undefined variables, dead
+# code, wrong property and method access, wrong argument and return types, and a missing PHPDoc type on every
+# parameter and return value. Level 7 and up chiefly complain about union types that the WordPress stubs declare
+# (WP_Post|array, string|false and the like), which only cast or guard code could silence, so it stops here.
 parameters:
-    level: 0
+    level: 6
     phpVersion: 80400   # the plugin's minimum PHP, 8.4
     paths:
         - garage-registry.php
@@ -12,3 +17,16 @@ parameters:
     ignoreErrors:
         # Functions of the Pods plugin, which this plugin requires; there are no stubs for them.
         - '#^Function pods_\w+ not found\.$#'
+        # Constants that WordPress and Pods define at run time: the WordPress stubs hold no constants, Pods has no
+        # stubs, and the plugin's own is set from plugin_dir_path() in garage-registry.php.
+        - '#^Constant (GARAGE_REGISTRY_DIR|PODS_DIR|MINUTE_IN_SECONDS|DAY_IN_SECONDS|MONTH_IN_SECONDS) not found\.$#'
+        # check_admin_referer() ends the request when the nonce is wrong, so the stubs type it as never returning
+        # false. The call is still the required nonce check, so it stays.
+        -
+            identifier: booleanAnd.rightAlwaysTrue
+            path: includes/appearance.php
+        # wp_slash() widens the keys and values of the array it is given, so its result no longer matches the post
+        # array shape that wp_insert_post() and wp_update_post() declare.
+        -
+            message: '#^Parameter \#1 \$postarr of function wp_(insert|update)_post expects array\{#'
+            path: includes/appearance.php

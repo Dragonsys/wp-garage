@@ -17,7 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 define( 'GARAGE_REGISTRY_VERSION', '1.1.1-dev' );
 define( 'GARAGE_REGISTRY_DIR', plugin_dir_path( __FILE__ ) );
 
-/** Pods does the heavy lifting; without it there is nothing to hang this on. */
+/**
+ * Pods does the heavy lifting; without it there is nothing to hang this on.
+ *
+ * @return bool
+ */
 function garage_registry_has_pods() {
 	return function_exists( 'pods_api' ) && defined( 'PODS_VERSION' );
 }

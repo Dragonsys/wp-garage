@@ -17,10 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+add_action( 'admin_init', 'garage_registry_maybe_migrate_manufacturers', 20 );
+
 /**
  * Run the migration once, the first time an admin loads a page after upgrading.
+ *
+ * @return void
  */
-add_action( 'admin_init', 'garage_registry_maybe_migrate_manufacturers', 20 );
 function garage_registry_maybe_migrate_manufacturers() {
 	if ( get_option( 'garage_registry_mfg_migrated' ) ) {
 		return;
@@ -44,6 +47,8 @@ function garage_registry_maybe_migrate_manufacturers() {
  *
  * Safe to run more than once: anything already pointing at a list entry is
  * re-saved rather than duplicated.
+ *
+ * @return array{when: string, modifications: int, terms_created: int, assigned: int, urls_moved: int, blank: int, failed: int}
  */
 function garage_registry_migrate_manufacturers() {
 	$created  = 0;
@@ -139,14 +144,17 @@ function garage_registry_migrate_manufacturers() {
 	);
 }
 
+add_action( 'admin_menu', 'garage_registry_manufacturers_menu', 70 );
+
 /**
  * Put Manufacturers in The Garage menu next to Categories.
  *
  * The taxonomy is attached to modifications, so WordPress files it under that
  * post type's own menu - which this plugin hides in favour of one Garage menu.
  * Adding the link explicitly is more predictable than chasing menu settings.
+ *
+ * @return void
  */
-add_action( 'admin_menu', 'garage_registry_manufacturers_menu', 70 );
 function garage_registry_manufacturers_menu() {
 	if ( ! taxonomy_exists( 'mfg' ) ) {
 		return;
@@ -161,14 +169,18 @@ function garage_registry_manufacturers_menu() {
 	);
 }
 
+add_action( 'admin_enqueue_scripts', 'garage_registry_manufacturer_add_new' );
+
 /**
  * Add New, next to the Manufacturer dropdown.
  *
  * Pods only draws its own Add New button for post type relationships, not for
  * taxonomies, so this supplies one: type a name, it is created and selected
  * without leaving the page.
+ *
+ * @param string $hook Admin page hook suffix.
+ * @return void
  */
-add_action( 'admin_enqueue_scripts', 'garage_registry_manufacturer_add_new' );
 function garage_registry_manufacturer_add_new( $hook ) {
 	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 		return;
@@ -202,6 +214,12 @@ function garage_registry_manufacturer_add_new( $hook ) {
 }
 
 add_action( 'wp_ajax_garage_registry_add_manufacturer', 'garage_registry_ajax_add_manufacturer' );
+
+/**
+ * AJAX: add a manufacturer, or return the one that already has that name.
+ *
+ * @return void Ends the request with a JSON response.
+ */
 function garage_registry_ajax_add_manufacturer() {
 	check_ajax_referer( 'garage_registry_add_manufacturer', 'nonce' );
 

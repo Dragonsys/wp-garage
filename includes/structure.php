@@ -23,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The importer only adds and updates - it never deletes - so anything retired
  * has to be named here. Removed only after the data that depended on it has
  * been migrated.
+ *
+ * @return array<string, string[]> Field names to remove, by pod name.
  */
 function garage_registry_obsolete_fields() {
 	return array(
@@ -42,6 +44,8 @@ function garage_registry_obsolete_fields() {
  * Pods matches pods, groups and fields by name and updates them in place, so
  * this adds what is missing and corrects what has changed without duplicating
  * anything or dropping your content.
+ *
+ * @return array{pods: int, added: string[]}|WP_Error The pod count and the names of the pods added, or why it failed.
  */
 function garage_registry_update_structure() {
 	$file = GARAGE_REGISTRY_DIR . 'data/garage-package.json';
@@ -92,14 +96,17 @@ function garage_registry_update_structure() {
 	);
 }
 
+add_action( 'admin_init', 'garage_registry_drop_obsolete_fields', 30 );
+
 /**
  * Remove retired fields, but only once their data has been moved.
  *
  * Runs after garage_registry_maybe_migrate_manufacturers, which is at
  * priority 20 - the manufacturer text has to still be readable while that
  * runs.
+ *
+ * @return void
  */
-add_action( 'admin_init', 'garage_registry_drop_obsolete_fields', 30 );
 function garage_registry_drop_obsolete_fields() {
 	if ( get_option( 'garage_registry_obsolete_dropped' ) ) {
 		return;
@@ -153,10 +160,13 @@ function garage_registry_drop_obsolete_fields() {
 	);
 }
 
+add_action( 'admin_notices', 'garage_registry_structure_notice' );
+
 /**
  * Say so when the installed structure is older than the plugin.
+ *
+ * @return void
  */
-add_action( 'admin_notices', 'garage_registry_structure_notice' );
 function garage_registry_structure_notice() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
