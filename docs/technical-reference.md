@@ -783,6 +783,25 @@ on manual runs. Besides PHPUnit it has a `Lint` job (PHP and JSON syntax, on PHP
 and a SonarQube Cloud scan, which is skipped with a notice while the
 `SONAR_TOKEN` secret is not set.
 
+What the suite covers, by test class:
+
+| Class | Covers |
+|---|---|
+| `WeatherMathTest` | Station pressure and density altitude, checked against the ICAO standard atmosphere, an FAA rule of thumb and the moist-air density formula |
+| `WeatherLookupTest` | Track coordinates and elevation, the Open-Meteo cache key, archive or forecast host, bad replies, rounding to the hour, the elevation correction, gaps and unusable dates |
+| `WeatherFillTest` | `dsg_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
+| `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks, the manufacturer lookup, the sync guards and the front-end nickname |
+| `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields |
+| `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (a dry run unless `go`) |
+| `VehiclePickerTest` | Nickname or colour suffixes on vehicle relationship labels |
+| `ManufacturersMigrationTest` | The one-time move of free-text manufacturers onto the shared list |
+| `InstallActivationTest` | Activation records the structure version only when the import reports success |
+| `VehicleImagePromptTest` | The image prompt template filled from a vehicle's meta |
+
+Some admin tools are anonymous functions hooked on `admin_init`. The bootstrap
+keeps them in `tests/Support/CapturedHooks.php` while the include files load, so
+a test can run one directly.
+
 Add a test as a class in `tests/Unit/` extending `TestCase`, which sets Brain
 Monkey up per test and provides in-memory post meta and options
 (`$this->meta`, `$this->options`). Stub any other WordPress function a test
