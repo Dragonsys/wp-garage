@@ -14,3 +14,7 @@ desktop.ini
 
 # Local notes that shouldn't ship
 /scratch/
+
+# Composer dev tools
+/vendor/
+.phpunit.cache/

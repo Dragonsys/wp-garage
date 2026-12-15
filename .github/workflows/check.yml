@@ -1,5 +1,5 @@
-# Checks every push to master and dev, every pull request, and manual runs: PHP and JSON syntax, static analysis and a
-# SonarQube Cloud scan. There is no automated test suite yet; add a test job here when tests are written.
+# Checks every push to master and dev, every pull request, and manual runs: PHP and JSON syntax, static analysis, the
+# PHPUnit unit tests and a SonarQube Cloud scan.
 #
 # The plugin supports PHP 8.4 and newer (readme.txt), so the syntax check runs on the minimum and the two newest releases.
 name: Check
@@ -53,6 +53,21 @@ jobs:
           composer require --working-dir="$RUNNER_TEMP/wp-stubs" --no-interaction --quiet php-stubs/wordpress-stubs
       - name: Static analysis
         run: phpstan analyse --no-progress --memory-limit=1G --error-format=github   # the WordPress stubs need more than the 128M default
+
+  test:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962   # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      - name: Install dev dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Unit tests
+        run: composer test
 
   sonar:
     name: SonarQube Cloud
