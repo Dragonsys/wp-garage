@@ -8,12 +8,17 @@ class Pods_Migrate_Packages {
 	/** @var Throwable|null Thrown by import() when set. */
 	public static ?Throwable $throw = null;
 
+	/** @var list<array> The arguments of every import() call, in order. */
+	public static array $calls = array();
+
 	public static function reset(): void {
 		self::$result = true;
 		self::$throw  = null;
+		self::$calls  = array();
 	}
 
-	public static function import( $data ) {
+	public static function import( $data, $replace = false ) {
+		self::$calls[] = array( $data, $replace );
 		if ( null !== self::$throw ) {
 			throw self::$throw;
 		}
