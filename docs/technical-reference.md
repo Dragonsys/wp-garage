@@ -355,12 +355,14 @@ the queue is resolved once per request on `shutdown`, by which point Pods has
 finished. `wp_send_json` calls `die()`, but the shutdown hook is registered via
 `register_shutdown_function` and still runs.
 
-**Only blank readings are filled.** A timeslip that already has both its
-temperature and its density altitude is never rewritten when it is edited, so a
-correction made by hand sticks; one whose lookup failed (no coordinates yet,
-say) is tried again the next time it is saved. Values written automatically are
-tagged `_dsg_wx_auto`; an admin-only maintenance endpoint (`?dsg_wx=fill`, a dry
-run unless `go=1`) can fill timeslips in bulk.
+**Only blank readings are filled.** A reading that is already there, whether the
+temperature or the density altitude, is never rewritten when the timeslip is
+edited, so a correction made by hand sticks; one whose lookup failed (no
+coordinates yet, say) is tried again the next time it is saved. Values written
+automatically are tagged `_dsg_wx_auto`; an admin-only maintenance endpoint
+(`?dsg_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
+writes only the blank readings. Adding `all=1` makes it rewrite both readings on
+timeslips that have them but were not filled automatically.
 
 The two fields are hidden from the form rather than removed, so their values
 still submit:
