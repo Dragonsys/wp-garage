@@ -137,8 +137,8 @@ function dsg_wx_fill( $post_id, $force = false ) {
 	$wx = dsg_wx_for_slip( $post_id );
 	if ( is_wp_error( $wx ) ) { return $wx; }
 
-	update_post_meta( $post_id, 'result_temp', $wx['temp_f'] );
-	update_post_meta( $post_id, 'result_da', $wx['da_ft'] );
+	if ( $force || '' === $temp ) { update_post_meta( $post_id, 'result_temp', $wx['temp_f'] ); }
+	if ( $force || '' === $da ) { update_post_meta( $post_id, 'result_da', $wx['da_ft'] ); }
 	update_post_meta( $post_id, '_dsg_wx_auto', 1 );
 	update_post_meta( $post_id, '_dsg_wx_key', $key );
 	return $wx;
@@ -243,7 +243,7 @@ add_action( 'admin_init', function () {
 				if ( empty( $_GET['all'] ) || $already ) { $out['skipped']++; continue; }
 			}
 			if ( $out['filled'] >= $limit ) { $out['remaining']++; continue; }
-			$wx = $go ? dsg_wx_fill( $pid, true ) : dsg_wx_for_slip( $pid );
+			$wx = $go ? dsg_wx_fill( $pid, ! empty( $_GET['all'] ) ) : dsg_wx_for_slip( $pid );
 			if ( is_wp_error( $wx ) ) {
 				$msg = $wx->get_error_message();
 				if ( ! isset( $out['errors'][ $msg ] ) ) { $out['errors'][ $msg ] = 0; }
