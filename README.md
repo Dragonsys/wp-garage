@@ -53,8 +53,8 @@ the page once. A notice on the Garage screens reminds you.
 | | |
 |---|---|
 | **Required** | Pods (free) |
-| WordPress | 6.4 or newer |
-| PHP | 7.4 or newer |
+| WordPress | 6.7 or newer |
+| PHP | 8.4 or newer |
 | Outbound HTTP | Needed for the weather lookup and image generation |
 
 Built and tested against WordPress 7.1, Pods 3.3.9.1, PHP 8.2, on Twenty

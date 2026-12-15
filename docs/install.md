@@ -238,8 +238,8 @@ A fresh install needs none of this — it gets everything on activation.
 | | |
 |---|---|
 | **Required** | Pods (free, wordpress.org) |
-| WordPress | 6.4 or newer |
-| PHP | 7.4 or newer |
+| WordPress | 6.7 or newer |
+| PHP | 8.4 or newer |
 | Outbound HTTP | Needed for the weather lookup and image generation |
 | Nothing else | No page builder, no theme dependency |
 
