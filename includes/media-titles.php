@@ -14,6 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  */
 add_filter( 'wp_read_image_metadata', 'dsg_drop_exif_title' );
 
+/**
+ * @param mixed $meta Image metadata read from the file; WordPress passes an array, and anything else is left alone.
+ * @return mixed The metadata, with an empty title when it was an array.
+ */
 function dsg_drop_exif_title( $meta ) {
 	if ( is_array( $meta ) ) { $meta['title'] = ''; }
 	return $meta;

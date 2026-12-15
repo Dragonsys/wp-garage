@@ -15,6 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Keys are stored in the options table, never in this file.
  */
 
+/**
+ * The default settings.
+ *
+ * @return array<string, int|string>
+ */
 function dsg_img_defaults() {
 	return array(
 		'enabled'      => 0,
@@ -30,13 +35,24 @@ function dsg_img_defaults() {
 	);
 }
 
+/**
+ * One saved setting, or all of them.
+ *
+ * @param string|null $key Setting name; null for the whole list.
+ * @return mixed The setting ('' when unset), or the array of every setting when $key is null.
+ */
 function dsg_img_opt( $key = null ) {
 	$o = wp_parse_args( (array) get_option( 'dsg_img_settings', array() ), dsg_img_defaults() );
 	if ( null === $key ) { return $o; }
 	return isset( $o[ $key ] ) ? $o[ $key ] : '';
 }
 
-/** Build the prompt for one vehicle. */
+/**
+ * Build the prompt for one vehicle.
+ *
+ * @param int $vid Vehicle post ID.
+ * @return string
+ */
 function dsg_img_prompt_for( $vid ) {
 	$vid = (int) $vid;
 	$repl = array(
@@ -51,7 +67,12 @@ function dsg_img_prompt_for( $vid ) {
 	return trim( preg_replace( '/\s+/', ' ', $p ) );
 }
 
-/** Ask Gemini for a picture. Returns raw bytes or WP_Error. */
+/**
+ * Ask Gemini for a picture. Returns raw bytes or WP_Error.
+ *
+ * @param string $prompt The image prompt.
+ * @return string|WP_Error
+ */
 function dsg_img_call_gemini( $prompt ) {
 	$key = dsg_img_opt( 'key_gemini' );
 	if ( '' === $key ) { return new WP_Error( 'nokey', 'No Gemini API key saved.' ); }
@@ -77,7 +98,12 @@ function dsg_img_call_gemini( $prompt ) {
 	return new WP_Error( 'noimage', 'Gemini replied without an image. Check the model name supports image output.' );
 }
 
-/** Ask OpenAI for a picture. Returns raw bytes or WP_Error. */
+/**
+ * Ask OpenAI for a picture. Returns raw bytes or WP_Error.
+ *
+ * @param string $prompt The image prompt.
+ * @return string|WP_Error
+ */
 function dsg_img_call_openai( $prompt ) {
 	$key = dsg_img_opt( 'key_openai' );
 	if ( '' === $key ) { return new WP_Error( 'nokey', 'No OpenAI API key saved.' ); }
@@ -107,7 +133,12 @@ function dsg_img_call_openai( $prompt ) {
 	return new WP_Error( 'noimage', 'OpenAI replied without an image.' );
 }
 
-/** Ask Pollinations for a picture. Free, no key, lower quality. Returns bytes or WP_Error. */
+/**
+ * Ask Pollinations for a picture. Free, no key, lower quality. Returns bytes or WP_Error.
+ *
+ * @param string $prompt The image prompt.
+ * @return string|WP_Error
+ */
 function dsg_img_call_pollinations( $prompt ) {
 	$args = array(
 		'model'  => dsg_img_opt( 'model_pollinations' ),
@@ -139,7 +170,12 @@ function dsg_img_call_pollinations( $prompt ) {
 	return $body;
 }
 
-/** Route to the configured provider. Returns raw bytes or WP_Error. */
+/**
+ * Route to the configured provider. Returns raw bytes or WP_Error.
+ *
+ * @param string $prompt The image prompt.
+ * @return string|WP_Error
+ */
 function dsg_img_call( $prompt ) {
 	$provider = dsg_img_opt( 'provider' );
 	if ( 'openai' === $provider ) {
@@ -154,7 +190,14 @@ function dsg_img_call( $prompt ) {
 	return $bytes;
 }
 
-/** Sideload bytes into the media library and make them the featured image. */
+/**
+ * Sideload bytes into the media library and make them the featured image.
+ *
+ * @param int    $vid    Vehicle post ID.
+ * @param string $bytes  Raw image data.
+ * @param string $prompt The prompt that produced it, kept as post meta.
+ * @return int|WP_Error The attachment ID, or the error.
+ */
 function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
@@ -178,7 +221,7 @@ function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
 		'post_mime_type' => $mime,
 		'post_title'     => get_the_title( $vid ) . ' illustration',
 		'post_status'    => 'inherit',
-	), $up['file'], $vid );
+	), $up['file'], $vid, true );
 	if ( is_wp_error( $aid ) ) { return $aid; }
 
 	wp_update_attachment_metadata( $aid, wp_generate_attachment_metadata( $aid, $up['file'] ) );
@@ -191,7 +234,13 @@ function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
 	return $aid;
 }
 
-/** Generate, sideload and attach. Returns attachment ID or WP_Error. */
+/**
+ * Generate, sideload and attach. Returns attachment ID or WP_Error.
+ *
+ * @param int  $vid   Vehicle post ID.
+ * @param bool $force Replace a featured image that is already set.
+ * @return int|WP_Error
+ */
 function dsg_img_generate( $vid, $force = false ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
@@ -203,19 +252,29 @@ function dsg_img_generate( $vid, $force = false ) {
 	return dsg_img_attach( $vid, $bytes, $prompt );
 }
 
-/** Cron worker. */
 add_action( 'dsg_img_make', 'dsg_img_cron', 10, 1 );
+
+/**
+ * Cron worker.
+ *
+ * @param int $vid Vehicle post ID.
+ * @return void
+ */
 function dsg_img_cron( $vid ) {
 	$r = dsg_img_generate( $vid, false );
 	if ( is_wp_error( $r ) ) { update_post_meta( (int) $vid, '_dsg_img_error', $r->get_error_message() ); }
 }
 
+add_action( 'save_post_vehicle', 'dsg_img_maybe_queue', 100, 1 );
+
 /**
  * Queue a job when a vehicle is published without a featured image.
  * Deferred to cron so the editor never waits on the API, and so Pods has
  * finished writing year/make/model/colour before the prompt is built.
+ *
+ * @param int $post_id Vehicle post ID.
+ * @return void
  */
-add_action( 'save_post_vehicle', 'dsg_img_maybe_queue', 100, 1 );
 function dsg_img_maybe_queue( $post_id ) {
 	$post_id = (int) $post_id;
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) { return; }
@@ -230,7 +289,11 @@ function dsg_img_maybe_queue( $post_id ) {
 	}
 }
 
-/** Vehicles that are published with no featured image. */
+/**
+ * Vehicles that are published with no featured image.
+ *
+ * @return array<int, string> Title by vehicle post ID.
+ */
 function dsg_img_missing() {
 	$out = array();
 	foreach ( get_posts( array( 'post_type' => 'vehicle', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $v ) {
@@ -245,6 +308,11 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'edit.php?post_type=vehicle', 'Vehicle Images', 'Vehicle Images', 'manage_options', 'dsg-vehicle-images', 'dsg_img_page' );
 }, 30 );
 
+/**
+ * Print the Vehicle Images settings screen and handle its forms.
+ *
+ * @return void
+ */
 function dsg_img_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$notice  = '';

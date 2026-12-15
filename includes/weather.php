@@ -13,7 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * here are tagged _dsg_wx_auto so hand-entered readings are never overwritten.
  */
 
-/** Latitude, longitude and elevation for a track, or null. */
+/**
+ * Latitude, longitude and elevation for a track, or null.
+ *
+ * @param int $track_id Track post ID.
+ * @return array{lat: float, lon: float, elev_ft: float}|null
+ */
 function dsg_wx_track_point( $track_id ) {
 	$track_id = (int) $track_id;
 	if ( ! $track_id ) { return null; }
@@ -29,7 +34,14 @@ function dsg_wx_track_point( $track_id ) {
 	return array( 'lat' => $lat, 'lon' => $lon, 'elev_ft' => $elev );
 }
 
-/** One day (plus the next, to cover rounding past midnight) of hourly weather. */
+/**
+ * One day (plus the next, to cover rounding past midnight) of hourly weather.
+ *
+ * @param float  $lat  Latitude.
+ * @param float  $lon  Longitude.
+ * @param string $date Day, as Y-m-d.
+ * @return array<string, mixed>|null The Open-Meteo response, or null when the lookup failed.
+ */
 function dsg_wx_day( $lat, $lon, $date ) {
 	$key = 'dsg_wx_' . hash( 'sha256', $lat . '|' . $lon . '|' . $date );
 	$hit = get_transient( $key );
@@ -58,12 +70,25 @@ function dsg_wx_day( $lat, $lon, $date ) {
 	return $j;
 }
 
-/** Reduce mean sea level pressure (hPa) to a station elevation (metres). */
+/**
+ * Reduce mean sea level pressure (hPa) to a station elevation (metres).
+ *
+ * @param float $msl_hpa Mean sea level pressure, hPa.
+ * @param float $elev_m  Station elevation, metres.
+ * @return float Station pressure, hPa.
+ */
 function dsg_wx_station_pressure( $msl_hpa, $elev_m ) {
 	return $msl_hpa * pow( 1 - ( 0.0065 * $elev_m / 288.15 ), 5.25588 );
 }
 
-/** Density altitude in feet from temperature, dew point (C) and station pressure (hPa). */
+/**
+ * Density altitude in feet from temperature, dew point (C) and station pressure (hPa).
+ *
+ * @param float $t_c   Air temperature, degrees C.
+ * @param float $td_c  Dew point, degrees C.
+ * @param float $p_hpa Station pressure, hPa.
+ * @return float Density altitude, feet.
+ */
 function dsg_wx_density_altitude( $t_c, $td_c, $p_hpa ) {
 	$t_k = $t_c + 273.15;
 	$pv  = 6.1121 * exp( ( 18.678 - $td_c / 234.5 ) * ( $td_c / ( 257.14 + $td_c ) ) ) * 100.0;
@@ -74,7 +99,12 @@ function dsg_wx_density_altitude( $t_c, $td_c, $p_hpa ) {
 	return $km * 3280.8399;
 }
 
-/** Work out the conditions for one timeslip. Returns array or WP_Error. */
+/**
+ * Work out the conditions for one timeslip. Returns array or WP_Error.
+ *
+ * @param int $post_id Timeslip post ID.
+ * @return array{temp_f: float, da_ft: int, hour: string, rh: mixed, press: float}|WP_Error
+ */
 function dsg_wx_for_slip( $post_id ) {
 	$post_id  = (int) $post_id;
 	$track_id = (int) get_post_meta( $post_id, 'result_track', true );
@@ -122,7 +152,13 @@ function dsg_wx_for_slip( $post_id ) {
 	);
 }
 
-/** Write the conditions onto a timeslip. Returns array or WP_Error. */
+/**
+ * Write the conditions onto a timeslip. Returns array or WP_Error.
+ *
+ * @param int  $post_id Timeslip post ID.
+ * @param bool $force   Overwrite readings that are already there.
+ * @return array{temp_f: float, da_ft: int, hour: string, rh: mixed, press: float}|WP_Error
+ */
 function dsg_wx_fill( $post_id, $force = false ) {
 	$post_id = (int) $post_id;
 	$temp = trim( (string) get_post_meta( $post_id, 'result_temp', true ) );
@@ -147,6 +183,9 @@ function dsg_wx_fill( $post_id, $force = false ) {
 /**
  * Run the lookup at shutdown, once per timeslip touched in this request.
  * Pods writes its meta after save_post, so deferring is what makes this reliable.
+ *
+ * @param int $post_id Post ID.
+ * @return void
  */
 function dsg_wx_queue( $post_id ) {
 	$post_id = (int) $post_id;
@@ -159,6 +198,11 @@ function dsg_wx_queue( $post_id ) {
 	add_action( 'shutdown', 'dsg_wx_run_queue', 5 );
 }
 
+/**
+ * Shutdown worker: fill the timeslips queued during this request.
+ *
+ * @return void
+ */
 function dsg_wx_run_queue() {
 	if ( empty( $GLOBALS['dsg_wx_queue'] ) ) { return; }
 	$ids = array_keys( $GLOBALS['dsg_wx_queue'] );
@@ -166,6 +210,14 @@ function dsg_wx_run_queue() {
 	foreach ( $ids as $id ) { dsg_wx_fill( $id, false ); }
 }
 
+/**
+ * Queue a lookup when a timeslip's track or date is written.
+ *
+ * @param int    $mid     Meta row ID.
+ * @param int    $post_id Post ID.
+ * @param string $key     Meta key.
+ * @return void
+ */
 function dsg_wx_meta_touch( $mid, $post_id, $key ) {
 	if ( 'result_track' === $key || 'result_date' === $key ) { dsg_wx_queue( $post_id ); }
 }
@@ -175,7 +227,11 @@ add_action( 'added_post_meta', 'dsg_wx_meta_touch', 10, 3 );
 add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
 
 
-/** Temp and DA are filled automatically, so keep them off the timeslip form. */
+/**
+ * Temp and DA are filled automatically, so keep them off the timeslip form.
+ *
+ * @return void
+ */
 function dsg_wx_hide_fields() {
 	global $typenow, $post;
 	$type = $typenow;

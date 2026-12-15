@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * Sites running Pods from before 3.1 are grandfathered to 'simple'; anything
  * installed since defaults to '0'. Turn on the narrowest setting that works,
  * and only when it is currently off.
+ *
+ * @return string[] What was switched on; empty when nothing needed changing.
  */
 function garage_registry_ensure_pods_settings() {
 	if ( ! function_exists( 'pods_get_setting' ) ) { return array(); }
@@ -66,6 +68,11 @@ add_action( 'admin_notices', function () {
 	echo '. These live under Pods Admin &rsaquo; Settings &rsaquo; Dynamic Features, and the Garage page cannot query your vehicles without them.</p></div>';
 } );
 
+/**
+ * Activation hook: set Pods up, import the structure and create the pages.
+ *
+ * @return void
+ */
 function garage_registry_activate() {
 	if ( ! garage_registry_has_pods() ) { return; }
 	garage_registry_ensure_pods_settings();
@@ -85,6 +92,8 @@ function garage_registry_activate() {
  * bundled data/garage-package.json can also be pasted in by hand if this fails.
  * Skipped entirely when a vehicle pod already exists, so it can never overwrite
  * an existing garage.
+ *
+ * @return string 'imported', 'skipped', 'missing' or 'error'.
  */
 function garage_registry_import_structure() {
 	$api = pods_api();
@@ -121,7 +130,11 @@ function garage_registry_import_structure() {
 	}
 }
 
-/** Create The Garage and Timeslips pages unless those slugs are already taken. */
+/**
+ * Create The Garage and Timeslips pages unless those slugs are already taken.
+ *
+ * @return void
+ */
 function garage_registry_create_pages() {
 	$file = GARAGE_REGISTRY_DIR . 'data/pages.json';
 	if ( ! file_exists( $file ) ) { return; }

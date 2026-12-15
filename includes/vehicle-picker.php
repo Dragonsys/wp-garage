@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The suffix for one vehicle, or an empty string if there is nothing useful.
+ *
+ * @param int $post_id Vehicle post ID.
+ * @return string
  */
 function garage_registry_vehicle_suffix( $post_id ) {
 	$nickname = get_post_meta( $post_id, 'nickname', true );
@@ -33,6 +36,13 @@ function garage_registry_vehicle_suffix( $post_id ) {
 	return '';
 }
 
+/**
+ * A vehicle's option label with its nickname or colour appended.
+ *
+ * @param string $label   The label the picker would show.
+ * @param int    $post_id Vehicle post ID.
+ * @return string
+ */
 function garage_registry_vehicle_label( $label, $post_id ) {
 	$suffix = garage_registry_vehicle_suffix( $post_id );
 
@@ -50,6 +60,9 @@ function garage_registry_vehicle_label( $label, $post_id ) {
 
 /**
  * Is this pick field pointing at vehicles?
+ *
+ * @param mixed $options The Pods field, as an array of options or a field object.
+ * @return bool
  */
 function garage_registry_is_vehicle_pick( $options ) {
 	$object = '';
@@ -66,10 +79,19 @@ function garage_registry_is_vehicle_pick( $options ) {
 	return 'post_type' === $object && 'vehicle' === $value;
 }
 
+add_filter( 'pods_field_pick_data', 'garage_registry_pick_data', 10, 6 );
+
 /**
  * The dropdown / checkbox list.
+ *
+ * @param mixed $data    Option labels by post ID.
+ * @param mixed $name    Field name.
+ * @param mixed $value   Current value.
+ * @param mixed $options The Pods field.
+ * @param mixed $pod     The Pods object.
+ * @param mixed $id      The item ID.
+ * @return mixed The options, with vehicle labels extended.
  */
-add_filter( 'pods_field_pick_data', 'garage_registry_pick_data', 10, 6 );
 function garage_registry_pick_data( $data, $name, $value, $options, $pod, $id ) {
 	if ( ! is_array( $data ) || ! garage_registry_is_vehicle_pick( $options ) ) {
 		return $data;
@@ -84,10 +106,19 @@ function garage_registry_pick_data( $data, $name, $value, $options, $pod, $id ) 
 	return $data;
 }
 
+add_filter( 'pods_field_pick_value_to_label', 'garage_registry_pick_labels', 10, 6 );
+
 /**
  * The labels shown for values already chosen.
+ *
+ * @param mixed $labels  A label, or labels by post ID.
+ * @param mixed $name    Field name.
+ * @param mixed $value   Current value.
+ * @param mixed $options The Pods field.
+ * @param mixed $pod     The Pods object.
+ * @param mixed $id      The item ID.
+ * @return mixed The labels, with vehicle labels extended.
  */
-add_filter( 'pods_field_pick_value_to_label', 'garage_registry_pick_labels', 10, 6 );
 function garage_registry_pick_labels( $labels, $name, $value, $options, $pod, $id ) {
 	if ( ! garage_registry_is_vehicle_pick( $options ) ) {
 		return $labels;
@@ -106,10 +137,17 @@ function garage_registry_pick_labels( $labels, $name, $value, $options, $pod, $i
 	return $labels;
 }
 
+add_filter( 'pods_field_pick_data_ajax_items', 'garage_registry_pick_ajax', 10, 4 );
+
 /**
  * The autocomplete list, which is fetched over ajax and so misses the above.
+ *
+ * @param mixed $items The autocomplete items, as arrays or objects with id and text.
+ * @param mixed $field The Pods field.
+ * @param mixed $pod   The Pods object.
+ * @param mixed $id    The item ID.
+ * @return mixed The items, with vehicle labels extended.
  */
-add_filter( 'pods_field_pick_data_ajax_items', 'garage_registry_pick_ajax', 10, 4 );
 function garage_registry_pick_ajax( $items, $field, $pod, $id ) {
 	if ( ! garage_registry_is_vehicle_pick( $field ) || ! is_array( $items ) ) {
 		return $items;
