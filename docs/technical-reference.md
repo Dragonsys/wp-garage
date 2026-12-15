@@ -163,15 +163,17 @@ The time on `result_date` is load-bearing — it is what the weather lookup uses
 
 `track_location`, `track_coords` (`"lat, long"`), `track_elevation` (ft),
 `track_length` (`quarter` / `eighth` / `other`), `track_length_other`,
-`track_status`, `track_website`, `track_facebook`, `track_notes`, `gallery`.
+`track_status`, `track_radio`, `track_website`, `track_facebook`, `track_notes`,
+`gallery`.
 
 `track_length` selects which columns the track page renders.
 `track_length_other` appears through Pods **Conditional Logic**, which matches on
 the stored **value** (`other`), not the label or an ID.
 
-Coordinates and elevation are what the density altitude calculation needs. A
-missing elevation must be left blank rather than set to zero — a literal 0 reads
-as sea level and silently corrupts every calculation at that venue.
+Coordinates and elevation are what the density altitude calculation needs. With
+no coordinates there is no lookup at all. A blank elevation is read as 0 ft, the
+same as a literal 0, so the density altitude comes out as if the venue were at
+sea level — fill it in rather than leave it blank.
 
 ---
 
@@ -207,7 +209,9 @@ the per-pod default is "enabled if the content type is public". The symptom is
 that `[pods]` shortcodes render fully for an administrator and **completely
 empty for anonymous visitors**.
 
-The fix, per pod, under **Pods Admin → Edit Pod → Access Rights**:
+The package ships *Dynamic Features* enabled on these three pods, but if an
+install still shows empty tables to visitors, the fix, per pod, is under
+**Pods Admin → Edit Pod → Access Rights**:
 
 - *Dynamic Features* → enable for this content type
 - *Dynamic Features to Restrict* → untick **Restricted Display**
@@ -230,7 +234,7 @@ guarded by a `window.__*` flag so multiple copies bind once:
 | `Title \| URL` parser | Renders one link per line from the Links and Videos fields |
 | Bullet lists | Splits Partsbin and Wishlist on line breaks, preserving inner HTML |
 | Tidy pass | Hides empty rows, empty columns and whole empty sections |
-| Units | Appends `lbs`, `lb-ft`, `°F`, `ft` to values that end in a digit |
+| Units | Appends `lbs`, `lb-ft`, `bhp` / `whp`, `°F`, `ft` to values that end in a digit |
 
 The mods layout uses `column-width`, not CSS grid — grid leaves ragged
 whitespace because the tallest card sets the row height. `box-sizing:border-box`
@@ -265,7 +269,6 @@ so "Flowmaster" + "Flowmaster Muffler" does not become
 > `save_post_<type>` only as a backstop. A static `$busy` flag guards the
 > recursive `wp_update_post`.
 
-Previous titles are preserved in `_dsg_old_title` before any bulk retitle.
 WordPress writes the previous slug to `_wp_old_slug`, so old URLs 301-redirect
 automatically.
 
@@ -304,7 +307,9 @@ track at the time of the run.
 
 Each request covers the run's date **and the following day**, so a 23:4x run that
 rounds up to the next hour still finds its slot. Responses are cached in a
-transient for a month, keyed on latitude/longitude/date.
+transient for a month. The key is `dsg_wx_` plus the SHA-256 hash of
+latitude, longitude and date, so a cache written before 1.0.9 (MD5 keys) is
+simply fetched again.
 
 ### Calculation
 
@@ -350,9 +355,12 @@ the queue is resolved once per request on `shutdown`, by which point Pods has
 finished. `wp_send_json` calls `die()`, but the shutdown hook is registered via
 `register_shutdown_function` and still runs.
 
-**Weather is resolved once, at creation.** Editing a timeslip never rewrites it,
-so a correction made by hand sticks. Values written automatically are tagged
-`_dsg_wx_auto`; a maintenance endpoint can deliberately refill everything.
+**Only blank readings are filled.** A timeslip that already has both its
+temperature and its density altitude is never rewritten when it is edited, so a
+correction made by hand sticks; one whose lookup failed (no coordinates yet,
+say) is tried again the next time it is saved. Values written automatically are
+tagged `_dsg_wx_auto`; an admin-only maintenance endpoint (`?dsg_wx=fill`, a dry
+run unless `go=1`) can fill timeslips in bulk.
 
 The two fields are hidden from the form rather than removed, so their values
 still submit:
@@ -390,9 +398,11 @@ The legacy Pollinations URL endpoint is keyless and returns image bytes directly
 the newer API documents authentication as required, which is why the older
 URL-shaped endpoint is the no-signup option.
 
-Responses are validated before use — HTTP 200, a `content-type` beginning
-`image/`, and at least 1 KB of body — otherwise an HTML error page would be
-sideloaded as an image. The attachment's MIME type is **sniffed from the bytes**
+Pollinations responses are validated before use — HTTP 200, a `content-type`
+beginning `image/`, and at least 1 KB of body — otherwise an HTML error page
+would be sideloaded as an image. An optional Pollinations token (for a higher
+rate limit) can be saved but is not needed. Gemini and OpenAI replies must be
+HTTP 200 and carry image data. The attachment's MIME type is **sniffed from the bytes**
 with `getimagesizefromstring()` rather than assumed, since providers differ
 (PNG from one, JPEG from another).
 
@@ -424,7 +434,7 @@ set), so test, keep and generate share one code path.
 
 ## Appearance
 
-**The Garage → Appearance.** Three sections.
+**The Garage → Appearance.** Four sections.
 
 ### Colours
 
@@ -444,7 +454,8 @@ body [class^="dr-"], body [class*=" dr-"] { --dr-red: …; }
 
 `(0,0,1,1)` beats `(0,0,1,0)` wherever it sits. The `:root:root` copy covers
 markup outside those wrappers, such as breadcrumbs. The full palette is always
-emitted so `var(--dr-*)` resolves everywhere.
+emitted so `var(--dr-*)` resolves everywhere. **Reset to defaults** restores the
+shipped palette and switches the whole-site option off.
 
 > Colour settings are only effective if the templates actually *use* the
 > variables. An early version hardcoded the palette in about a third of the CSS
@@ -473,11 +484,18 @@ backed up first and an Undo button appears.
 Site title, tagline, logo, icon, permalinks, pages and posts are deliberately
 untouched. A layout importer that renames someone's site is a bad neighbour.
 
+### Content structure
+
+**Update content structure** runs the structure update described under
+[Install, upgrade and migration](#install-upgrade-and-migration) and refreshes
+the display templates afterwards. The section also reports whether the installed
+fields match the plugin version.
+
 ### Display templates
 
 Re-applies the Pod Templates and the two plugin pages from the shipped package.
-Reports what changed and keeps a backup. Idempotent — a second run reports
-everything already current.
+Reports what changed and keeps a backup, with an Undo button. Idempotent — a
+second run reports everything already current.
 
 ---
 
@@ -495,8 +513,11 @@ add_filter( 'use_block_editor_for_post_type', 'garage_registry_no_block_editor',
 Both are filterable via `garage_registry_use_pods_form`.
 
 Redundant meta boxes are removed: the raw Custom Fields editor (which duplicates
-the Pods groups and makes it easy to corrupt a record by hand) and Discussion.
-The underlying support is left intact — only the boxes go.
+the Pods groups and makes it easy to corrupt a record by hand), Discussion and
+Trackbacks, and WordPress' own Manufacturers box (the Pods dropdown is the one
+way to set it). The underlying support is left intact — only the boxes go. Each
+box has its own filter (`garage_registry_hide_custom_fields`,
+`garage_registry_hide_discussion`, `garage_registry_hide_manufacturer_box`).
 
 > Meta boxes live in different contexts. Custom Fields and Discussion are
 > `normal`; a non-hierarchical taxonomy box is `side`. Asking for all three
@@ -537,7 +558,8 @@ $allow_sql_clauses = pods_get_setting(
 ```
 
 Activation sets `simple` — the narrowest level that works — only when the setting
-is missing or `0`, never downgrading a site that already allows `all`. The
+is missing or `0`, never downgrading a site that already allows `all`. It also
+turns on Pods' dynamic features and their `display` feature when either is off. The
 `pods_dynamic_features_allow_sql_clauses` transient must be cleared or the change
 does nothing until it expires. The change is reported in a dismissible notice,
 because it is security-relevant.
@@ -581,7 +603,8 @@ in the request that created it. The migration therefore runs on the next request
 which is why the notice asks for one reload.
 
 An admin notice fires whenever `garage_registry_structure_version` does not match
-the plugin version.
+the plugin version, on the vehicle and Garage settings screens and for
+administrators only.
 
 ### Data migrations
 

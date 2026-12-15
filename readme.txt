@@ -11,7 +11,7 @@ A registry for car projects: vehicles, modifications, timeslips, dyno runs, trac
 
 == Description ==
 
-Garage Registry turns a WordPress site into a project car log. It sets up ten content
+Garage Registry turns a WordPress site into a project car log. It sets up eleven content
 types with Pods and ships the front end templates that display them.
 
 * Vehicles, with year, make, model, nickname, ownership status, drivetrain, photos and videos
@@ -57,9 +57,11 @@ saving anything. Generation is off by default.
 
 == Weather lookup ==
 
-Uses Open-Meteo, which needs no key and no account. A track needs its Coordinates and
-Elevation fields filled in for the lookup to work. Values are written once, when a
-timeslip is first created, and are never rewritten when you edit one afterwards.
+Uses Open-Meteo, which needs no key and no account. A track needs its Coordinates
+filled in for the lookup to run, and its Elevation for the density altitude to be right
+(a blank elevation is read as sea level). Only blank readings are filled in: once a
+timeslip has its temperature and density altitude they are never rewritten when you
+edit it.
 
 == Pods settings this needs ==
 
