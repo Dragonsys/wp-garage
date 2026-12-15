@@ -604,7 +604,8 @@ which is why the notice asks for one reload.
 
 An admin notice fires whenever `garage_registry_structure_version` does not match
 the plugin version, on the vehicle and Garage settings screens and for
-administrators only.
+administrators only. A fresh install records the current version when its
+structure is imported on activation, so the notice appears only after an upgrade.
 
 ### Data migrations
 
