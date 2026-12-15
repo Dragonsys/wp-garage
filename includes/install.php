@@ -69,7 +69,10 @@ add_action( 'admin_notices', function () {
 function garage_registry_activate() {
 	if ( ! garage_registry_has_pods() ) { return; }
 	garage_registry_ensure_pods_settings();
-	garage_registry_import_structure();
+	if ( 'imported' === garage_registry_import_structure() ) {
+		// A fresh install already has the current structure, so no upgrade notice.
+		update_option( 'garage_registry_structure_version', GARAGE_REGISTRY_VERSION, false );
+	}
 	garage_registry_create_pages();
 	flush_rewrite_rules();
 	update_option( 'garage_registry_version', GARAGE_REGISTRY_VERSION );
