@@ -31,7 +31,8 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 - **Weather is looked up for you.** Temperature and density altitude are pulled
   from the track's coordinates and the time of the run. Free, no key.
 - **Media titles come from the filename**, not whatever the camera wrote into
-  the EXIF title field.
+  the EXIF title field. Photos uploaded earlier can be re-titled in one go from
+  **The Garage → Maintenance**.
 - **Illustrations, optionally.** A vehicle published without a photo can have
   one generated.
 - **The edit screens are just the fields.** Garage records use the Pods form
@@ -225,6 +226,15 @@ removed only after whatever they held has been moved somewhere else.
 
 A fresh install needs none of this — it gets everything on activation.
 
+> **Coming from 1.1.x or earlier?** Version 1.2.0 renames everything the plugin
+> stores from the old `dsg_` prefix to `garage_registry_`: its saved colour and
+> image settings, the hidden values on vehicles and timeslips, cached weather and
+> any illustration still queued. This happens by itself on the first page load
+> after the update, once, and it leaves the records themselves and your photos as they are.
+> Back up the database before updating anyway. The weather and media tools you
+> may have run by typing an address (`?dsg_wx=` and `?dsg_retitle_media=`) no
+> longer answer to it; they are links on **The Garage → Maintenance** now.
+
 > **Coming from 1.0.6 or earlier?** After you press *Update content structure*
 > and reload, every manufacturer you'd typed by hand is turned into an entry on
 > the shared list, and the manufacturer link on each part is moved onto the
@@ -308,6 +318,7 @@ If you still see it, load any wp-admin page once, or set it there by hand.
 **No weather on new timeslips** — check the track has coordinates, and that your
 host allows outbound HTTP. Once that is fixed, open the timeslip and click
 Update; only blank readings are filled in, so nothing already there is changed.
+For many timeslips at once, use **The Garage → Maintenance → Timeslip weather**.
 
 ---
 

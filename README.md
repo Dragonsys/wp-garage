@@ -41,6 +41,11 @@ what stops it trampling a site in use. After updating, go to
 **The Garage → Appearance** and press **Update content structure**, then reload
 the page once. A notice on the Garage screens reminds you.
 
+Updating from 1.1.x or earlier to 1.2.0 also renames the plugin's stored settings
+and data from the old `dsg_` prefix to `garage_registry_`. That happens by itself on
+the first page load after the update, so back up the database first. The bulk
+media re-title and weather tools are run from **The Garage → Maintenance**.
+
 ## Documentation
 
 - [`docs/install.md`](docs/install.md) — features and full installation
