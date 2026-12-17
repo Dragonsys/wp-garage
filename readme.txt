@@ -4,7 +4,7 @@ Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,7 +105,7 @@ Used to look up the temperature, humidity and pressure at a track at the time of
 Used to generate an illustration for a vehicle. Nothing is sent until you tick the enable box under The Garage > Vehicle Images and choose a provider. Only the provider you choose is contacted.
 
 * What is sent, for every provider: the image prompt. This is the prompt template you set on the Vehicle Images page, filled in with that vehicle's year, make, model and colour. Nothing else about the vehicle, and no personal data, is included.
-* When: automatically, a few seconds after a vehicle is published with no featured image (once per vehicle, and only while the feature is enabled); when you use the Generate, Test or Generate all missing buttons on the Vehicle Images page.
+* When: automatically, a few seconds after a vehicle is published with no featured image (once per vehicle, and only while the feature is enabled); when you press "Generate for this vehicle" or "Test only (nothing saved)" on the Vehicle Images page; and for each vehicle queued with "Queue all of them".
 
 Pollinations (free, no key, no account)
 
@@ -138,6 +138,10 @@ The keys are the ones you saved yourself and are stored in your own site's optio
 7. Colours for the garage panels, with presets and a preview (The Garage > Appearance).
 
 == Changelog ==
+
+= 1.2.1 (2026-12-17) =
+* Fixed: a reply from an image provider is kept only when it really is a PNG, JPEG or WebP image, checked from the data itself. Anything else, such as an error page, is reported as a failed generation and nothing is saved to the Media Library. Before, it was saved as a broken .png file.
+* Development: the PHPUnit suite has grown to 238 tests.
 
 = 1.2.0 (2026-12-17) =
 * Changed: every name the plugin owns moved from the short `dsg_` prefix to `garage_registry_`: functions, options, post meta, transients, the image cron hook, admin page addresses, query arguments, form fields and CSS classes. A one-time migration moves your saved settings, vehicle and timeslip meta, cached weather and queued image jobs on the first page load after updating. Back up your database before updating.
@@ -203,6 +207,9 @@ The keys are the ones you saved yourself and are stored in your own site's optio
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Bug-fix release with the same requirements as 1.2.0. If you are coming from 1.1.x or earlier, back up your database first: see the 1.2.0 notice.
 
 = 1.2.0 =
 Back up your database first: the first page load after updating renames the plugin's stored data (the dsg_ prefix becomes garage_registry_). The media and weather tools moved to The Garage > Maintenance. Same requirements as 1.1.0 (PHP 8.4, WordPress 6.7).

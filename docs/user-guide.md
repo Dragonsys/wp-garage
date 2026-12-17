@@ -325,7 +325,7 @@ You don't need to do any of these.
   site, so a half-filled car still looks tidy.
 - **Old web addresses keep working** when you rename something.
 - **Photo names get tidied up** when you upload them. Photos uploaded earlier can
-  be tidied from **The Garage → Maintenance** (see below).
+  be tidied from **The Garage → Maintenance** (see above).
 
 ---
 
@@ -338,6 +338,13 @@ category go into a box called *Other*.
 
 **No weather on a new run** — the track is probably missing its coordinates.
 Open the track and fill them in, then open the run and click **Update**.
+
+**A generated picture didn't save, and the message says *The provider did not
+return a PNG, JPEG or WebP image*** — the picture service answered with something
+that isn't a picture, such as an error page, usually because it was busy or
+refused the request. Nothing was saved, and the car is left as it was. Wait a
+minute and click **Test only (nothing saved)** or **Generate for this vehicle**
+again, and check your key and model name if it keeps happening.
 
 **The form looks the same after an update** — you need to click *Update content
 structure*. See above.

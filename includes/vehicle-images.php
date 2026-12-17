@@ -187,7 +187,31 @@ function garage_registry_img_call( $prompt ) {
 	}
 	if ( is_wp_error( $bytes ) ) { return $bytes; }
 	if ( ! $bytes ) { return new WP_Error( 'empty', 'The provider returned no image data.' ); }
+	if ( '' === garage_registry_img_mime( $bytes ) ) { return garage_registry_img_not_image(); }
 	return $bytes;
+}
+
+/**
+ * The MIME type of image data, read from the bytes themselves, or an empty string
+ * when they are not a PNG, JPEG or WebP image (an error page, JSON, an empty reply).
+ *
+ * @param mixed $bytes Raw data from a provider.
+ * @return string image/png, image/jpeg, image/webp, or ''.
+ */
+function garage_registry_img_mime( $bytes ) {
+	if ( ! is_string( $bytes ) || '' === $bytes ) { return ''; }
+	$info = @getimagesizefromstring( $bytes );
+	$mime = ( is_array( $info ) && ! empty( $info['mime'] ) ) ? (string) $info['mime'] : '';
+	return in_array( $mime, array( 'image/png', 'image/jpeg', 'image/webp' ), true ) ? $mime : '';
+}
+
+/**
+ * The error for a reply that is not an image.
+ *
+ * @return WP_Error
+ */
+function garage_registry_img_not_image() {
+	return new WP_Error( 'not_image', 'The provider did not return a PNG, JPEG or WebP image, so nothing was saved.' );
 }
 
 /**
@@ -202,20 +226,19 @@ function garage_registry_img_attach( $vid, $bytes, $prompt = '' ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
 
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	require_once ABSPATH . 'wp-admin/includes/file.php';
-
-	// Trust the bytes, not the provider: Pollinations returns JPEG, Gemini PNG.
-	$info = @getimagesizefromstring( $bytes );
-	$mime = ( $info && ! empty( $info['mime'] ) ) ? $info['mime'] : 'image/png';
-	$ext  = 'png';
-	if ( 'image/jpeg' === $mime ) { $ext = 'jpg'; }
-	if ( 'image/webp' === $mime ) { $ext = 'webp'; }
+	// Trust the bytes, not the provider: Pollinations returns JPEG, Gemini PNG. Anything
+	// that is not a real image is refused before a file is written.
+	$mime = garage_registry_img_mime( $bytes );
+	if ( '' === $mime ) { return garage_registry_img_not_image(); }
+	$ext = array( 'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp' )[ $mime ];
 
 	$slug = sanitize_title( get_the_title( $vid ) );
 	if ( '' === $slug ) { $slug = 'vehicle-' . $vid; }
 	$up = wp_upload_bits( $slug . '-illustration.' . $ext, null, $bytes );
 	if ( ! empty( $up['error'] ) ) { return new WP_Error( 'upload', $up['error'] ); }
+
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
 
 	$aid = wp_insert_attachment( array(
 		'post_mime_type' => $mime,
@@ -357,7 +380,7 @@ function garage_registry_img_page() {
 				$notice = 'Test failed after ' . $secs . 's: ' . $bytes->get_error_message();
 			} else {
 				$dim  = @getimagesizefromstring( $bytes );
-				$mime = ( $dim && ! empty( $dim['mime'] ) ) ? $dim['mime'] : 'image/png';
+				$mime = garage_registry_img_mime( $bytes );
 				set_transient( 'garage_registry_img_preview_' . get_current_user_id(), array( 'vid' => $vid, 'bytes' => $bytes, 'prompt' => $prompt ), 20 * MINUTE_IN_SECONDS );
 				$preview = array(
 					'vid'    => $vid,

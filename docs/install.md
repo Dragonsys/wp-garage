@@ -283,6 +283,11 @@ else to configure.
 
 Keys are stored in the database and never shown again once saved.
 
+Only a real PNG, JPEG or WebP picture is kept. If a provider answers with
+anything else (an error page, say), nothing is saved. The Test and Generate
+buttons on the Vehicle Images screen then show *The provider did not return a PNG, JPEG or WebP image, so nothing
+was saved.*
+
 ---
 
 ## First things to set up
