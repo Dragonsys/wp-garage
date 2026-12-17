@@ -26,6 +26,25 @@ function garage_registry_drop_exif_title( $meta ) {
 add_action( 'admin_post_garage_registry_retitle_media', 'garage_registry_retitle_media_tool' );
 
 /**
+ * The name a photo was uploaded under, without folder or extension.
+ *
+ * WordPress 5.3+ stores a resized copy of a large photo (name-scaled.jpg) as the attached file and keeps the
+ * uploaded name in the attachment metadata as original_image, so that name is preferred when it is there.
+ *
+ * @param int    $id   Attachment ID.
+ * @param string $file The attached file (the _wp_attached_file value), used when there is no original_image.
+ * @return string The name stem, possibly empty.
+ */
+function garage_registry_media_stem( int $id, string $file ): string {
+	$meta = wp_get_attachment_metadata( $id );
+	$original = is_array( $meta ) ? ( $meta['original_image'] ?? '' ) : '';
+	if ( '' !== $original ) {
+		$file = (string) $original;
+	}
+	return pathinfo( basename( $file ), PATHINFO_FILENAME );
+}
+
+/**
  * Admin-only re-title tool, run from The Garage > Maintenance (admin-post.php, with a nonce).
  * A dry run unless garage_registry_go is set; answers with JSON.
  *
@@ -40,7 +59,7 @@ function garage_registry_retitle_media_tool() {
 	foreach ( $atts as $a ) {
 		$file = get_post_meta( $a->ID, '_wp_attached_file', true );
 		if ( ! $file ) { $skipped++; continue; }
-		$stem = pathinfo( basename( $file ), PATHINFO_FILENAME );
+		$stem = garage_registry_media_stem( (int) $a->ID, (string) $file );
 		if ( '' === $stem ) { $skipped++; continue; }
 		if ( stripos( $stem, 'dragonsys-site-icon' ) !== false ) { $skipped++; continue; }
 		if ( $a->post_title === $stem ) { $skipped++; continue; }
