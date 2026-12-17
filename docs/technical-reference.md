@@ -45,8 +45,9 @@ includes/
   vehicle-picker.php         disambiguating labels in vehicle relationship fields
   editor.php                 forces the Pods form, hides redundant meta boxes
   hp-inline.php              puts the horsepower unit dropdown beside the number
+  prefix-migration.php       one-time move of stored data to the garage_registry_ prefix
   media-titles.php           filename-derived attachment titles, and an admin-only
-                             re-title tool (?dsg_retitle_media=go, a dry run without go)
+                             re-title tool (?garage_registry_retitle_media=go, a dry run without go)
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates
   look.json                  block templates, parts, menu, global styles
@@ -312,7 +313,7 @@ track at the time of the run.
 
 Each request covers the run's date **and the following day**, so a 23:4x run that
 rounds up to the next hour still finds its slot. Responses are cached in a
-transient for a month. The key is `dsg_wx_` plus the SHA-256 hash of
+transient for a month. The key is `garage_registry_wx_` plus the SHA-256 hash of
 latitude, longitude and date, so a cache written before 1.0.9 (MD5 keys) is
 simply fetched again.
 
@@ -350,9 +351,9 @@ Pods writes meta after `save_post`, so the ordering is sidestepped rather than
 fought:
 
 ```php
-add_action( 'save_post_race_result', 'dsg_wx_queue', 100, 1 );
-add_action( 'added_post_meta',   'dsg_wx_meta_touch', 10, 3 );
-add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
+add_action( 'save_post_race_result', 'garage_registry_wx_queue', 100, 1 );
+add_action( 'added_post_meta',   'garage_registry_wx_meta_touch', 10, 3 );
+add_action( 'updated_post_meta', 'garage_registry_wx_meta_touch', 10, 3 );
 ```
 
 The meta hooks queue the post when `result_track` or `result_date` is written;
@@ -364,8 +365,8 @@ WordPress runs it from a PHP shutdown function.
 temperature or the density altitude, is never rewritten when the timeslip is
 edited, so a correction made by hand sticks; one whose lookup failed (no
 coordinates yet, say) is tried again the next time it is saved. Values written
-automatically are tagged `_dsg_wx_auto`; an admin-only maintenance endpoint
-(`?dsg_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
+automatically are tagged `_garage_registry_wx_auto`; an admin-only maintenance endpoint
+(`?garage_registry_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
 writes only the blank readings. Adding `all=1` makes it force the fill: it also
 picks up timeslips that have both readings but were not filled automatically, and
 it rewrites both readings on every timeslip it fills, including one that had only
@@ -424,12 +425,12 @@ with `getimagesizefromstring()` rather than assumed, since providers differ
 ### Firing
 
 `save_post_vehicle` checks: generation enabled, status `publish`, no featured
-image, no `_dsg_img_tried` flag. If all pass it schedules
-`wp_schedule_single_event( time() + 15, 'dsg_img_make', array( $id ) )`.
+image, no `_garage_registry_img_tried` flag. If all pass it schedules
+`wp_schedule_single_event( time() + 15, 'garage_registry_img_make', array( $id ) )`.
 
 Deferring to cron does two jobs: the editor never waits on a slow API call, and
 by the time the job runs Pods has finished writing the fields the prompt needs.
-The `_dsg_img_tried` flag caps a failure at one call rather than one per save.
+The `_garage_registry_img_tried` flag caps a failure at one call rather than one per save.
 
 **An uploaded image is never replaced.** `has_post_thumbnail()` is checked first;
 the only override is an explicit checkbox.
@@ -441,11 +442,11 @@ save **that exact image** — the bytes are held in a transient, so "Keep this o
 does not reroll with a different seed. This is what makes the prompt box
 practical to tune.
 
-The refactor that enabled it: generation split into `dsg_img_call( $prompt )`
-(provider routing) and `dsg_img_attach( $vid, $bytes, $prompt )` (sideload and
-set), so test, keep and generate share one code path. `dsg_img_attach()` asks
+The refactor that enabled it: generation split into `garage_registry_img_call( $prompt )`
+(provider routing) and `garage_registry_img_attach( $vid, $bytes, $prompt )` (sideload and
+set), so test, keep and generate share one code path. `garage_registry_img_attach()` asks
 `wp_insert_attachment()` to return a `WP_Error` on failure and passes it on, so a
-failed insert is reported on the settings screen, or stored in `_dsg_img_error`
+failed insert is reported on the settings screen, or stored in `_garage_registry_img_error`
 when the cron job ran it, rather than being treated as a success.
 
 ---
@@ -639,6 +640,34 @@ carrying the per-part manufacturer URL onto the term, saving through
 `pods_api()->save_pod_item()` so Pods' own relationship storage is populated, and
 preserving the original text in `_mod_manufacturer_text`.
 
+### The 1.2.0 prefix migration
+
+Up to 1.1.x the plugin stored its data under a three letter prefix (`dsg_`).
+WordPress.org asks for a distinctive prefix, so 1.2.0 renames everything the
+plugin owns to `garage_registry_`: functions, options, post meta keys,
+transients, the cron hook, nonce actions, the admin page slug and the query
+arguments of the admin tools. `includes/prefix-migration.php` keeps the single
+old to new map (`garage_registry_prefix_map()`, which the tests read too) and
+moves an existing site's data across on the first request after the upgrade:
+
+- the five options (`dsg_img_settings`, `dsg_look_colors`, `dsg_look_theme`,
+  `dsg_look_backup`, `dsg_look_tpl_backup`) are copied to their new names, but
+  only when the new name does not exist yet, and the old ones are deleted;
+- the eight post meta keys (`_dsg_synced_nickname`, `_dsg_wx_auto`,
+  `_dsg_wx_key` and the five `_dsg_img_*` keys) are renamed with one prepared
+  `UPDATE` on `wp_postmeta` per key;
+- the old weather and preview transients (`dsg_wx_*`, `dsg_img_preview_*`) are
+  deleted and rebuild under the new prefix;
+- events queued on the old `dsg_img_make` cron hook are moved to
+  `garage_registry_img_make`, keeping their time and arguments.
+
+It runs on `plugins_loaded` at priority 1, before the rest of the plugin reads
+any of these values, and records `garage_registry_prefix_migrated` = 1 when it
+is done, so it runs once per site and is safe to run twice. There are no
+aliases for the old names: the admin tools now answer to
+`?garage_registry_wx=fill` and `?garage_registry_retitle_media=go`, and the
+Garage Look settings page slug is `garage-registry-look`.
+
 ---
 
 ## Working with Pods — pitfalls
@@ -792,12 +821,13 @@ What the suite covers, by test class:
 |---|---|
 | `WeatherMathTest` | Station pressure and density altitude, checked against the ICAO standard atmosphere, an FAA rule of thumb and the moist-air density formula |
 | `WeatherLookupTest` | Track coordinates and elevation, the Open-Meteo cache key, archive or forecast host, bad replies, rounding to the hour, the elevation correction, gaps and unusable dates |
-| `WeatherFillTest` | `dsg_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
+| `WeatherFillTest` | `garage_registry_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
 | `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks (including the post date for an empty or `0000-00-00` run date), the manufacturer lookup, the sync guards and the front-end nickname |
 | `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields |
 | `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (a dry run unless `go`) |
 | `VehiclePickerTest` | Nickname or colour suffixes on vehicle relationship labels |
 | `ManufacturersMigrationTest` | The one-time move of free-text manufacturers onto the shared list |
+| `PrefixMigrationTest` | The 1.2.0 prefix migration: options copied without overwriting, one meta `UPDATE` per key, old transients deleted, queued cron events moved, the guard option, and a second run doing nothing |
 | `InstallActivationTest` | Activation records the structure version only when the import reports success |
 | `VehicleImagePromptTest` | The image prompt template filled from a vehicle's meta |
 

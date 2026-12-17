@@ -19,31 +19,31 @@ final class WeatherMathTest extends TestCase {
 	private const DRY = -60.0;
 
 	public function testStationPressureAtSeaLevelIsUnchanged(): void {
-		$this->assertEqualsWithDelta( 1013.25, dsg_wx_station_pressure( 1013.25, 0.0 ), 0.0001 );
+		$this->assertEqualsWithDelta( 1013.25, garage_registry_wx_station_pressure( 1013.25, 0.0 ), 0.0001 );
 	}
 
 	public function testStationPressureAt1524MetresMatchesStandardAtmosphere(): void {
-		$this->assertEqualsWithDelta( 843.07, dsg_wx_station_pressure( 1013.25, 1524.0 ), 0.05 );
+		$this->assertEqualsWithDelta( 843.07, garage_registry_wx_station_pressure( 1013.25, 1524.0 ), 0.05 );
 	}
 
 	public function testStationPressureBelowSeaLevelIsHigher(): void {
-		$this->assertGreaterThan( 1013.25, dsg_wx_station_pressure( 1013.25, -100.0 ) );
+		$this->assertGreaterThan( 1013.25, garage_registry_wx_station_pressure( 1013.25, -100.0 ) );
 	}
 
 	public function testDensityAltitudeIsZeroInStandardSeaLevelAir(): void {
-		$this->assertEqualsWithDelta( 0.0, dsg_wx_density_altitude( 15.0, self::DRY, 1013.25 ), 5.0 );
+		$this->assertEqualsWithDelta( 0.0, garage_registry_wx_density_altitude( 15.0, self::DRY, 1013.25 ), 5.0 );
 	}
 
 	public function testDensityAltitudeIs5000FtInStandardAirAt5000Ft(): void {
-		$pressure = dsg_wx_station_pressure( 1013.25, 1524.0 );
+		$pressure = garage_registry_wx_station_pressure( 1013.25, 1524.0 );
 		$temp     = 15.0 - 0.0065 * 1524.0;
 
-		$this->assertEqualsWithDelta( 5000.0, dsg_wx_density_altitude( $temp, self::DRY, $pressure ), 10.0 );
+		$this->assertEqualsWithDelta( 5000.0, garage_registry_wx_density_altitude( $temp, self::DRY, $pressure ), 10.0 );
 	}
 
 	public function testHotDryDayAgreesWithTheRuleOfThumb(): void {
 		// 35 C is 20 C above standard: 120 ft x 20 = 2400 ft. The exact figure is 2276 ft.
-		$da = dsg_wx_density_altitude( 35.0, self::DRY, 1013.25 );
+		$da = garage_registry_wx_density_altitude( 35.0, self::DRY, 1013.25 );
 
 		$this->assertEqualsWithDelta( 2276.0, $da, 5.0 );
 		$this->assertEqualsWithDelta( 2400.0, $da, 130.0 );
@@ -51,15 +51,15 @@ final class WeatherMathTest extends TestCase {
 
 	public function testColdDayGivesNegativeDensityAltitude(): void {
 		// 0 C is 15 C below standard: the rule of thumb gives -1800 ft; the exact figure is -1838 ft.
-		$da = dsg_wx_density_altitude( 0.0, self::DRY, 1013.25 );
+		$da = garage_registry_wx_density_altitude( 0.0, self::DRY, 1013.25 );
 
 		$this->assertEqualsWithDelta( -1838.0, $da, 5.0 );
 		$this->assertEqualsWithDelta( -1800.0, $da, 90.0 );
 	}
 
 	public function testMoistureRaisesDensityAltitude(): void {
-		$dry   = dsg_wx_density_altitude( 35.0, self::DRY, 1013.25 );
-		$humid = dsg_wx_density_altitude( 35.0, 20.0, 1013.25 );
+		$dry   = garage_registry_wx_density_altitude( 35.0, self::DRY, 1013.25 );
+		$humid = garage_registry_wx_density_altitude( 35.0, 20.0, 1013.25 );
 
 		$this->assertEqualsWithDelta( 2570.0, $humid, 5.0 );
 		$this->assertGreaterThan( $dry, $humid );
@@ -67,8 +67,8 @@ final class WeatherMathTest extends TestCase {
 
 	public function testLowerPressureRaisesDensityAltitude(): void {
 		$this->assertGreaterThan(
-			dsg_wx_density_altitude( 20.0, 5.0, 1013.25 ),
-			dsg_wx_density_altitude( 20.0, 5.0, 990.0 )
+			garage_registry_wx_density_altitude( 20.0, 5.0, 1013.25 ),
+			garage_registry_wx_density_altitude( 20.0, 5.0, 990.0 )
 		);
 	}
 }

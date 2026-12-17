@@ -12,21 +12,21 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * as the attachment title, making every photo look identical in the picker.
  * Drop the EXIF title so WordPress falls back to the filename.
  */
-add_filter( 'wp_read_image_metadata', 'dsg_drop_exif_title' );
+add_filter( 'wp_read_image_metadata', 'garage_registry_drop_exif_title' );
 
 /**
  * @param mixed $meta Image metadata read from the file; WordPress passes an array, and anything else is left alone.
  * @return mixed The metadata, with an empty title when it was an array.
  */
-function dsg_drop_exif_title( $meta ) {
+function garage_registry_drop_exif_title( $meta ) {
 	if ( is_array( $meta ) ) { $meta['title'] = ''; }
 	return $meta;
 }
 
 add_action( 'admin_init', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	if ( empty( $_GET['dsg_retitle_media'] ) ) { return; }
-	$dry = ( 'go' !== $_GET['dsg_retitle_media'] );
+	if ( empty( $_GET['garage_registry_retitle_media'] ) ) { return; }
+	$dry = ( 'go' !== $_GET['garage_registry_retitle_media'] );
 	$atts = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => -1 ) );
 	$changed = array(); $skipped = 0;
 	foreach ( $atts as $a ) {

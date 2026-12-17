@@ -28,6 +28,7 @@ function garage_registry_has_pods() {
 
 require_once GARAGE_REGISTRY_DIR . 'includes/install.php';
 require_once GARAGE_REGISTRY_DIR . 'includes/media-titles.php';
+require_once GARAGE_REGISTRY_DIR . 'includes/prefix-migration.php';
 
 /**
  * Load the Pods dependent pieces on plugins_loaded, not at file scope.
