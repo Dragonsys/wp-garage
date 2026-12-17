@@ -119,6 +119,16 @@ Google Gemini (needs your API key)
 
 The keys are the ones you saved yourself and are stored in your own site's options table. Using a provider is subject to that provider's terms, rates and acceptable use rules.
 
+== Screenshots ==
+
+1. The garage front page: a card for every vehicle, with its nickname, year, make, model and drivetrain.
+2. A vehicle page opens with its photo or generated illustration.
+3. Modifications on a vehicle page, grouped by category.
+4. Best timeslips, parts bin and wish list on a vehicle page.
+5. A timeslip with the temperature and density altitude looked up from the weather service.
+6. Settings for generated vehicle illustrations (The Garage > Vehicle Images).
+7. Colours for the garage panels, with presets and a preview (The Garage > Appearance).
+
 == Changelog ==
 
 = 1.1.1 (2026-12-17) =

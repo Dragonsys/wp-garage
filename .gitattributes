@@ -8,3 +8,4 @@
 /sonar-project.properties export-ignore
 /.gitignore export-ignore
 /.gitattributes export-ignore
+/.wordpress-org/ export-ignore
