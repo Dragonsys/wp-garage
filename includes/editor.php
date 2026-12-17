@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * The post types the plugin registers through Pods.
+ *
+ * @return string[] Post type names, filterable with garage_registry_post_types.
+ */
 function garage_registry_post_types() {
 	return apply_filters(
 		'garage_registry_post_types',
@@ -35,14 +40,23 @@ function garage_registry_post_types() {
 	);
 }
 
+/**
+ * Is this post type edited through the Pods form?
+ *
+ * @param string $type Post type name.
+ * @return bool
+ */
 function garage_registry_uses_pods_form( $type ) {
 	return (bool) apply_filters( 'garage_registry_use_pods_form', true, $type );
 }
 
+add_action( 'init', 'garage_registry_drop_editor_support', 99 );
+
 /**
  * Drop editor support after Pods has registered the post types.
+ *
+ * @return void
  */
-add_action( 'init', 'garage_registry_drop_editor_support', 99 );
 function garage_registry_drop_editor_support() {
 	foreach ( garage_registry_post_types() as $type ) {
 		if ( ! post_type_exists( $type ) ) {
@@ -55,10 +69,15 @@ function garage_registry_drop_editor_support() {
 	}
 }
 
+add_filter( 'use_block_editor_for_post_type', 'garage_registry_no_block_editor', 20, 2 );
+
 /**
  * Belt and braces: some setups re-add editor support late.
+ *
+ * @param bool   $use  Whether the block editor is used for the post type.
+ * @param string $type Post type name.
+ * @return bool
  */
-add_filter( 'use_block_editor_for_post_type', 'garage_registry_no_block_editor', 20, 2 );
 function garage_registry_no_block_editor( $use, $type ) {
 	if ( in_array( $type, garage_registry_post_types(), true ) && garage_registry_uses_pods_form( $type ) ) {
 		return false;
@@ -66,6 +85,8 @@ function garage_registry_no_block_editor( $use, $type ) {
 
 	return $use;
 }
+
+add_action( 'add_meta_boxes', 'garage_registry_tidy_meta_boxes', 99 );
 
 /**
  * Strip the WordPress boxes the Pods form makes redundant.
@@ -78,8 +99,9 @@ function garage_registry_no_block_editor( $use, $type ) {
  * Discussion and Trackbacks: a garage record is a spec sheet, not an article.
  *
  * Each is filterable if you want one of them back.
+ *
+ * @return void
  */
-add_action( 'add_meta_boxes', 'garage_registry_tidy_meta_boxes', 99 );
 function garage_registry_tidy_meta_boxes() {
 	$boxes = array(
 		'postcustom'       => 'garage_registry_hide_custom_fields',

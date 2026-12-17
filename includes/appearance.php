@@ -17,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The palette baked into the Pod Templates. Anything matching these is
  * treated as "unchanged" and no override CSS is printed.
+ *
+ * @return array<string, string> Hex colour by palette key.
  */
 function dsg_look_defaults() {
 	return array(
@@ -29,6 +31,11 @@ function dsg_look_defaults() {
 	);
 }
 
+/**
+ * Field label for each palette key.
+ *
+ * @return array<string, string>
+ */
 function dsg_look_labels() {
 	return array(
 		'red'   => 'Accent - section headings, links, Best labels',
@@ -40,6 +47,11 @@ function dsg_look_labels() {
 	);
 }
 
+/**
+ * The built-in palettes.
+ *
+ * @return array<string, array{label: string, colors: array<string, string>}>
+ */
 function dsg_look_presets() {
 	return array(
 		'dark'  => array(
@@ -84,6 +96,8 @@ function dsg_look_presets() {
 
 /**
  * Saved palette, falling back to the defaults for anything unset or invalid.
+ *
+ * @return array<string, string>
  */
 function dsg_look_colors() {
 	$saved = get_option( 'dsg_look_colors', array() );
@@ -118,6 +132,8 @@ add_action( 'wp_head', 'dsg_look_print_css', 99 );
 
 /**
  * Is the whole-site recolour switched on?
+ *
+ * @return bool
  */
 function dsg_look_theme_enabled() {
 	return (bool) get_option( 'dsg_look_theme', 0 );
@@ -125,6 +141,11 @@ function dsg_look_theme_enabled() {
 
 /**
  * Blend two hex colours. $pct is how much of $b to mix into $a.
+ *
+ * @param string $a   Hex colour, with or without the leading #.
+ * @param string $b   Hex colour, with or without the leading #.
+ * @param float  $pct Share of $b to mix in, 0 to 1.
+ * @return string Hex colour with a leading #.
  */
 function dsg_look_mix( $a, $b, $pct ) {
 	$a = ltrim( (string) $a, '#' );
@@ -151,6 +172,9 @@ function dsg_look_mix( $a, $b, $pct ) {
  * reference site's palette lines up with the garage one almost exactly, so
  * the mapping is direct rather than clever. accent-6 is a translucent rule
  * colour and is left alone.
+ *
+ * @param array<string, string> $c Garage palette, as dsg_look_colors() returns it.
+ * @return array<string, string> Theme colour slug to hex colour.
  */
 function dsg_look_theme_map( $c ) {
 	return array(
@@ -175,6 +199,8 @@ function dsg_look_theme_map( $c ) {
  *
  * The full palette is always printed, so var(--dr-*) resolves everywhere
  * even in markup that never declared it.
+ *
+ * @return void
  */
 function dsg_look_print_css() {
 	$colors = dsg_look_colors();
@@ -199,6 +225,12 @@ function dsg_look_print_css() {
 }
 
 add_action( 'admin_menu', 'dsg_look_menu', 60 );
+
+/**
+ * Register the Appearance screen under The Garage.
+ *
+ * @return void
+ */
 function dsg_look_menu() {
 	add_submenu_page(
 		'edit.php?post_type=vehicle',
@@ -212,6 +244,11 @@ function dsg_look_menu() {
 
 /**
  * Find an existing block-editor post by slug, optionally scoped to a theme.
+ *
+ * @param string $type  Post type.
+ * @param string $slug  Post name.
+ * @param string $theme Theme stylesheet to scope the search to; empty for any.
+ * @return WP_Post|null
  */
 function dsg_look_find( $type, $slug, $theme = '' ) {
 	$query = array(
@@ -239,6 +276,9 @@ function dsg_look_find( $type, $slug, $theme = '' ) {
 
 /**
  * Import the packaged look.
+ *
+ * @param bool $set_front_page Also make the Garage page the site's front page.
+ * @return string[]|WP_Error The log lines of what was applied, or the reason it could not be.
  */
 function dsg_look_import( $set_front_page = false ) {
 	$file = GARAGE_REGISTRY_DIR . 'data/look.json';
@@ -290,7 +330,8 @@ function dsg_look_import( $set_front_page = false ) {
 			$id = wp_insert_post( wp_slash( $post ) );
 		}
 
-		if ( is_wp_error( $id ) || ! $id ) {
+		// Without the $wp_error argument both functions return 0 on failure, never a WP_Error.
+		if ( ! $id ) {
 			return 0;
 		}
 
@@ -374,7 +415,7 @@ function dsg_look_import( $set_front_page = false ) {
 					)
 				)
 			);
-			if ( $id && ! is_wp_error( $id ) ) {
+			if ( $id ) {
 				wp_set_object_terms( $id, $theme, 'wp_theme' );
 				$log[] = 'Global styles';
 			}
@@ -404,6 +445,8 @@ function dsg_look_import( $set_front_page = false ) {
 
 /**
  * Restore whatever the importer overwrote.
+ *
+ * @return int|WP_Error How many items were restored, or why there was nothing to restore.
  */
 function dsg_look_undo() {
 	$backup = get_option( 'dsg_look_backup', array() );
@@ -439,6 +482,11 @@ function dsg_look_undo() {
 	return $count;
 }
 
+/**
+ * Clear the caches that hold block themes and global styles.
+ *
+ * @return void
+ */
 function dsg_look_flush() {
 	wp_clean_themes_cache();
 
@@ -461,6 +509,8 @@ function dsg_look_flush() {
  * is right - it stops an upgrade trampling a working site - but it also means
  * template fixes never reach anyone who installed an earlier version. This is
  * the deliberate way to pull them in.
+ *
+ * @return array{updated: int, added: int, pages: int, same: int}|WP_Error Counts of what changed, or the reason nothing could.
  */
 function dsg_look_refresh_templates() {
 	$file = GARAGE_REGISTRY_DIR . 'data/garage-package.json';
@@ -561,6 +611,11 @@ function dsg_look_refresh_templates() {
 	return $out;
 }
 
+/**
+ * Restore the templates and pages the last refresh overwrote.
+ *
+ * @return int|WP_Error How many were restored, or why there was nothing to restore.
+ */
 function dsg_look_refresh_undo() {
 	$backup = get_option( 'dsg_look_tpl_backup', array() );
 
@@ -590,6 +645,8 @@ function dsg_look_refresh_undo() {
 
 /**
  * Settings screen.
+ *
+ * @return void
  */
 function dsg_look_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {

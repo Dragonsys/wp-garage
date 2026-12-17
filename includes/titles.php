@@ -15,12 +15,25 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * WordPress stores the old slug as _wp_old_slug, so old URLs 301-redirect.
  */
 
+/**
+ * One meta value as trimmed text; the first entry when Pods stored several.
+ *
+ * @param int    $post_id Post ID.
+ * @param string $key     Meta key.
+ * @return string
+ */
 function dsg_meta( $post_id, $key ) {
 	$v = get_post_meta( $post_id, $key, true );
 	if ( is_array( $v ) ) { $v = reset( $v ); }
 	return trim( (string) $v );
 }
 
+/**
+ * A vehicle's display name: its nickname, else its title.
+ *
+ * @param int|string $vehicle_id Vehicle post ID, as stored in meta (a numeric string) or an int.
+ * @return string Empty when there is no vehicle.
+ */
 function dsg_vehicle_name( $vehicle_id ) {
 	$vehicle_id = (int) $vehicle_id;
 	if ( ! $vehicle_id ) { return ''; }
@@ -29,18 +42,44 @@ function dsg_vehicle_name( $vehicle_id ) {
 	return get_the_title( $vehicle_id );
 }
 
+/**
+ * A stored date as a timestamp, or false when it is empty or unusable.
+ *
+ * Pods stores an empty date as 0000-00-00 00:00:00, which strtotime() reads as -0001-11-30.
+ *
+ * @param string $date Date as stored, e.g. Y-m-d H:i:s.
+ * @return int|false
+ */
+function dsg_slip_stamp( $date ) {
+	$date = trim( $date );
+	if ( '' === $date || str_starts_with( $date, '0000-00-00' ) ) { return false; }
+	$stamp = strtotime( $date );
+	return ( false === $stamp || $stamp <= 0 ) ? false : $stamp;
+}
+
+/**
+ * Timeslip title: date, time and vehicle name.
+ *
+ * @param int $post_id Timeslip post ID.
+ * @return string
+ */
 function dsg_slip_title( $post_id ) {
 	$vid  = dsg_meta( $post_id, 'result_vehicle' );
-	$date = dsg_meta( $post_id, 'result_date' );
-	if ( '' === $date ) { $date = get_post_field( 'post_date', $post_id ); }
-	$stamp = $date ? strtotime( $date ) : 0;
+	$stamp = dsg_slip_stamp( dsg_meta( $post_id, 'result_date' ) );
+	if ( false === $stamp ) { $stamp = dsg_slip_stamp( (string) get_post_field( 'post_date', $post_id ) ); }
 	$bits = array();
-	if ( $stamp ) { $bits[] = date_i18n( 'Y-m-d H:i', $stamp ); }
+	if ( false !== $stamp ) { $bits[] = date_i18n( 'Y-m-d H:i', $stamp ); }
 	$name = dsg_vehicle_name( $vid );
 	if ( '' !== $name ) { $bits[] = $name; }
 	return implode( ' ', $bits );
 }
 
+/**
+ * The title a post should have, built from its fields.
+ *
+ * @param WP_Post $post Vehicle, modification or timeslip.
+ * @return string Empty when the fields give no title.
+ */
 function dsg_desired_title( $post ) {
 	if ( 'vehicle' === $post->post_type ) {
 		$ymm = trim( dsg_meta( $post->ID, 'year' ) . ' ' . dsg_meta( $post->ID, 'make' ) . ' ' . dsg_meta( $post->ID, 'model' ) );
@@ -62,6 +101,12 @@ function dsg_desired_title( $post ) {
 	return '';
 }
 
+/**
+ * Bring a post's title (and slug, for vehicles and timeslips) in line with its fields.
+ *
+ * @param int $post_id Post ID.
+ * @return void
+ */
 function dsg_sync_title_from_fields( $post_id ) {
 	static $busy = false;
 	if ( $busy ) { return; }
@@ -92,6 +137,14 @@ function dsg_sync_title_from_fields( $post_id ) {
 	update_post_meta( $post_id, '_dsg_synced_nickname', $want );
 }
 
+/**
+ * Re-sync the title when one of the fields it is built from is written.
+ *
+ * @param int    $meta_id  Meta row ID.
+ * @param int    $post_id  Post ID.
+ * @param string $meta_key Meta key.
+ * @return void
+ */
 function dsg_field_meta_written( $meta_id, $post_id, $meta_key ) {
 	$watched = array( 'year', 'make', 'model', 'nickname', 'mod_part', 'mod_mfg', 'result_vehicle', 'result_date' );
 	if ( ! in_array( $meta_key, $watched, true ) ) { return; }
@@ -113,6 +166,11 @@ add_action( 'save_post_race_result',  'dsg_sync_title_from_fields', 99, 1 );
 add_action( 'admin_footer-post.php',     'dsg_title_mirror_js' );
 add_action( 'admin_footer-post-new.php', 'dsg_title_mirror_js' );
 
+/**
+ * Print the script that mirrors the derived name into the editor title.
+ *
+ * @return void
+ */
 function dsg_title_mirror_js() {
 	global $post;
 	if ( ! $post || ! in_array( $post->post_type, array( 'vehicle', 'modification', 'race_result' ), true ) ) { return; }
@@ -145,6 +203,13 @@ function dsg_title_mirror_js() {
  */
 add_filter( 'the_title', 'dsg_vehicle_display_title', 10, 2 );
 
+/**
+ * The_title filter: show a vehicle's nickname in place of its title on the front end.
+ *
+ * @param string   $title   The post title.
+ * @param int|null $post_id Post ID, when the filter passes one.
+ * @return string
+ */
 function dsg_vehicle_display_title( $title, $post_id = null ) {
 	if ( is_admin() ) { return $title; }
 	if ( defined( 'REST_REQUEST' ) ) { if ( REST_REQUEST ) { return $title; } }
@@ -161,6 +226,11 @@ function dsg_vehicle_display_title( $title, $post_id = null ) {
  */
 add_action( 'wp_footer', 'dsg_card_name_js' );
 
+/**
+ * Print the script that tidies the garage cards.
+ *
+ * @return void
+ */
 function dsg_card_name_js() {
 	$js  = 'var names=document.querySelectorAll(".dr-card-name");';
 	$js .= 'for(var i=0;i<names.length;i++){';
@@ -184,6 +254,9 @@ function dsg_card_name_js() {
  *
  * Reads the Manufacturers list first, and falls back to the free text a
  * pre-1.0.7 install stored so titles keep working before the migration runs.
+ *
+ * @param int $post_id Modification post ID.
+ * @return string Empty when none is set.
  */
 function garage_registry_mod_manufacturer( $post_id ) {
 	$terms = get_the_terms( $post_id, 'mfg' );
