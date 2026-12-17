@@ -1,5 +1,6 @@
 === Garage Registry ===
 Contributors: dragonsys
+Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
@@ -77,6 +78,46 @@ you can change it back at any time. Sites that had Pods before 3.1 already
 have it and are left alone.
 
 To set it by hand instead: Pods Admin > Settings > Dynamic Features.
+
+== External services ==
+
+This plugin talks to outside services in two places. Both are optional or can be avoided, and nothing is sent until the trigger described below happens. No visitor data is ever sent: only the records you enter in the admin.
+
+= Open-Meteo (track weather) =
+
+Used to look up the temperature, humidity and pressure at a track at the time of a run, so a timeslip can be given its temperature and density altitude.
+
+* What is sent: the track's latitude and longitude (from its Coordinates field) and the date of the run, as a one day range (the run day and the next). The hour of the run and the track elevation are not sent; they are applied on your own site after the answer comes back. Your site's address is visible to the service the way any web request is. No API key or account is used.
+* When: only when a timeslip that has a track with coordinates and a date is saved, or when its track or date changes, and only if the temperature or density altitude is blank. An administrator can also run the weather maintenance tools, which do the same lookup for existing timeslips. Answers are cached on your site for a month. Nothing is sent if the track has no coordinates.
+* Endpoints: https://api.open-meteo.com/v1/forecast for recent days and https://archive-api.open-meteo.com/v1/archive for older dates.
+* Open-Meteo terms and privacy: https://open-meteo.com/en/terms (the privacy section is on the same page, https://open-meteo.com/en/terms#privacy)
+
+= Vehicle illustrations (optional, off by default) =
+
+Used to generate an illustration for a vehicle. Nothing is sent until you tick the enable box under The Garage > Vehicle Images and choose a provider. Only the provider you choose is contacted.
+
+* What is sent, for every provider: the image prompt. This is the prompt template you set on the Vehicle Images page, filled in with that vehicle's year, make, model and colour. Nothing else about the vehicle, and no personal data, is included.
+* When: automatically, a few seconds after a vehicle is published with no featured image (once per vehicle, and only while the feature is enabled); when you use the Generate, Test or Generate all missing buttons on the Vehicle Images page.
+
+Pollinations (free, no key, no account)
+
+* Sent: the prompt, the model name, the image width and height, a random seed, and a token only if you saved one. The prompt is part of the request address (https://image.pollinations.ai/prompt/...).
+* Terms: https://pollinations.ai/terms
+* Privacy: https://pollinations.ai/privacy
+
+OpenAI (needs your API key)
+
+* Sent: the prompt, the model name, the image size and your API key (as the authorisation header) to https://api.openai.com/v1/images/generations. If OpenAI answers with a link to the image instead of the image itself, the plugin downloads the picture from that link.
+* Terms: https://openai.com/policies/terms-of-use
+* Privacy: https://openai.com/policies/privacy-policy
+
+Google Gemini (needs your API key)
+
+* Sent: the prompt, the model name and your API key (as a request header) to https://generativelanguage.googleapis.com/. The image size setting is not sent.
+* Terms: https://aistudio.google.com/docs/terms
+* Privacy: https://policies.google.com/privacy
+
+The keys are the ones you saved yourself and are stored in your own site's options table. Using a provider is subject to that provider's terms, rates and acceptable use rules.
 
 == Changelog ==
 

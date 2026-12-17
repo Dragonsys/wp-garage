@@ -57,6 +57,8 @@ the page once. A notice on the Garage screens reminds you.
 | PHP | 8.4 or newer |
 | Outbound HTTP | Needed for the weather lookup and image generation |
 
+WordPress 6.5 and newer reads Pods as a required plugin from the plugin header and will not activate Garage Registry until Pods is active.
+
 Requires WordPress 6.7 or newer, tested up to 7.2, with Pods 3.3.9.1 on Twenty
 Twenty-Five. PHP 8.4 is the minimum: the automated checks lint the code on PHP
 8.4, 8.5 and 8.6 and run the PHPUnit test suite on 8.4 (see
