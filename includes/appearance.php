@@ -260,7 +260,7 @@ function garage_registry_look_find( $type, $slug, $theme = '' ) {
 	);
 
 	if ( $theme ) {
-		$query['tax_query'] = array(
+		$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- looks up one block-editor post by slug and theme; the query is limited to one post.
 			array(
 				'taxonomy' => 'wp_theme',
 				'field'    => 'name',
@@ -377,7 +377,7 @@ function garage_registry_look_import( $set_front_page = false ) {
 				'post_status'      => 'any',
 				'numberposts'      => 1,
 				'suppress_filters' => false,
-				'tax_query'        => array(
+				'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- looks up the one global styles post of a theme; the query is limited to one post.
 					array(
 						'taxonomy' => 'wp_theme',
 						'field'    => 'name',
@@ -497,7 +497,7 @@ function garage_registry_look_flush() {
 	delete_transient( 'global_styles_' . get_stylesheet() );
 
 	if ( has_action( 'litespeed_purge_all' ) ) {
-		do_action( 'litespeed_purge_all' );
+		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook, run only when that plugin is active.
 	}
 }
 
@@ -657,7 +657,7 @@ function garage_registry_look_page() {
 	$log    = array();
 
 	if ( isset( $_POST['garage_registry_look_colors_save'] ) && check_admin_referer( 'garage_registry_look' ) ) {
-		$raw = isset( $_POST['garage_registry_color'] ) ? (array) wp_unslash( $_POST['garage_registry_color'] ) : array();
+		$raw = isset( $_POST['garage_registry_color'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['garage_registry_color'] ) ) : array();
 		$out = array();
 
 		foreach ( array_keys( garage_registry_look_defaults() ) as $key ) {

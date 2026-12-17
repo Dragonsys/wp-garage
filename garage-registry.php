@@ -29,6 +29,7 @@ function garage_registry_has_pods() {
 
 require_once GARAGE_REGISTRY_DIR . 'includes/install.php';
 require_once GARAGE_REGISTRY_DIR . 'includes/media-titles.php';
+require_once GARAGE_REGISTRY_DIR . 'includes/maintenance.php';
 require_once GARAGE_REGISTRY_DIR . 'includes/prefix-migration.php';
 
 /**

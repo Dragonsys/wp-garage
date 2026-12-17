@@ -4,13 +4,11 @@ declare( strict_types=1 );
 namespace Dragonsys\GarageRegistry\Tests\Unit;
 
 use Brain\Monkey\Functions;
-use Dragonsys\GarageRegistry\Tests\Support\CapturedHooks;
 
 /**
  * media-titles.php: attachment titles come from the filename, not the camera's EXIF title, and the admin-only
- * re-title tool (?garage_registry_retitle_media=go, a dry run for any other value) renames the old ones.
- *
- * The tool is an anonymous function hooked on admin_init; the bootstrap keeps it so it can be run here.
+ * re-title tool (admin-post.php?action=garage_registry_retitle_media, a dry run unless garage_registry_go is set) renames
+ * the old ones. The tool needs the manage_options capability and the garage_registry_tools nonce.
  */
 final class MediaTitlesTest extends TestCase {
 	/** @var array<string, mixed> */
@@ -22,14 +20,25 @@ final class MediaTitlesTest extends TestCase {
 	/** @var mixed What wp_send_json_success() received. */
 	private mixed $sent = null;
 
+	/** @var list<string> Nonce actions passed to check_admin_referer(). */
+	private array $nonceChecks = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->getBackup = $_GET;
 		$this->updates   = array();
 		$this->sent      = null;
+		$this->nonceChecks = array();
 
 		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'check_admin_referer' )->alias( function ( $action ) {
+			$this->nonceChecks[] = $action;
+			return 1;
+		} );
+		Functions\when( 'wp_die' )->alias( static function ( $message ) {
+			throw new \RuntimeException( $message );
+		} );
 		Functions\when( 'wp_update_post' )->alias( function ( $data ) {
 			$this->updates[] = $data;
 			return $data['ID'];
@@ -55,10 +64,11 @@ final class MediaTitlesTest extends TestCase {
 	}
 
 	private function runTool( ?string $mode ): void {
-		if ( null !== $mode ) {
-			$_GET['garage_registry_retitle_media'] = $mode;
+		unset( $_GET['garage_registry_go'] );
+		if ( 'go' === $mode ) {
+			$_GET['garage_registry_go'] = '1';
 		}
-		( CapturedHooks::$adminInit['media-titles'] )();
+		garage_registry_retitle_media_tool();
 	}
 
 	// The EXIF filter
@@ -75,28 +85,46 @@ final class MediaTitlesTest extends TestCase {
 
 	// The re-title tool
 
-	public function testToolDoesNothingForNonAdmins(): void {
+	public function testToolIsRefusedForNonAdmins(): void {
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\expect( 'get_posts' )->never();
 
-		$this->runTool( 'go' );
-
-		$this->assertNull( $this->sent );
+		$this->expectException( \RuntimeException::class );
+		try {
+			$this->runTool( 'go' );
+		} finally {
+			$this->assertNull( $this->sent );
+			$this->assertSame( array(), $this->nonceChecks );
+		}
 	}
 
-	public function testToolDoesNothingWithoutTheQueryArgument(): void {
-		unset( $_GET['garage_registry_retitle_media'] );
+	public function testToolChecksTheToolsNonceBeforeDoingAnything(): void {
+		Functions\when( 'check_admin_referer' )->alias( static function () {
+			throw new \RuntimeException( 'bad nonce' );
+		} );
 		Functions\expect( 'get_posts' )->never();
+
+		$this->expectException( \RuntimeException::class );
+		try {
+			$this->runTool( 'go' );
+		} finally {
+			$this->assertNull( $this->sent );
+			$this->assertSame( array(), $this->updates );
+		}
+	}
+
+	public function testTheNonceActionIsTheSharedToolsAction(): void {
+		$this->attachments( array() );
 
 		$this->runTool( null );
 
-		$this->assertNull( $this->sent );
+		$this->assertSame( array( 'garage_registry_tools' ), $this->nonceChecks );
 	}
 
 	public function testDryRunReportsTheChangesButWritesNothing(): void {
 		$this->attachments( array( 1 => array( 'OLYMPUS DIGITAL CAMERA', '2024/06/IMG_1234.jpg' ) ) );
 
-		$this->runTool( '1' );
+		$this->runTool( null );
 
 		$this->assertSame( array(), $this->updates );
 		$this->assertTrue( $this->sent['dry'] );

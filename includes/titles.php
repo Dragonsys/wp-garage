@@ -194,7 +194,7 @@ function garage_registry_title_mirror_js() {
 	$js .= 'if(!e.target||!e.target.name){return;}';
 	$js .= 'for(var i=0;i<watch.length;i++){if(e.target.name==="pods_meta_"+watch[i]){sync();return;}}});';
 
-	echo '<script>(function(){' . $js . '})();</script>';
+	wp_print_inline_script_tag( '(function(){' . $js . '})();' );
 }
 
 /**
@@ -246,7 +246,7 @@ function garage_registry_card_name_js() {
 	$js .= 'if(a===b){ ymm.style.display="none"; }';
 	$js .= '}';
 
-	echo '<script>(function(){' . $js . '})();</script>';
+	wp_print_inline_script_tag( '(function(){' . $js . '})();' );
 }
 
 /**
