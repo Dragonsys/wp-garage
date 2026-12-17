@@ -55,7 +55,7 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 ### 1. Install Pods first
 Plugins → Add New → search **Pods - Custom Content Types and Fields** → Install →
 Activate. It's free. Garage Registry does nothing without it, and installing
-them the other way round means the content structure won't import.
+them the other way round means the content structure won't import. On WordPress 6.5 and newer the plugin header also lists Pods as a required plugin, so WordPress will not activate Garage Registry until Pods is active.
 
 ### 2. Install Garage Registry
 Plugins → Add New → **Upload Plugin** → choose `garage-registry.zip` → Install →
