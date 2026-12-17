@@ -145,7 +145,7 @@ final class StructureTest extends TestCase {
 
 		$this->assertStringContainsString( 'notice-warning', $html );
 		$this->assertStringContainsString( 'Update content structure', $html );
-		$this->assertStringContainsString( 'https://example.test/wp-admin/edit.php?post_type=vehicle&page=dsg-garage-look', $html );
+		$this->assertStringContainsString( 'https://example.test/wp-admin/edit.php?post_type=vehicle&page=garage-registry-look', $html );
 	}
 
 	public function testNoticeShowsWhenNoVersionHasBeenStored(): void {

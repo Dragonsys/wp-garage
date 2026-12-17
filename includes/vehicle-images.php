@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  *
  * @return array<string, int|string>
  */
-function dsg_img_defaults() {
+function garage_registry_img_defaults() {
 	return array(
 		'enabled'      => 0,
 		'provider'     => 'gemini',
@@ -41,8 +41,8 @@ function dsg_img_defaults() {
  * @param string|null $key Setting name; null for the whole list.
  * @return mixed The setting ('' when unset), or the array of every setting when $key is null.
  */
-function dsg_img_opt( $key = null ) {
-	$o = wp_parse_args( (array) get_option( 'dsg_img_settings', array() ), dsg_img_defaults() );
+function garage_registry_img_opt( $key = null ) {
+	$o = wp_parse_args( (array) get_option( 'garage_registry_img_settings', array() ), garage_registry_img_defaults() );
 	if ( null === $key ) { return $o; }
 	return isset( $o[ $key ] ) ? $o[ $key ] : '';
 }
@@ -53,7 +53,7 @@ function dsg_img_opt( $key = null ) {
  * @param int $vid Vehicle post ID.
  * @return string
  */
-function dsg_img_prompt_for( $vid ) {
+function garage_registry_img_prompt_for( $vid ) {
 	$vid = (int) $vid;
 	$repl = array(
 		'{year}'  => (string) get_post_meta( $vid, 'year', true ),
@@ -63,7 +63,7 @@ function dsg_img_prompt_for( $vid ) {
 		'{trim}'  => '', // Retired: vehicles have no trim field. Kept so saved prompts that still use it render cleanly.
 	);
 	if ( '' === $repl['{color}'] ) { $repl['{color}'] = 'its factory colour'; }
-	$p = strtr( dsg_img_opt( 'prompt' ), $repl );
+	$p = strtr( garage_registry_img_opt( 'prompt' ), $repl );
 	return trim( preg_replace( '/\s+/', ' ', $p ) );
 }
 
@@ -73,10 +73,10 @@ function dsg_img_prompt_for( $vid ) {
  * @param string $prompt The image prompt.
  * @return string|WP_Error
  */
-function dsg_img_call_gemini( $prompt ) {
-	$key = dsg_img_opt( 'key_gemini' );
+function garage_registry_img_call_gemini( $prompt ) {
+	$key = garage_registry_img_opt( 'key_gemini' );
 	if ( '' === $key ) { return new WP_Error( 'nokey', 'No Gemini API key saved.' ); }
-	$url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( dsg_img_opt( 'model_gemini' ) ) . ':generateContent';
+	$url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( garage_registry_img_opt( 'model_gemini' ) ) . ':generateContent';
 	$r = wp_remote_post( $url, array(
 		'timeout' => 120,
 		'headers' => array( 'Content-Type' => 'application/json', 'x-goog-api-key' => $key ),
@@ -104,17 +104,17 @@ function dsg_img_call_gemini( $prompt ) {
  * @param string $prompt The image prompt.
  * @return string|WP_Error
  */
-function dsg_img_call_openai( $prompt ) {
-	$key = dsg_img_opt( 'key_openai' );
+function garage_registry_img_call_openai( $prompt ) {
+	$key = garage_registry_img_opt( 'key_openai' );
 	if ( '' === $key ) { return new WP_Error( 'nokey', 'No OpenAI API key saved.' ); }
 	$r = wp_remote_post( 'https://api.openai.com/v1/images/generations', array(
 		'timeout' => 120,
 		'headers' => array( 'Content-Type' => 'application/json', 'Authorization' => 'Bearer ' . $key ),
 		'body'    => wp_json_encode( array(
-			'model'  => dsg_img_opt( 'model_openai' ),
+			'model'  => garage_registry_img_opt( 'model_openai' ),
 			'prompt' => $prompt,
 			'n'      => 1,
-			'size'   => dsg_img_opt( 'size' ),
+			'size'   => garage_registry_img_opt( 'size' ),
 		) ),
 	) );
 	if ( is_wp_error( $r ) ) { return $r; }
@@ -139,18 +139,18 @@ function dsg_img_call_openai( $prompt ) {
  * @param string $prompt The image prompt.
  * @return string|WP_Error
  */
-function dsg_img_call_pollinations( $prompt ) {
+function garage_registry_img_call_pollinations( $prompt ) {
 	$args = array(
-		'model'  => dsg_img_opt( 'model_pollinations' ),
+		'model'  => garage_registry_img_opt( 'model_pollinations' ),
 		'nologo' => 'true',
 		'seed'   => wp_rand( 1, 999999 ),
 	);
-	$size = explode( 'x', (string) dsg_img_opt( 'size' ) );
+	$size = explode( 'x', (string) garage_registry_img_opt( 'size' ) );
 	if ( 2 === count( $size ) ) {
 		$args['width']  = (int) $size[0];
 		$args['height'] = (int) $size[1];
 	}
-	$token = trim( (string) dsg_img_opt( 'token_pollinations' ) );
+	$token = trim( (string) garage_registry_img_opt( 'token_pollinations' ) );
 	if ( '' !== $token ) { $args['token'] = $token; }
 
 	$url = add_query_arg( $args, 'https://image.pollinations.ai/prompt/' . rawurlencode( $prompt ) );
@@ -176,14 +176,14 @@ function dsg_img_call_pollinations( $prompt ) {
  * @param string $prompt The image prompt.
  * @return string|WP_Error
  */
-function dsg_img_call( $prompt ) {
-	$provider = dsg_img_opt( 'provider' );
+function garage_registry_img_call( $prompt ) {
+	$provider = garage_registry_img_opt( 'provider' );
 	if ( 'openai' === $provider ) {
-		$bytes = dsg_img_call_openai( $prompt );
+		$bytes = garage_registry_img_call_openai( $prompt );
 	} elseif ( 'pollinations' === $provider ) {
-		$bytes = dsg_img_call_pollinations( $prompt );
+		$bytes = garage_registry_img_call_pollinations( $prompt );
 	} else {
-		$bytes = dsg_img_call_gemini( $prompt );
+		$bytes = garage_registry_img_call_gemini( $prompt );
 	}
 	if ( is_wp_error( $bytes ) ) { return $bytes; }
 	if ( ! $bytes ) { return new WP_Error( 'empty', 'The provider returned no image data.' ); }
@@ -198,7 +198,7 @@ function dsg_img_call( $prompt ) {
  * @param string $prompt The prompt that produced it, kept as post meta.
  * @return int|WP_Error The attachment ID, or the error.
  */
-function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
+function garage_registry_img_attach( $vid, $bytes, $prompt = '' ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
 
@@ -226,11 +226,11 @@ function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
 
 	wp_update_attachment_metadata( $aid, wp_generate_attachment_metadata( $aid, $up['file'] ) );
 	update_post_meta( $aid, '_wp_attachment_image_alt', get_the_title( $vid ) );
-	update_post_meta( $aid, '_dsg_img_generated', 1 );
+	update_post_meta( $aid, '_garage_registry_img_generated', 1 );
 	set_post_thumbnail( $vid, $aid );
-	update_post_meta( $vid, '_dsg_img_auto', $aid );
-	if ( '' !== $prompt ) { update_post_meta( $vid, '_dsg_img_prompt', $prompt ); }
-	delete_post_meta( $vid, '_dsg_img_error' );
+	update_post_meta( $vid, '_garage_registry_img_auto', $aid );
+	if ( '' !== $prompt ) { update_post_meta( $vid, '_garage_registry_img_prompt', $prompt ); }
+	delete_post_meta( $vid, '_garage_registry_img_error' );
 	return $aid;
 }
 
@@ -241,18 +241,18 @@ function dsg_img_attach( $vid, $bytes, $prompt = '' ) {
  * @param bool $force Replace a featured image that is already set.
  * @return int|WP_Error
  */
-function dsg_img_generate( $vid, $force = false ) {
+function garage_registry_img_generate( $vid, $force = false ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
 	if ( ! $force && has_post_thumbnail( $vid ) ) { return new WP_Error( 'has', 'Already has a featured image.' ); }
 
-	$prompt = dsg_img_prompt_for( $vid );
-	$bytes  = dsg_img_call( $prompt );
+	$prompt = garage_registry_img_prompt_for( $vid );
+	$bytes  = garage_registry_img_call( $prompt );
 	if ( is_wp_error( $bytes ) ) { return $bytes; }
-	return dsg_img_attach( $vid, $bytes, $prompt );
+	return garage_registry_img_attach( $vid, $bytes, $prompt );
 }
 
-add_action( 'dsg_img_make', 'dsg_img_cron', 10, 1 );
+add_action( 'garage_registry_img_make', 'garage_registry_img_cron', 10, 1 );
 
 /**
  * Cron worker.
@@ -260,12 +260,12 @@ add_action( 'dsg_img_make', 'dsg_img_cron', 10, 1 );
  * @param int $vid Vehicle post ID.
  * @return void
  */
-function dsg_img_cron( $vid ) {
-	$r = dsg_img_generate( $vid, false );
-	if ( is_wp_error( $r ) ) { update_post_meta( (int) $vid, '_dsg_img_error', $r->get_error_message() ); }
+function garage_registry_img_cron( $vid ) {
+	$r = garage_registry_img_generate( $vid, false );
+	if ( is_wp_error( $r ) ) { update_post_meta( (int) $vid, '_garage_registry_img_error', $r->get_error_message() ); }
 }
 
-add_action( 'save_post_vehicle', 'dsg_img_maybe_queue', 100, 1 );
+add_action( 'save_post_vehicle', 'garage_registry_img_maybe_queue', 100, 1 );
 
 /**
  * Queue a job when a vehicle is published without a featured image.
@@ -275,17 +275,17 @@ add_action( 'save_post_vehicle', 'dsg_img_maybe_queue', 100, 1 );
  * @param int $post_id Vehicle post ID.
  * @return void
  */
-function dsg_img_maybe_queue( $post_id ) {
+function garage_registry_img_maybe_queue( $post_id ) {
 	$post_id = (int) $post_id;
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) { return; }
 	if ( wp_is_post_revision( $post_id ) ) { return; }
-	if ( ! dsg_img_opt( 'enabled' ) ) { return; }
+	if ( ! garage_registry_img_opt( 'enabled' ) ) { return; }
 	if ( 'publish' !== get_post_status( $post_id ) ) { return; }
 	if ( has_post_thumbnail( $post_id ) ) { return; }
-	if ( get_post_meta( $post_id, '_dsg_img_tried', true ) ) { return; }
-	update_post_meta( $post_id, '_dsg_img_tried', 1 );
-	if ( ! wp_next_scheduled( 'dsg_img_make', array( $post_id ) ) ) {
-		wp_schedule_single_event( time() + 15, 'dsg_img_make', array( $post_id ) );
+	if ( get_post_meta( $post_id, '_garage_registry_img_tried', true ) ) { return; }
+	update_post_meta( $post_id, '_garage_registry_img_tried', 1 );
+	if ( ! wp_next_scheduled( 'garage_registry_img_make', array( $post_id ) ) ) {
+		wp_schedule_single_event( time() + 15, 'garage_registry_img_make', array( $post_id ) );
 	}
 }
 
@@ -294,7 +294,7 @@ function dsg_img_maybe_queue( $post_id ) {
  *
  * @return array<int, string> Title by vehicle post ID.
  */
-function dsg_img_missing() {
+function garage_registry_img_missing() {
 	$out = array();
 	foreach ( get_posts( array( 'post_type' => 'vehicle', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) ) as $v ) {
 		if ( has_post_thumbnail( $v->ID ) ) { continue; }
@@ -305,7 +305,7 @@ function dsg_img_missing() {
 
 /** Settings screen under The Garage. */
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'edit.php?post_type=vehicle', 'Vehicle Images', 'Vehicle Images', 'manage_options', 'dsg-vehicle-images', 'dsg_img_page' );
+	add_submenu_page( 'edit.php?post_type=vehicle', 'Vehicle Images', 'Vehicle Images', 'manage_options', 'garage-registry-vehicle-images', 'garage_registry_img_page' );
 }, 30 );
 
 /**
@@ -313,14 +313,14 @@ add_action( 'admin_menu', function () {
  *
  * @return void
  */
-function dsg_img_page() {
+function garage_registry_img_page() {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$notice  = '';
 	$preview = array();
 
-	if ( ! empty( $_POST['dsg_img_nonce'] ) && wp_verify_nonce( $_POST['dsg_img_nonce'], 'dsg_img_save' ) ) {
-		$o = dsg_img_opt();
-		if ( isset( $_POST['dsg_save'] ) ) {
+	if ( ! empty( $_POST['garage_registry_img_nonce'] ) && wp_verify_nonce( $_POST['garage_registry_img_nonce'], 'garage_registry_img_save' ) ) {
+		$o = garage_registry_img_opt();
+		if ( isset( $_POST['garage_registry_save'] ) ) {
 			$o['enabled']      = empty( $_POST['enabled'] ) ? 0 : 1;
 			$prov = sanitize_text_field( wp_unslash( $_POST['provider'] ) );
 			$o['provider'] = in_array( $prov, array( 'gemini', 'openai', 'pollinations' ), true ) ? $prov : 'gemini';
@@ -338,26 +338,26 @@ function dsg_img_page() {
 			$kp = trim( (string) wp_unslash( $_POST['token_pollinations'] ) );
 			if ( '' !== $kp ) { $o['token_pollinations'] = $kp; }
 			if ( ! empty( $_POST['clear_pollinations'] ) ) { $o['token_pollinations'] = ''; }
-			update_option( 'dsg_img_settings', $o );
+			update_option( 'garage_registry_img_settings', $o );
 			$notice = 'Settings saved.';
 		}
-		if ( isset( $_POST['dsg_one'] ) ) {
+		if ( isset( $_POST['garage_registry_one'] ) ) {
 			$vid = (int) $_POST['vehicle'];
-			$r = dsg_img_generate( $vid, ! empty( $_POST['replace'] ) );
+			$r = garage_registry_img_generate( $vid, ! empty( $_POST['replace'] ) );
 			$notice = is_wp_error( $r ) ? 'Failed: ' . $r->get_error_message() : 'Generated and set as the featured image for ' . esc_html( get_the_title( $vid ) ) . '.';
 		}
-		if ( isset( $_POST['dsg_test'] ) ) {
+		if ( isset( $_POST['garage_registry_test'] ) ) {
 			$vid    = (int) $_POST['vehicle'];
-			$prompt = dsg_img_prompt_for( $vid );
+			$prompt = garage_registry_img_prompt_for( $vid );
 			$t0     = microtime( true );
-			$bytes  = dsg_img_call( $prompt );
+			$bytes  = garage_registry_img_call( $prompt );
 			$secs   = round( microtime( true ) - $t0, 1 );
 			if ( is_wp_error( $bytes ) ) {
 				$notice = 'Test failed after ' . $secs . 's: ' . $bytes->get_error_message();
 			} else {
 				$dim  = @getimagesizefromstring( $bytes );
 				$mime = ( $dim && ! empty( $dim['mime'] ) ) ? $dim['mime'] : 'image/png';
-				set_transient( 'dsg_img_preview_' . get_current_user_id(), array( 'vid' => $vid, 'bytes' => $bytes, 'prompt' => $prompt ), 20 * MINUTE_IN_SECONDS );
+				set_transient( 'garage_registry_img_preview_' . get_current_user_id(), array( 'vid' => $vid, 'bytes' => $bytes, 'prompt' => $prompt ), 20 * MINUTE_IN_SECONDS );
 				$preview = array(
 					'vid'    => $vid,
 					'src'    => 'data:' . $mime . ';base64,' . base64_encode( $bytes ),
@@ -366,24 +366,24 @@ function dsg_img_page() {
 				);
 			}
 		}
-		if ( isset( $_POST['dsg_keep'] ) ) {
-			$stash = get_transient( 'dsg_img_preview_' . get_current_user_id() );
+		if ( isset( $_POST['garage_registry_keep'] ) ) {
+			$stash = get_transient( 'garage_registry_img_preview_' . get_current_user_id() );
 			if ( empty( $stash['bytes'] ) ) {
 				$notice = 'That preview has expired. Run the test again.';
 			} else {
-				$r = dsg_img_attach( (int) $stash['vid'], $stash['bytes'], (string) $stash['prompt'] );
-				delete_transient( 'dsg_img_preview_' . get_current_user_id() );
+				$r = garage_registry_img_attach( (int) $stash['vid'], $stash['bytes'], (string) $stash['prompt'] );
+				delete_transient( 'garage_registry_img_preview_' . get_current_user_id() );
 				$notice = is_wp_error( $r )
 					? 'Could not save it: ' . $r->get_error_message()
 					: 'Saved as the featured image for ' . get_the_title( (int) $stash['vid'] ) . '.';
 			}
 		}
-		if ( isset( $_POST['dsg_all'] ) ) {
+		if ( isset( $_POST['garage_registry_all'] ) ) {
 			$n = 0; $when = time() + 10;
-			foreach ( array_keys( dsg_img_missing() ) as $vid ) {
-				delete_post_meta( $vid, '_dsg_img_tried' );
-				if ( ! wp_next_scheduled( 'dsg_img_make', array( $vid ) ) ) {
-					wp_schedule_single_event( $when, 'dsg_img_make', array( $vid ) );
+			foreach ( array_keys( garage_registry_img_missing() ) as $vid ) {
+				delete_post_meta( $vid, '_garage_registry_img_tried' );
+				if ( ! wp_next_scheduled( 'garage_registry_img_make', array( $vid ) ) ) {
+					wp_schedule_single_event( $when, 'garage_registry_img_make', array( $vid ) );
 					$when += 20; $n++;
 				}
 			}
@@ -391,8 +391,8 @@ function dsg_img_page() {
 		}
 	}
 
-	$o       = dsg_img_opt();
-	$missing = dsg_img_missing();
+	$o       = garage_registry_img_opt();
+	$missing = garage_registry_img_missing();
 	$vehicles = get_posts( array( 'post_type' => 'vehicle', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
 	?>
 	<div class="wrap">
@@ -400,7 +400,7 @@ function dsg_img_page() {
 	<?php if ( $notice ) { echo '<div class="notice notice-info"><p>' . esc_html( $notice ) . '</p></div>'; } ?>
 	<p>When a vehicle is published without a featured image, an illustration is generated from its year, make, model and colour and attached automatically. Nothing you upload yourself is ever replaced.</p>
 	<form method="post">
-	<?php wp_nonce_field( 'dsg_img_save', 'dsg_img_nonce' ); ?>
+	<?php wp_nonce_field( 'garage_registry_img_save', 'garage_registry_img_nonce' ); ?>
 	<table class="form-table">
 		<tr><th scope="row">Automatic generation</th><td>
 			<label><input type="checkbox" name="enabled" value="1" <?php checked( $o['enabled'], 1 ); ?>> Generate on publish when no featured image is set</label>
@@ -451,35 +451,35 @@ function dsg_img_page() {
 			<p class="description">Placeholders: {year} {make} {model} {color}</p>
 		</td></tr>
 	</table>
-	<?php submit_button( 'Save Settings', 'primary', 'dsg_save' ); ?>
+	<?php submit_button( 'Save Settings', 'primary', 'garage_registry_save' ); ?>
 
 	<hr>
 	<h2>Generate one now</h2>
 	<p>Also the quickest way to check the key works.</p>
 	<p>
-		<label for="dsg_img_vehicle">Vehicle</label>
-		<select name="vehicle" id="dsg_img_vehicle">
+		<label for="garage_registry_img_vehicle">Vehicle</label>
+		<select name="vehicle" id="garage_registry_img_vehicle">
 		<?php foreach ( $vehicles as $v ) { echo '<option value="' . (int) $v->ID . '">' . esc_html( $v->post_title ) . ( has_post_thumbnail( $v->ID ) ? '' : '  (no image)' ) . '</option>'; } ?>
 		</select>
 		<label style="margin-left:.75rem"><input type="checkbox" name="replace" value="1"> replace the existing image</label>
 	</p>
 	<p>
-	<?php submit_button( 'Generate for this vehicle', 'primary', 'dsg_one', false ); ?>
-	<?php submit_button( 'Test only (nothing saved)', 'secondary', 'dsg_test', false ); ?>
+	<?php submit_button( 'Generate for this vehicle', 'primary', 'garage_registry_one', false ); ?>
+	<?php submit_button( 'Test only (nothing saved)', 'secondary', 'garage_registry_test', false ); ?>
 	</p>
 
 	<?php if ( ! empty( $preview['src'] ) ) { ?>
-		<div id="dsg-preview" style="margin:1rem 0;padding:1rem;background:#fff;border:1px solid #c3c4c7;max-width:820px">
+		<div id="garage-registry-preview" style="margin:1rem 0;padding:1rem;background:#fff;border:1px solid #c3c4c7;max-width:820px">
 			<p style="margin-top:0"><strong>Preview for <?php echo esc_html( get_the_title( $preview['vid'] ) ); ?></strong>
 			&mdash; <?php echo esc_html( $preview['meta'] ); ?>. Not saved yet.</p>
 			<img src="<?php echo esc_attr( $preview['src'] ); ?>" alt="Generated preview" style="max-width:100%;height:auto;border-radius:6px;display:block">
 			<p style="color:#646970;font-size:12px;margin-bottom:.5em"><?php echo esc_html( $preview['prompt'] ); ?></p>
-			<?php submit_button( 'Keep this one', 'primary', 'dsg_keep', false ); ?>
-			<?php submit_button( 'Try again', 'secondary', 'dsg_test', false ); ?>
+			<?php submit_button( 'Keep this one', 'primary', 'garage_registry_keep', false ); ?>
+			<?php submit_button( 'Try again', 'secondary', 'garage_registry_test', false ); ?>
 		</div>
 		<script>
 		(function(){
-			var el = document.getElementById('dsg-preview');
+			var el = document.getElementById('garage-registry-preview');
 			if(!el){ return; }
 			var go = function(){ el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); };
 			if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', go); } else { go(); }
@@ -492,7 +492,7 @@ function dsg_img_page() {
 	<hr>
 	<h2>Vehicles with no featured image (<?php echo count( $missing ); ?>)</h2>
 	<?php if ( $missing ) { echo '<p>' . esc_html( implode( ', ', $missing ) ) . '</p>'; } else { echo '<p>None. Every published vehicle has an image.</p>'; } ?>
-	<?php if ( $missing ) { submit_button( 'Queue all of them', 'secondary', 'dsg_all', false ); } ?>
+	<?php if ( $missing ) { submit_button( 'Queue all of them', 'secondary', 'garage_registry_all', false ); } ?>
 	</form>
 	</div>
 	<?php

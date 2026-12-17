@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 /**
  * Fills Temp (F) and Density Altitude (ft) on timeslips from the weather at the
  * track at the time of the run. Data: Open-Meteo (no API key). Values written
- * here are tagged _dsg_wx_auto so hand-entered readings are never overwritten.
+ * here are tagged _garage_registry_wx_auto so hand-entered readings are never overwritten.
  */
 
 /**
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * @param int $track_id Track post ID.
  * @return array{lat: float, lon: float, elev_ft: float}|null
  */
-function dsg_wx_track_point( $track_id ) {
+function garage_registry_wx_track_point( $track_id ) {
 	$track_id = (int) $track_id;
 	if ( ! $track_id ) { return null; }
 	$coords = trim( (string) get_post_meta( $track_id, 'track_coords', true ) );
@@ -42,8 +42,8 @@ function dsg_wx_track_point( $track_id ) {
  * @param string $date Day, as Y-m-d.
  * @return array<string, mixed>|null The Open-Meteo response, or null when the lookup failed.
  */
-function dsg_wx_day( $lat, $lon, $date ) {
-	$key = 'dsg_wx_' . hash( 'sha256', $lat . '|' . $lon . '|' . $date );
+function garage_registry_wx_day( $lat, $lon, $date ) {
+	$key = 'garage_registry_wx_' . hash( 'sha256', $lat . '|' . $lon . '|' . $date );
 	$hit = get_transient( $key );
 	if ( false !== $hit ) { return $hit; }
 
@@ -77,7 +77,7 @@ function dsg_wx_day( $lat, $lon, $date ) {
  * @param float $elev_m  Station elevation, metres.
  * @return float Station pressure, hPa.
  */
-function dsg_wx_station_pressure( $msl_hpa, $elev_m ) {
+function garage_registry_wx_station_pressure( $msl_hpa, $elev_m ) {
 	return $msl_hpa * pow( 1 - ( 0.0065 * $elev_m / 288.15 ), 5.25588 );
 }
 
@@ -89,7 +89,7 @@ function dsg_wx_station_pressure( $msl_hpa, $elev_m ) {
  * @param float $p_hpa Station pressure, hPa.
  * @return float Density altitude, feet.
  */
-function dsg_wx_density_altitude( $t_c, $td_c, $p_hpa ) {
+function garage_registry_wx_density_altitude( $t_c, $td_c, $p_hpa ) {
 	$t_k = $t_c + 273.15;
 	$pv  = 6.1121 * exp( ( 18.678 - $td_c / 234.5 ) * ( $td_c / ( 257.14 + $td_c ) ) ) * 100.0;
 	$p   = $p_hpa * 100.0;
@@ -105,11 +105,11 @@ function dsg_wx_density_altitude( $t_c, $td_c, $p_hpa ) {
  * @param int $post_id Timeslip post ID.
  * @return array{temp_f: float, da_ft: int, hour: string, rh: mixed, press: float}|WP_Error
  */
-function dsg_wx_for_slip( $post_id ) {
+function garage_registry_wx_for_slip( $post_id ) {
 	$post_id  = (int) $post_id;
 	$track_id = (int) get_post_meta( $post_id, 'result_track', true );
 	if ( ! $track_id ) { return new WP_Error( 'no_track', 'No track on this timeslip' ); }
-	$pt = dsg_wx_track_point( $track_id );
+	$pt = garage_registry_wx_track_point( $track_id );
 	if ( ! $pt ) { return new WP_Error( 'no_coords', 'Track has no coordinates' ); }
 
 	$raw = (string) get_post_meta( $post_id, 'result_date', true );
@@ -122,7 +122,7 @@ function dsg_wx_for_slip( $post_id ) {
 	$stamp = (int) ( round( $stamp / 3600 ) * 3600 );
 	$want  = gmdate( 'Y-m-d\TH:00', $stamp );
 
-	$j = dsg_wx_day( $pt['lat'], $pt['lon'], $date );
+	$j = garage_registry_wx_day( $pt['lat'], $pt['lon'], $date );
 	if ( ! $j ) { return new WP_Error( 'no_data', 'Weather lookup failed' ); }
 
 	$idx = array_search( $want, $j['hourly']['time'], true );
@@ -140,8 +140,8 @@ function dsg_wx_for_slip( $post_id ) {
 	$t_c     = $t_c - 0.0065 * $delta;
 	$td_c    = $td_c - 0.0018 * $delta;
 
-	$p_station = dsg_wx_station_pressure( (float) $msl, $track_m );
-	$da        = dsg_wx_density_altitude( $t_c, $td_c, $p_station );
+	$p_station = garage_registry_wx_station_pressure( (float) $msl, $track_m );
+	$da        = garage_registry_wx_density_altitude( $t_c, $td_c, $p_station );
 
 	return array(
 		'temp_f'  => round( $t_c * 9 / 5 + 32, 1 ),
@@ -159,7 +159,7 @@ function dsg_wx_for_slip( $post_id ) {
  * @param bool $force   Overwrite readings that are already there.
  * @return array{temp_f: float, da_ft: int, hour: string, rh: mixed, press: float}|WP_Error
  */
-function dsg_wx_fill( $post_id, $force = false ) {
+function garage_registry_wx_fill( $post_id, $force = false ) {
 	$post_id = (int) $post_id;
 	$temp = trim( (string) get_post_meta( $post_id, 'result_temp', true ) );
 	$da   = trim( (string) get_post_meta( $post_id, 'result_da', true ) );
@@ -170,13 +170,13 @@ function dsg_wx_fill( $post_id, $force = false ) {
 		if ( '' !== $temp && '' !== $da ) { return new WP_Error( 'current', 'Already has readings' ); }
 	}
 
-	$wx = dsg_wx_for_slip( $post_id );
+	$wx = garage_registry_wx_for_slip( $post_id );
 	if ( is_wp_error( $wx ) ) { return $wx; }
 
 	if ( $force || '' === $temp ) { update_post_meta( $post_id, 'result_temp', $wx['temp_f'] ); }
 	if ( $force || '' === $da ) { update_post_meta( $post_id, 'result_da', $wx['da_ft'] ); }
-	update_post_meta( $post_id, '_dsg_wx_auto', 1 );
-	update_post_meta( $post_id, '_dsg_wx_key', $key );
+	update_post_meta( $post_id, '_garage_registry_wx_auto', 1 );
+	update_post_meta( $post_id, '_garage_registry_wx_key', $key );
 	return $wx;
 }
 
@@ -187,15 +187,15 @@ function dsg_wx_fill( $post_id, $force = false ) {
  * @param int $post_id Post ID.
  * @return void
  */
-function dsg_wx_queue( $post_id ) {
+function garage_registry_wx_queue( $post_id ) {
 	$post_id = (int) $post_id;
 	if ( ! $post_id ) { return; }
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) { return; }
 	if ( wp_is_post_revision( $post_id ) ) { return; }
 	if ( 'race_result' !== get_post_type( $post_id ) ) { return; }
-	if ( ! isset( $GLOBALS['dsg_wx_queue'] ) ) { $GLOBALS['dsg_wx_queue'] = array(); }
-	$GLOBALS['dsg_wx_queue'][ $post_id ] = 1;
-	add_action( 'shutdown', 'dsg_wx_run_queue', 5 );
+	if ( ! isset( $GLOBALS['garage_registry_wx_queue'] ) ) { $GLOBALS['garage_registry_wx_queue'] = array(); }
+	$GLOBALS['garage_registry_wx_queue'][ $post_id ] = 1;
+	add_action( 'shutdown', 'garage_registry_wx_run_queue', 5 );
 }
 
 /**
@@ -203,11 +203,11 @@ function dsg_wx_queue( $post_id ) {
  *
  * @return void
  */
-function dsg_wx_run_queue() {
-	if ( empty( $GLOBALS['dsg_wx_queue'] ) ) { return; }
-	$ids = array_keys( $GLOBALS['dsg_wx_queue'] );
-	$GLOBALS['dsg_wx_queue'] = array();
-	foreach ( $ids as $id ) { dsg_wx_fill( $id, false ); }
+function garage_registry_wx_run_queue() {
+	if ( empty( $GLOBALS['garage_registry_wx_queue'] ) ) { return; }
+	$ids = array_keys( $GLOBALS['garage_registry_wx_queue'] );
+	$GLOBALS['garage_registry_wx_queue'] = array();
+	foreach ( $ids as $id ) { garage_registry_wx_fill( $id, false ); }
 }
 
 /**
@@ -218,13 +218,13 @@ function dsg_wx_run_queue() {
  * @param string $key     Meta key.
  * @return void
  */
-function dsg_wx_meta_touch( $mid, $post_id, $key ) {
-	if ( 'result_track' === $key || 'result_date' === $key ) { dsg_wx_queue( $post_id ); }
+function garage_registry_wx_meta_touch( $mid, $post_id, $key ) {
+	if ( 'result_track' === $key || 'result_date' === $key ) { garage_registry_wx_queue( $post_id ); }
 }
 
-add_action( 'save_post_race_result', 'dsg_wx_queue', 100, 1 );
-add_action( 'added_post_meta', 'dsg_wx_meta_touch', 10, 3 );
-add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
+add_action( 'save_post_race_result', 'garage_registry_wx_queue', 100, 1 );
+add_action( 'added_post_meta', 'garage_registry_wx_meta_touch', 10, 3 );
+add_action( 'updated_post_meta', 'garage_registry_wx_meta_touch', 10, 3 );
 
 
 /**
@@ -232,26 +232,26 @@ add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
  *
  * @return void
  */
-function dsg_wx_hide_fields() {
+function garage_registry_wx_hide_fields() {
 	global $typenow, $post;
 	$type = $typenow;
 	if ( ! $type && $post ) { $type = $post->post_type; }
 	if ( 'race_result' !== $type ) { return; }
 	echo '<style>tr.pods-form-ui-row-name-result-temp,tr.pods-form-ui-row-name-result-da{display:none !important;}</style>';
 }
-add_action( 'admin_head', 'dsg_wx_hide_fields' );
+add_action( 'admin_head', 'garage_registry_wx_hide_fields' );
 
 /** Admin only maintenance endpoints. */
 add_action( 'admin_init', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	if ( empty( $_GET['dsg_wx'] ) ) { return; }
-	$tool = sanitize_text_field( $_GET['dsg_wx'] );
+	if ( empty( $_GET['garage_registry_wx'] ) ) { return; }
+	$tool = sanitize_text_field( $_GET['garage_registry_wx'] );
 	@set_time_limit( 0 );
 	global $wpdb;
 
 	if ( 'one' === $tool ) {
 		$id = (int) $_GET['id'];
-		$wx = dsg_wx_for_slip( $id );
+		$wx = garage_registry_wx_for_slip( $id );
 		if ( is_wp_error( $wx ) ) { wp_send_json_error( $wx->get_error_message() ); }
 		$wx['storedTemp'] = get_post_meta( $id, 'result_temp', true );
 		$wx['storedDa']   = get_post_meta( $id, 'result_da', true );
@@ -268,11 +268,11 @@ add_action( 'admin_init', function () {
 			$t = trim( (string) get_post_meta( $pid, 'result_temp', true ) );
 			$d = trim( (string) get_post_meta( $pid, 'result_da', true ) );
 			if ( '' === $t || '' === $d ) { continue; }
-			if ( get_post_meta( $pid, '_dsg_wx_auto', true ) ) { continue; }
+			if ( get_post_meta( $pid, '_garage_registry_wx_auto', true ) ) { continue; }
 			$seen++;
 			if ( $seen <= $skip ) { continue; }
 			if ( $done >= $limit ) { break; }
-			$wx = dsg_wx_for_slip( $pid );
+			$wx = garage_registry_wx_for_slip( $pid );
 			$done++;
 			if ( is_wp_error( $wx ) ) { $rows[] = array( 'id' => $pid, 'err' => $wx->get_error_message() ); continue; }
 			$rows[] = array(
@@ -295,11 +295,11 @@ add_action( 'admin_init', function () {
 			$t = trim( (string) get_post_meta( $pid, 'result_temp', true ) );
 			$d = trim( (string) get_post_meta( $pid, 'result_da', true ) );
 			if ( '' !== $t && '' !== $d ) {
-				$already = get_post_meta( $pid, '_dsg_wx_auto', true );
+				$already = get_post_meta( $pid, '_garage_registry_wx_auto', true );
 				if ( empty( $_GET['all'] ) || $already ) { $out['skipped']++; continue; }
 			}
 			if ( $out['filled'] >= $limit ) { $out['remaining']++; continue; }
-			$wx = $go ? dsg_wx_fill( $pid, ! empty( $_GET['all'] ) ) : dsg_wx_for_slip( $pid );
+			$wx = $go ? garage_registry_wx_fill( $pid, ! empty( $_GET['all'] ) ) : garage_registry_wx_for_slip( $pid );
 			if ( is_wp_error( $wx ) ) {
 				$msg = $wx->get_error_message();
 				if ( ! isset( $out['errors'][ $msg ] ) ) { $out['errors'][ $msg ] = 0; }

@@ -59,51 +59,51 @@ final class TitlesTest extends TestCase {
 		return $this->posts[ $id ];
 	}
 
-	// dsg_meta()
+	// garage_registry_meta()
 
 	public function testMetaTrimsAString(): void {
 		$this->meta[1]['year'] = '  1969 ';
 
-		$this->assertSame( '1969', dsg_meta( 1, 'year' ) );
+		$this->assertSame( '1969', garage_registry_meta( 1, 'year' ) );
 	}
 
 	public function testMetaTakesTheFirstValueOfAnArray(): void {
 		$this->meta[1]['make'] = array( ' Chevrolet ', 'Ford' );
 
-		$this->assertSame( 'Chevrolet', dsg_meta( 1, 'make' ) );
+		$this->assertSame( 'Chevrolet', garage_registry_meta( 1, 'make' ) );
 	}
 
 	public function testMetaIsEmptyWhenUnset(): void {
-		$this->assertSame( '', dsg_meta( 1, 'nothing' ) );
+		$this->assertSame( '', garage_registry_meta( 1, 'nothing' ) );
 	}
 
-	// dsg_vehicle_name()
+	// garage_registry_vehicle_name()
 
 	public function testVehicleNamePrefersTheNickname(): void {
 		$this->meta[7]['nickname'] = 'Betsy';
 		$this->titles[7]           = '1969 Chevrolet Camaro';
 
-		$this->assertSame( 'Betsy', dsg_vehicle_name( 7 ) );
+		$this->assertSame( 'Betsy', garage_registry_vehicle_name( 7 ) );
 	}
 
 	public function testVehicleNameFallsBackToThePostTitle(): void {
 		$this->titles[7] = '1969 Chevrolet Camaro';
 
-		$this->assertSame( '1969 Chevrolet Camaro', dsg_vehicle_name( 7 ) );
+		$this->assertSame( '1969 Chevrolet Camaro', garage_registry_vehicle_name( 7 ) );
 	}
 
 	public function testVehicleNameIsEmptyForNoVehicle(): void {
-		$this->assertSame( '', dsg_vehicle_name( 0 ) );
-		$this->assertSame( '', dsg_vehicle_name( '' ) );
+		$this->assertSame( '', garage_registry_vehicle_name( 0 ) );
+		$this->assertSame( '', garage_registry_vehicle_name( '' ) );
 	}
 
-	// dsg_slip_title()
+	// garage_registry_slip_title()
 
 	public function testSlipTitleIsDateTimeAndVehicle(): void {
 		$this->meta[20] = array( 'result_vehicle' => '7', 'result_date' => '2024-06-01 14:10:00' );
 		$this->meta[7]  = array( 'nickname' => 'Betsy' );
 
-		$this->assertSame( '2024-06-01 14:10 Betsy', dsg_slip_title( 20 ) );
+		$this->assertSame( '2024-06-01 14:10 Betsy', garage_registry_slip_title( 20 ) );
 	}
 
 	public function testSlipTitleUsesThePostDateWhenNoRunDate(): void {
@@ -111,13 +111,13 @@ final class TitlesTest extends TestCase {
 		$this->meta[20] = array( 'result_vehicle' => '7' );
 		$this->titles[7] = '1969 Chevrolet Camaro';
 
-		$this->assertSame( '2023-03-04 09:30 1969 Chevrolet Camaro', dsg_slip_title( 20 ) );
+		$this->assertSame( '2023-03-04 09:30 1969 Chevrolet Camaro', garage_registry_slip_title( 20 ) );
 	}
 
 	public function testSlipTitleWithNoVehicleIsJustTheDate(): void {
 		$this->meta[20] = array( 'result_date' => '2024-06-01 14:10:00' );
 
-		$this->assertSame( '2024-06-01 14:10', dsg_slip_title( 20 ) );
+		$this->assertSame( '2024-06-01 14:10', garage_registry_slip_title( 20 ) );
 	}
 
 	public function testSlipTitleWithNoDateIsJustTheVehicle(): void {
@@ -125,20 +125,20 @@ final class TitlesTest extends TestCase {
 		$this->meta[20] = array( 'result_vehicle' => '7' );
 		$this->meta[7]  = array( 'nickname' => 'Betsy' );
 
-		$this->assertSame( 'Betsy', dsg_slip_title( 20 ) );
+		$this->assertSame( 'Betsy', garage_registry_slip_title( 20 ) );
 	}
 
 	public function testSlipTitleOfAnEmptySlipIsEmpty(): void {
 		$this->post( 20, 'race_result' );
 
-		$this->assertSame( '', dsg_slip_title( 20 ) );
+		$this->assertSame( '', garage_registry_slip_title( 20 ) );
 	}
 
 	public function testSlipTitleTakesTheFirstVehicleOfARelationshipArray(): void {
 		$this->meta[20] = array( 'result_vehicle' => array( '7', '8' ), 'result_date' => '2024-06-01 14:10:00' );
 		$this->meta[7]  = array( 'nickname' => 'Betsy' );
 
-		$this->assertSame( '2024-06-01 14:10 Betsy', dsg_slip_title( 20 ) );
+		$this->assertSame( '2024-06-01 14:10 Betsy', garage_registry_slip_title( 20 ) );
 	}
 
 	/**
@@ -150,7 +150,7 @@ final class TitlesTest extends TestCase {
 		$this->meta[20] = array( 'result_vehicle' => '7', 'result_date' => $date );
 		$this->meta[7]  = array( 'nickname' => 'Betsy' );
 
-		$this->assertSame( '2023-03-04 09:30 Betsy', dsg_slip_title( 20 ) );
+		$this->assertSame( '2023-03-04 09:30 Betsy', garage_registry_slip_title( 20 ) );
 	}
 
 	/**
@@ -170,86 +170,86 @@ final class TitlesTest extends TestCase {
 		$this->meta[20] = array( 'result_vehicle' => '7', 'result_date' => '0000-00-00 00:00:00' );
 		$this->meta[7]  = array( 'nickname' => 'Betsy' );
 
-		$this->assertSame( 'Betsy', dsg_slip_title( 20 ) );
+		$this->assertSame( 'Betsy', garage_registry_slip_title( 20 ) );
 	}
 
-	// dsg_desired_title(): vehicles
+	// garage_registry_desired_title(): vehicles
 
 	public function testVehicleTitleIsYearMakeModel(): void {
 		$this->meta[1] = array( 'year' => '1969', 'make' => 'Chevrolet', 'model' => 'Camaro', 'nickname' => 'Betsy' );
 
-		$this->assertSame( '1969 Chevrolet Camaro', dsg_desired_title( $this->post( 1, 'vehicle' ) ) );
+		$this->assertSame( '1969 Chevrolet Camaro', garage_registry_desired_title( $this->post( 1, 'vehicle' ) ) );
 	}
 
 	public function testVehicleTitleSkipsMissingParts(): void {
 		$this->meta[1] = array( 'year' => '1969', 'model' => 'Camaro' );
 
-		$this->assertSame( '1969 Camaro', dsg_desired_title( $this->post( 1, 'vehicle' ) ) );
+		$this->assertSame( '1969 Camaro', garage_registry_desired_title( $this->post( 1, 'vehicle' ) ) );
 	}
 
 	public function testVehicleTitleCollapsesInnerWhitespace(): void {
 		$this->meta[1] = array( 'year' => '1969', 'make' => 'Chevrolet', 'model' => 'Chevy   II  Nova' );
 
-		$this->assertSame( '1969 Chevrolet Chevy II Nova', dsg_desired_title( $this->post( 1, 'vehicle' ) ) );
+		$this->assertSame( '1969 Chevrolet Chevy II Nova', garage_registry_desired_title( $this->post( 1, 'vehicle' ) ) );
 	}
 
 	public function testVehicleTitleFallsBackToTheNicknameWhenYearMakeModelAreEmpty(): void {
 		$this->meta[1] = array( 'nickname' => 'Betsy' );
 
-		$this->assertSame( 'Betsy', dsg_desired_title( $this->post( 1, 'vehicle' ) ) );
+		$this->assertSame( 'Betsy', garage_registry_desired_title( $this->post( 1, 'vehicle' ) ) );
 	}
 
 	public function testVehicleTitleIsEmptyWithNothingFilledIn(): void {
-		$this->assertSame( '', dsg_desired_title( $this->post( 1, 'vehicle' ) ) );
+		$this->assertSame( '', garage_registry_desired_title( $this->post( 1, 'vehicle' ) ) );
 	}
 
-	// dsg_desired_title(): modifications
+	// garage_registry_desired_title(): modifications
 
 	public function testModificationTitleIsManufacturerAndPart(): void {
 		$this->meta[2]  = array( 'mod_part' => 'Cold Air Intake' );
 		$this->terms[2] = array( (object) array( 'name' => 'K&N' ) );
 
-		$this->assertSame( 'K&N Cold Air Intake', dsg_desired_title( $this->post( 2, 'modification' ) ) );
+		$this->assertSame( 'K&N Cold Air Intake', garage_registry_desired_title( $this->post( 2, 'modification' ) ) );
 	}
 
 	public function testModificationTitleIsJustThePartWithoutAManufacturer(): void {
 		$this->meta[2] = array( 'mod_part' => 'Cold Air Intake' );
 
-		$this->assertSame( 'Cold Air Intake', dsg_desired_title( $this->post( 2, 'modification' ) ) );
+		$this->assertSame( 'Cold Air Intake', garage_registry_desired_title( $this->post( 2, 'modification' ) ) );
 	}
 
 	public function testModificationTitleDoesNotRepeatAManufacturerThePartAlreadyStartsWith(): void {
 		$this->meta[2]  = array( 'mod_part' => 'edelbrock Performer Intake' );
 		$this->terms[2] = array( (object) array( 'name' => 'Edelbrock' ) );
 
-		$this->assertSame( 'edelbrock Performer Intake', dsg_desired_title( $this->post( 2, 'modification' ) ) );
+		$this->assertSame( 'edelbrock Performer Intake', garage_registry_desired_title( $this->post( 2, 'modification' ) ) );
 	}
 
 	public function testModificationTitleKeepsAManufacturerThatOnlyAppearsLaterInThePart(): void {
 		$this->meta[2]  = array( 'mod_part' => 'Cam by Comp', );
 		$this->terms[2] = array( (object) array( 'name' => 'Comp' ) );
 
-		$this->assertSame( 'Comp Cam by Comp', dsg_desired_title( $this->post( 2, 'modification' ) ) );
+		$this->assertSame( 'Comp Cam by Comp', garage_registry_desired_title( $this->post( 2, 'modification' ) ) );
 	}
 
 	public function testModificationTitleIsEmptyWithoutAPart(): void {
 		$this->terms[2] = array( (object) array( 'name' => 'K&N' ) );
 
-		$this->assertSame( '', dsg_desired_title( $this->post( 2, 'modification' ) ) );
+		$this->assertSame( '', garage_registry_desired_title( $this->post( 2, 'modification' ) ) );
 	}
 
-	// dsg_desired_title(): timeslips and others
+	// garage_registry_desired_title(): timeslips and others
 
 	public function testTimeslipTitleIsTheSlipTitle(): void {
 		$this->meta[20] = array( 'result_date' => '2024-06-01 14:10:00' );
 
-		$this->assertSame( '2024-06-01 14:10', dsg_desired_title( $this->post( 20, 'race_result' ) ) );
+		$this->assertSame( '2024-06-01 14:10', garage_registry_desired_title( $this->post( 20, 'race_result' ) ) );
 	}
 
 	public function testOtherPostTypesGetNoTitle(): void {
 		$this->meta[3] = array( 'year' => '1969' );
 
-		$this->assertSame( '', dsg_desired_title( $this->post( 3, 'post' ) ) );
+		$this->assertSame( '', garage_registry_desired_title( $this->post( 3, 'post' ) ) );
 	}
 
 	// garage_registry_mod_manufacturer()
@@ -277,32 +277,32 @@ final class TitlesTest extends TestCase {
 		$this->assertSame( '', garage_registry_mod_manufacturer( 2 ) );
 	}
 
-	// dsg_sync_title_from_fields()
+	// garage_registry_sync_title_from_fields()
 
 	public function testSyncRetitlesAVehicleAndSetsItsSlug(): void {
 		$this->meta[1] = array( 'year' => '1969', 'make' => 'Chevrolet', 'model' => 'Camaro' );
 		$this->post( 1, 'vehicle', 'Draft' );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertSame( array( array( 'ID' => 1, 'post_title' => '1969 Chevrolet Camaro', 'post_name' => '1969-chevrolet-camaro' ) ), $this->updates );
-		$this->assertSame( '1969 Chevrolet Camaro', $this->meta[1]['_dsg_synced_nickname'] );
+		$this->assertSame( '1969 Chevrolet Camaro', $this->meta[1]['_garage_registry_synced_nickname'] );
 	}
 
 	public function testSyncRetitlesAModificationButLeavesItsSlugAlone(): void {
 		$this->meta[2] = array( 'mod_part' => 'Cold Air Intake' );
 		$this->post( 2, 'modification', '' );
 
-		dsg_sync_title_from_fields( 2 );
+		garage_registry_sync_title_from_fields( 2 );
 
 		$this->assertSame( array( array( 'ID' => 2, 'post_title' => 'Cold Air Intake' ) ), $this->updates );
 	}
 
 	public function testSyncDoesNothingWhenTitleAndSlugAreAlreadyRight(): void {
-		$this->meta[1] = array( 'year' => '1969', 'make' => 'Chevrolet', 'model' => 'Camaro', '_dsg_synced_nickname' => '1969 Chevrolet Camaro' );
+		$this->meta[1] = array( 'year' => '1969', 'make' => 'Chevrolet', 'model' => 'Camaro', '_garage_registry_synced_nickname' => '1969 Chevrolet Camaro' );
 		$this->post( 1, 'vehicle', '1969 Chevrolet Camaro' );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertSame( array(), $this->updates );
 		$this->assertSame( array(), $this->metaWrites );
@@ -312,7 +312,7 @@ final class TitlesTest extends TestCase {
 		$this->meta[1] = array( 'year' => '1969', 'make' => 'Chevrolet', 'model' => 'Camaro' );
 		$this->post( 1, 'vehicle', '1969 Chevrolet Camaro' );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertSame( array( array( 'ID' => 1, 'post_name' => '1969-chevrolet-camaro' ) ), $this->updates );
 	}
@@ -320,7 +320,7 @@ final class TitlesTest extends TestCase {
 	public function testSyncLeavesTheTitleAloneWhenNothingIsFilledIn(): void {
 		$this->post( 1, 'vehicle', 'Typed by hand' );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertSame( array(), $this->updates );
 	}
@@ -329,13 +329,13 @@ final class TitlesTest extends TestCase {
 		$this->meta[3] = array( 'year' => '1969' );
 		$this->post( 3, 'page', 'About' );
 
-		dsg_sync_title_from_fields( 3 );
+		garage_registry_sync_title_from_fields( 3 );
 
 		$this->assertSame( array(), $this->updates );
 	}
 
 	public function testSyncIgnoresAMissingPost(): void {
-		dsg_sync_title_from_fields( 99 );
+		garage_registry_sync_title_from_fields( 99 );
 
 		$this->assertSame( array(), $this->updates );
 	}
@@ -345,7 +345,7 @@ final class TitlesTest extends TestCase {
 		$this->meta[1] = array( 'year' => '1969' );
 		$this->post( 1, 'vehicle', '' );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertSame( array(), $this->updates );
 	}
@@ -355,7 +355,7 @@ final class TitlesTest extends TestCase {
 		$this->meta[1] = array( 'year' => '1969' );
 		$this->post( 1, 'vehicle', '' );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertSame( array(), $this->updates );
 	}
@@ -365,7 +365,7 @@ final class TitlesTest extends TestCase {
 		foreach ( array( 'auto-draft', 'trash', 'inherit' ) as $status ) {
 			$this->post( 1, 'vehicle', '', $status );
 
-			dsg_sync_title_from_fields( 1 );
+			garage_registry_sync_title_from_fields( 1 );
 		}
 
 		$this->assertSame( array(), $this->updates );
@@ -375,7 +375,7 @@ final class TitlesTest extends TestCase {
 		$this->meta[20] = array( 'result_date' => '2024-06-01 14:10:00' );
 		$this->post( 20, 'race_result', '' );
 
-		dsg_sync_title_from_fields( 20 );
+		garage_registry_sync_title_from_fields( 20 );
 
 		$this->assertSame( array( array( 'ID' => 20, 'post_title' => '2024-06-01 14:10', 'post_name' => '2024-06-01-14-10' ) ), $this->updates );
 	}
@@ -385,22 +385,22 @@ final class TitlesTest extends TestCase {
 		$this->post( 1, 'vehicle', 'Draft' );
 		Functions\when( 'wp_update_post' )->alias( function ( $data ) {
 			$this->updates[] = $data;
-			dsg_sync_title_from_fields( $data['ID'] );   // what save_post does inside wp_update_post()
+			garage_registry_sync_title_from_fields( $data['ID'] );   // what save_post does inside wp_update_post()
 			return $data['ID'];
 		} );
 
-		dsg_sync_title_from_fields( 1 );
+		garage_registry_sync_title_from_fields( 1 );
 
 		$this->assertCount( 1, $this->updates );
 	}
 
-	// dsg_field_meta_written()
+	// garage_registry_field_meta_written()
 
 	public function testWatchedMetaKeyTriggersTheSync(): void {
 		$this->meta[1] = array( 'year' => '1969' );
 		$this->post( 1, 'vehicle', '' );
 
-		dsg_field_meta_written( 100, 1, 'year' );
+		garage_registry_field_meta_written( 100, 1, 'year' );
 
 		$this->assertCount( 1, $this->updates );
 	}
@@ -409,33 +409,33 @@ final class TitlesTest extends TestCase {
 		$this->meta[1] = array( 'year' => '1969' );
 		$this->post( 1, 'vehicle', '' );
 
-		dsg_field_meta_written( 100, 1, 'color' );
+		garage_registry_field_meta_written( 100, 1, 'color' );
 
 		$this->assertSame( array(), $this->updates );
 	}
 
-	// dsg_vehicle_display_title()
+	// garage_registry_vehicle_display_title()
 
 	public function testFrontEndShowsTheNicknameForAVehicle(): void {
 		Functions\when( 'is_admin' )->justReturn( false );
 		Functions\when( 'get_post_type' )->justReturn( 'vehicle' );
 		$this->meta[1]['nickname'] = 'Betsy';
 
-		$this->assertSame( 'Betsy', dsg_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
+		$this->assertSame( 'Betsy', garage_registry_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
 	}
 
 	public function testFrontEndKeepsTheTitleWhenThereIsNoNickname(): void {
 		Functions\when( 'is_admin' )->justReturn( false );
 		Functions\when( 'get_post_type' )->justReturn( 'vehicle' );
 
-		$this->assertSame( '1969 Chevrolet Camaro', dsg_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
+		$this->assertSame( '1969 Chevrolet Camaro', garage_registry_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
 	}
 
 	public function testAdminKeepsTheSavedTitle(): void {
 		Functions\when( 'is_admin' )->justReturn( true );
 		$this->meta[1]['nickname'] = 'Betsy';
 
-		$this->assertSame( '1969 Chevrolet Camaro', dsg_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
+		$this->assertSame( '1969 Chevrolet Camaro', garage_registry_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
 	}
 
 	public function testOtherPostTypesKeepTheirTitleOnTheFrontEnd(): void {
@@ -443,12 +443,12 @@ final class TitlesTest extends TestCase {
 		Functions\when( 'get_post_type' )->justReturn( 'page' );
 		$this->meta[1]['nickname'] = 'Betsy';
 
-		$this->assertSame( 'About', dsg_vehicle_display_title( 'About', 1 ) );
+		$this->assertSame( 'About', garage_registry_vehicle_display_title( 'About', 1 ) );
 	}
 
 	public function testTitleWithoutAPostIdIsUnchanged(): void {
 		Functions\when( 'is_admin' )->justReturn( false );
 
-		$this->assertSame( 'Menu', dsg_vehicle_display_title( 'Menu' ) );
+		$this->assertSame( 'Menu', garage_registry_vehicle_display_title( 'Menu' ) );
 	}
 }

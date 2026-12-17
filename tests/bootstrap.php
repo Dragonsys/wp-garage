@@ -31,7 +31,7 @@ Monkey\Actions\expectAdded( 'admin_init' )->zeroOrMoreTimes()->whenHappen(
 		}
 	}
 );
-foreach ( array( 'install', 'weather', 'vehicle-images', 'titles', 'structure', 'media-titles', 'vehicle-picker', 'manufacturers' ) as $include ) {
+foreach ( array( 'install', 'weather', 'vehicle-images', 'titles', 'structure', 'media-titles', 'vehicle-picker', 'manufacturers', 'prefix-migration' ) as $include ) {
 	CapturedHooks::$current = $include;
 	require_once $root . '/includes/' . $include . '.php';
 }

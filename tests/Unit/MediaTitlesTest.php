@@ -8,7 +8,7 @@ use Dragonsys\GarageRegistry\Tests\Support\CapturedHooks;
 
 /**
  * media-titles.php: attachment titles come from the filename, not the camera's EXIF title, and the admin-only
- * re-title tool (?dsg_retitle_media=go, a dry run for any other value) renames the old ones.
+ * re-title tool (?garage_registry_retitle_media=go, a dry run for any other value) renames the old ones.
  *
  * The tool is an anonymous function hooked on admin_init; the bootstrap keeps it so it can be run here.
  */
@@ -56,7 +56,7 @@ final class MediaTitlesTest extends TestCase {
 
 	private function runTool( ?string $mode ): void {
 		if ( null !== $mode ) {
-			$_GET['dsg_retitle_media'] = $mode;
+			$_GET['garage_registry_retitle_media'] = $mode;
 		}
 		( CapturedHooks::$adminInit['media-titles'] )();
 	}
@@ -66,11 +66,11 @@ final class MediaTitlesTest extends TestCase {
 	public function testExifTitleIsDropped(): void {
 		$meta = array( 'title' => 'OLYMPUS DIGITAL CAMERA', 'camera' => 'E-M10', 'credit' => 'me' );
 
-		$this->assertSame( array( 'title' => '', 'camera' => 'E-M10', 'credit' => 'me' ), dsg_drop_exif_title( $meta ) );
+		$this->assertSame( array( 'title' => '', 'camera' => 'E-M10', 'credit' => 'me' ), garage_registry_drop_exif_title( $meta ) );
 	}
 
 	public function testNonArrayMetadataIsReturnedUnchanged(): void {
-		$this->assertFalse( dsg_drop_exif_title( false ) );
+		$this->assertFalse( garage_registry_drop_exif_title( false ) );
 	}
 
 	// The re-title tool
@@ -85,7 +85,7 @@ final class MediaTitlesTest extends TestCase {
 	}
 
 	public function testToolDoesNothingWithoutTheQueryArgument(): void {
-		unset( $_GET['dsg_retitle_media'] );
+		unset( $_GET['garage_registry_retitle_media'] );
 		Functions\expect( 'get_posts' )->never();
 
 		$this->runTool( null );
