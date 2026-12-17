@@ -18,10 +18,10 @@ add_action( 'admin_head', function () {
 	if ( 'vehicle' !== $type ) { return; }
 	?>
 	<style>
-	td.dsg-hp-cell{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-	td.dsg-hp-cell > .pods-submittable-fields{flex:0 0 auto;margin:0}
-	td.dsg-hp-cell input[type=text]{width:120px}
-	td.dsg-hp-cell select{width:auto;max-width:220px}
+	td.garage-registry-hp-cell{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+	td.garage-registry-hp-cell > .pods-submittable-fields{flex:0 0 auto;margin:0}
+	td.garage-registry-hp-cell input[type=text]{width:120px}
+	td.garage-registry-hp-cell select{width:auto;max-width:220px}
 	</style>
 	<script>
 	(function(){
@@ -33,12 +33,12 @@ add_action( 'admin_head', function () {
 			var hpRow = hp.closest('tr'), tyRow = ty.closest('tr');
 			if(!hpRow){ return; }
 			if(!tyRow){ return; }
-			if(hpRow.getAttribute('data-dsg-hp')){ return; }
+			if(hpRow.getAttribute('data-garage-registry-hp')){ return; }
 			var hpCell = hpRow.querySelector('td'), tyCell = tyRow.querySelector('td');
 			if(!hpCell){ return; }
 			if(!tyCell){ return; }
-			hpRow.setAttribute('data-dsg-hp','1');
-			hpCell.className += ' dsg-hp-cell';
+			hpRow.setAttribute('data-garage-registry-hp','1');
+			hpCell.className += ' garage-registry-hp-cell';
 			while(tyCell.firstChild){ hpCell.appendChild(tyCell.firstChild); }
 			tyRow.style.display = 'none';
 		}

@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * @param string $key     Meta key.
  * @return string
  */
-function dsg_meta( $post_id, $key ) {
+function garage_registry_meta( $post_id, $key ) {
 	$v = get_post_meta( $post_id, $key, true );
 	if ( is_array( $v ) ) { $v = reset( $v ); }
 	return trim( (string) $v );
@@ -34,10 +34,10 @@ function dsg_meta( $post_id, $key ) {
  * @param int|string $vehicle_id Vehicle post ID, as stored in meta (a numeric string) or an int.
  * @return string Empty when there is no vehicle.
  */
-function dsg_vehicle_name( $vehicle_id ) {
+function garage_registry_vehicle_name( $vehicle_id ) {
 	$vehicle_id = (int) $vehicle_id;
 	if ( ! $vehicle_id ) { return ''; }
-	$nick = dsg_meta( $vehicle_id, 'nickname' );
+	$nick = garage_registry_meta( $vehicle_id, 'nickname' );
 	if ( '' !== $nick ) { return $nick; }
 	return get_the_title( $vehicle_id );
 }
@@ -50,7 +50,7 @@ function dsg_vehicle_name( $vehicle_id ) {
  * @param string $date Date as stored, e.g. Y-m-d H:i:s.
  * @return int|false
  */
-function dsg_slip_stamp( $date ) {
+function garage_registry_slip_stamp( $date ) {
 	$date = trim( $date );
 	if ( '' === $date || str_starts_with( $date, '0000-00-00' ) ) { return false; }
 	$stamp = strtotime( $date );
@@ -63,13 +63,13 @@ function dsg_slip_stamp( $date ) {
  * @param int $post_id Timeslip post ID.
  * @return string
  */
-function dsg_slip_title( $post_id ) {
-	$vid  = dsg_meta( $post_id, 'result_vehicle' );
-	$stamp = dsg_slip_stamp( dsg_meta( $post_id, 'result_date' ) );
-	if ( false === $stamp ) { $stamp = dsg_slip_stamp( (string) get_post_field( 'post_date', $post_id ) ); }
+function garage_registry_slip_title( $post_id ) {
+	$vid  = garage_registry_meta( $post_id, 'result_vehicle' );
+	$stamp = garage_registry_slip_stamp( garage_registry_meta( $post_id, 'result_date' ) );
+	if ( false === $stamp ) { $stamp = garage_registry_slip_stamp( (string) get_post_field( 'post_date', $post_id ) ); }
 	$bits = array();
 	if ( false !== $stamp ) { $bits[] = date_i18n( 'Y-m-d H:i', $stamp ); }
-	$name = dsg_vehicle_name( $vid );
+	$name = garage_registry_vehicle_name( $vid );
 	if ( '' !== $name ) { $bits[] = $name; }
 	return implode( ' ', $bits );
 }
@@ -80,15 +80,15 @@ function dsg_slip_title( $post_id ) {
  * @param WP_Post $post Vehicle, modification or timeslip.
  * @return string Empty when the fields give no title.
  */
-function dsg_desired_title( $post ) {
+function garage_registry_desired_title( $post ) {
 	if ( 'vehicle' === $post->post_type ) {
-		$ymm = trim( dsg_meta( $post->ID, 'year' ) . ' ' . dsg_meta( $post->ID, 'make' ) . ' ' . dsg_meta( $post->ID, 'model' ) );
+		$ymm = trim( garage_registry_meta( $post->ID, 'year' ) . ' ' . garage_registry_meta( $post->ID, 'make' ) . ' ' . garage_registry_meta( $post->ID, 'model' ) );
 		$ymm = preg_replace( '/\\s+/', ' ', $ymm );
 		if ( '' !== $ymm ) { return $ymm; }
-		return dsg_meta( $post->ID, 'nickname' );
+		return garage_registry_meta( $post->ID, 'nickname' );
 	}
 	if ( 'modification' === $post->post_type ) {
-		$part = dsg_meta( $post->ID, 'mod_part' );
+		$part = garage_registry_meta( $post->ID, 'mod_part' );
 		if ( '' === $part ) { return ''; }
 		$mfr = garage_registry_mod_manufacturer( $post->ID );
 		if ( '' === $mfr ) { return $part; }
@@ -96,7 +96,7 @@ function dsg_desired_title( $post ) {
 		return $mfr . ' ' . $part;
 	}
 	if ( 'race_result' === $post->post_type ) {
-		return dsg_slip_title( $post->ID );
+		return garage_registry_slip_title( $post->ID );
 	}
 	return '';
 }
@@ -107,7 +107,7 @@ function dsg_desired_title( $post ) {
  * @param int $post_id Post ID.
  * @return void
  */
-function dsg_sync_title_from_fields( $post_id ) {
+function garage_registry_sync_title_from_fields( $post_id ) {
 	static $busy = false;
 	if ( $busy ) { return; }
 
@@ -117,11 +117,11 @@ function dsg_sync_title_from_fields( $post_id ) {
 	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) { return; }
 	if ( in_array( $post->post_status, array( 'auto-draft', 'trash', 'inherit' ), true ) ) { return; }
 
-	$want = dsg_desired_title( $post );
+	$want = garage_registry_desired_title( $post );
 	if ( '' === $want ) { return; }
 
 	$sync_slug = in_array( $post->post_type, array( 'vehicle', 'race_result' ), true );
-	$last        = (string) get_post_meta( $post_id, '_dsg_synced_nickname', true );
+	$last        = (string) get_post_meta( $post_id, '_garage_registry_synced_nickname', true );
 	$needs_title = ( $want !== $post->post_title );
 	$needs_slug  = ( $sync_slug && $want !== $last );
 	if ( ! $needs_title && ! $needs_slug ) { return; }
@@ -134,7 +134,7 @@ function dsg_sync_title_from_fields( $post_id ) {
 	wp_update_post( $data );
 	$busy = false;
 
-	update_post_meta( $post_id, '_dsg_synced_nickname', $want );
+	update_post_meta( $post_id, '_garage_registry_synced_nickname', $want );
 }
 
 /**
@@ -145,17 +145,17 @@ function dsg_sync_title_from_fields( $post_id ) {
  * @param string $meta_key Meta key.
  * @return void
  */
-function dsg_field_meta_written( $meta_id, $post_id, $meta_key ) {
+function garage_registry_field_meta_written( $meta_id, $post_id, $meta_key ) {
 	$watched = array( 'year', 'make', 'model', 'nickname', 'mod_part', 'mod_mfg', 'result_vehicle', 'result_date' );
 	if ( ! in_array( $meta_key, $watched, true ) ) { return; }
-	dsg_sync_title_from_fields( $post_id );
+	garage_registry_sync_title_from_fields( $post_id );
 }
 
-add_action( 'added_post_meta',        'dsg_field_meta_written', 20, 3 );
-add_action( 'updated_post_meta',      'dsg_field_meta_written', 20, 3 );
-add_action( 'save_post_vehicle',      'dsg_sync_title_from_fields', 99, 1 );
-add_action( 'save_post_modification', 'dsg_sync_title_from_fields', 99, 1 );
-add_action( 'save_post_race_result',  'dsg_sync_title_from_fields', 99, 1 );
+add_action( 'added_post_meta',        'garage_registry_field_meta_written', 20, 3 );
+add_action( 'updated_post_meta',      'garage_registry_field_meta_written', 20, 3 );
+add_action( 'save_post_vehicle',      'garage_registry_sync_title_from_fields', 99, 1 );
+add_action( 'save_post_modification', 'garage_registry_sync_title_from_fields', 99, 1 );
+add_action( 'save_post_race_result',  'garage_registry_sync_title_from_fields', 99, 1 );
 
 /**
  * Live-mirror the derived name into the editor title as you type.
@@ -163,15 +163,15 @@ add_action( 'save_post_race_result',  'dsg_sync_title_from_fields', 99, 1 );
  * watch - so without this a new post stays empty/not-dirty and Publish
  * does nothing until a title is typed by hand.
  */
-add_action( 'admin_footer-post.php',     'dsg_title_mirror_js' );
-add_action( 'admin_footer-post-new.php', 'dsg_title_mirror_js' );
+add_action( 'admin_footer-post.php',     'garage_registry_title_mirror_js' );
+add_action( 'admin_footer-post-new.php', 'garage_registry_title_mirror_js' );
 
 /**
  * Print the script that mirrors the derived name into the editor title.
  *
  * @return void
  */
-function dsg_title_mirror_js() {
+function garage_registry_title_mirror_js() {
 	global $post;
 	if ( ! $post || ! in_array( $post->post_type, array( 'vehicle', 'modification', 'race_result' ), true ) ) { return; }
 
@@ -194,14 +194,14 @@ function dsg_title_mirror_js() {
 	$js .= 'if(!e.target||!e.target.name){return;}';
 	$js .= 'for(var i=0;i<watch.length;i++){if(e.target.name==="pods_meta_"+watch[i]){sync();return;}}});';
 
-	echo '<script>(function(){' . $js . '})();</script>';
+	wp_print_inline_script_tag( '(function(){' . $js . '})();' );
 }
 
 /**
  * Display name: Nickname when set, otherwise the Year/Make/Model title.
  * Front end only - the admin, REST and the saved title stay as the YMM.
  */
-add_filter( 'the_title', 'dsg_vehicle_display_title', 10, 2 );
+add_filter( 'the_title', 'garage_registry_vehicle_display_title', 10, 2 );
 
 /**
  * The_title filter: show a vehicle's nickname in place of its title on the front end.
@@ -210,12 +210,12 @@ add_filter( 'the_title', 'dsg_vehicle_display_title', 10, 2 );
  * @param int|null $post_id Post ID, when the filter passes one.
  * @return string
  */
-function dsg_vehicle_display_title( $title, $post_id = null ) {
+function garage_registry_vehicle_display_title( $title, $post_id = null ) {
 	if ( is_admin() ) { return $title; }
 	if ( defined( 'REST_REQUEST' ) ) { if ( REST_REQUEST ) { return $title; } }
 	if ( ! $post_id ) { return $title; }
 	if ( 'vehicle' !== get_post_type( $post_id ) ) { return $title; }
-	$nick = dsg_meta( $post_id, 'nickname' );
+	$nick = garage_registry_meta( $post_id, 'nickname' );
 	if ( '' === $nick ) { return $title; }
 	return $nick;
 }
@@ -224,14 +224,14 @@ function dsg_vehicle_display_title( $title, $post_id = null ) {
  * Garage cards: swap in the Nickname and drop the Year/Make/Model line
  * when it would just repeat the name directly above it.
  */
-add_action( 'wp_footer', 'dsg_card_name_js' );
+add_action( 'wp_footer', 'garage_registry_card_name_js' );
 
 /**
  * Print the script that tidies the garage cards.
  *
  * @return void
  */
-function dsg_card_name_js() {
+function garage_registry_card_name_js() {
 	$js  = 'var names=document.querySelectorAll(".dr-card-name");';
 	$js .= 'for(var i=0;i<names.length;i++){';
 	$js .= 'var el=names[i];';
@@ -246,7 +246,7 @@ function dsg_card_name_js() {
 	$js .= 'if(a===b){ ymm.style.display="none"; }';
 	$js .= '}';
 
-	echo '<script>(function(){' . $js . '})();</script>';
+	wp_print_inline_script_tag( '(function(){' . $js . '})();' );
 }
 
 /**

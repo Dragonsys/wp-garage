@@ -5,7 +5,6 @@
  */
 
 use Brain\Monkey;
-use Dragonsys\GarageRegistry\Tests\Support\CapturedHooks;
 
 $root = dirname( __DIR__ );
 
@@ -22,17 +21,8 @@ require_once __DIR__ . '/Stubs/WP_Error.php';
 require_once __DIR__ . '/Stubs/Pods_Migrate_Packages.php';
 
 // The include files call add_action() and add_filter() as they load, so load them with Brain Monkey active.
-// Some admin tools are anonymous functions hooked on admin_init; keep those so a test can run them.
 Monkey\setUp();
-Monkey\Actions\expectAdded( 'admin_init' )->zeroOrMoreTimes()->whenHappen(
-	static function ( $callback ) {
-		if ( $callback instanceof Closure ) {
-			CapturedHooks::$adminInit[ CapturedHooks::$current ] = $callback;
-		}
-	}
-);
-foreach ( array( 'install', 'weather', 'vehicle-images', 'titles', 'structure', 'media-titles', 'vehicle-picker', 'manufacturers' ) as $include ) {
-	CapturedHooks::$current = $include;
+foreach ( array( 'install', 'weather', 'vehicle-images', 'titles', 'structure', 'media-titles', 'vehicle-picker', 'manufacturers', 'prefix-migration', 'maintenance' ) as $include ) {
 	require_once $root . '/includes/' . $include . '.php';
 }
 Monkey\tearDown();

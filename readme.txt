@@ -1,9 +1,10 @@
 === Garage Registry ===
 Contributors: dragonsys
+Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +29,8 @@ Three conveniences run in the background:
 == Requirements ==
 
 The free Pods plugin (https://wordpress.org/plugins/pods/) must be installed and active.
-Everything else is self contained.
+On WordPress 6.5 and newer the plugin header lists Pods as a required plugin, so WordPress will not
+activate Garage Registry until Pods is active. Everything else is self contained.
 
 == Installation ==
 
@@ -63,6 +65,13 @@ filled in for the lookup to run, and its Elevation for the density altitude to b
 timeslip has its temperature and density altitude they are never rewritten when you
 edit it.
 
+== Maintenance tools ==
+
+The Garage > Maintenance page (administrators only) holds links to two tools for existing content:
+re-title the media library from the file names, and fill the blank temperature and density altitude
+readings on timeslips. Each has a dry run that changes nothing and shows what it would do. The links
+carry a one-time security token, so reload the page if one says it has expired.
+
 == Pods settings this needs ==
 
 The Garage page queries your vehicles with SQL clauses in a Pods shortcode.
@@ -78,7 +87,67 @@ have it and are left alone.
 
 To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 
+== External services ==
+
+This plugin talks to outside services in two places. Both are optional or can be avoided, and nothing is sent until the trigger described below happens. No visitor data is ever sent: only the records you enter in the admin.
+
+= Open-Meteo (track weather) =
+
+Used to look up the temperature, humidity and pressure at a track at the time of a run, so a timeslip can be given its temperature and density altitude.
+
+* What is sent: the track's latitude and longitude (from its Coordinates field) and the date of the run, as a one day range (the run day and the next). The hour of the run and the track elevation are not sent; they are applied on your own site after the answer comes back. Your site's address is visible to the service the way any web request is. No API key or account is used.
+* When: only when a timeslip that has a track with coordinates and a date is saved, or when its track or date changes, and only if the temperature or density altitude is blank. An administrator can also run the weather maintenance tools, which do the same lookup for existing timeslips. Answers are cached on your site for a month. Nothing is sent if the track has no coordinates.
+* Endpoints: https://api.open-meteo.com/v1/forecast for recent days and https://archive-api.open-meteo.com/v1/archive for older dates.
+* Open-Meteo terms and privacy: https://open-meteo.com/en/terms (the privacy section is on the same page, https://open-meteo.com/en/terms#privacy)
+
+= Vehicle illustrations (optional, off by default) =
+
+Used to generate an illustration for a vehicle. Nothing is sent until you tick the enable box under The Garage > Vehicle Images and choose a provider. Only the provider you choose is contacted.
+
+* What is sent, for every provider: the image prompt. This is the prompt template you set on the Vehicle Images page, filled in with that vehicle's year, make, model and colour. Nothing else about the vehicle, and no personal data, is included.
+* When: automatically, a few seconds after a vehicle is published with no featured image (once per vehicle, and only while the feature is enabled); when you use the Generate, Test or Generate all missing buttons on the Vehicle Images page.
+
+Pollinations (free, no key, no account)
+
+* Sent: the prompt, the model name, the image width and height, a random seed, and a token only if you saved one. The prompt is part of the request address (https://image.pollinations.ai/prompt/...).
+* Terms: https://pollinations.ai/terms
+* Privacy: https://pollinations.ai/privacy
+
+OpenAI (needs your API key)
+
+* Sent: the prompt, the model name, the image size and your API key (as the authorisation header) to https://api.openai.com/v1/images/generations. If OpenAI answers with a link to the image instead of the image itself, the plugin downloads the picture from that link.
+* Terms: https://openai.com/policies/terms-of-use
+* Privacy: https://openai.com/policies/privacy-policy
+
+Google Gemini (needs your API key)
+
+* Sent: the prompt, the model name and your API key (as a request header) to https://generativelanguage.googleapis.com/. The image size setting is not sent.
+* Terms: https://aistudio.google.com/docs/terms
+* Privacy: https://policies.google.com/privacy
+
+The keys are the ones you saved yourself and are stored in your own site's options table. Using a provider is subject to that provider's terms, rates and acceptable use rules.
+
+== Screenshots ==
+
+1. The garage front page: a card for every vehicle, with its nickname, year, make, model and drivetrain.
+2. A vehicle page opens with its photo or generated illustration.
+3. Modifications on a vehicle page, grouped by category.
+4. Best timeslips, parts bin and wish list on a vehicle page.
+5. A timeslip with the temperature and density altitude looked up from the weather service.
+6. Settings for generated vehicle illustrations (The Garage > Vehicle Images).
+7. Colours for the garage panels, with presets and a preview (The Garage > Appearance).
+
 == Changelog ==
+
+= 1.2.0 (2026-12-17) =
+* Changed: every name the plugin owns moved from the short `dsg_` prefix to `garage_registry_`: functions, options, post meta, transients, the image cron hook, admin page addresses, query arguments, form fields and CSS classes. A one-time migration moves your saved settings, vehicle and timeslip meta, cached weather and queued image jobs on the first page load after updating. Back up your database before updating.
+* Changed: the media re-title tool and the weather tools now run from links on a new The Garage > Maintenance page, each with a capability check and a security token. The old typed addresses (`?dsg_retitle_media=` and `?dsg_wx=`) no longer work.
+* Changed: the plugin header now declares Pods as a required plugin, so WordPress 6.5 and newer will not activate Garage Registry until Pods is active. "Visit plugin site" now points to the GitHub repository.
+* Added: an External services section in this readme (Open-Meteo, OpenAI, Google Gemini and Pollinations), directory tags, screenshots, and a generated directory icon and banner.
+* Fixed: the media re-title tool no longer adds "-scaled" to the titles of large photos. It uses the name of the file you uploaded.
+* Security: all request input is now validated, unslashed and sanitized, the editor's inline scripts are printed with wp_print_inline_script_tag(), and the plugin passes the WordPress.org Plugin Check.
+* Development: the PHPUnit suite has grown to 216 tests, and PHPStan checks the code at level 6. Neither is part of the plugin zip.
+* After updating, the "Update content structure" notice appears as it does after any update. Nothing in this release changes the content structure (the fields and display templates), so pressing it is optional.
 
 = 1.1.1 (2026-12-17) =
 * Fixed: a timeslip with an empty date no longer gets the nonsense date -0001-11-30 in its title and address. The title uses the date the record was created instead, or just the vehicle name when neither date can be read.
@@ -134,6 +203,9 @@ To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Back up your database first: the first page load after updating renames the plugin's stored data (the dsg_ prefix becomes garage_registry_). The media and weather tools moved to The Garage > Maintenance. Same requirements as 1.1.0 (PHP 8.4, WordPress 6.7).
 
 = 1.1.1 =
 Bug-fix release with the same requirements as 1.1.0.

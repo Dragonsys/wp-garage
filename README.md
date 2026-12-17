@@ -41,6 +41,11 @@ what stops it trampling a site in use. After updating, go to
 **The Garage → Appearance** and press **Update content structure**, then reload
 the page once. A notice on the Garage screens reminds you.
 
+Updating from 1.1.x or earlier to 1.2.0 also renames the plugin's stored settings
+and data from the old `dsg_` prefix to `garage_registry_`. That happens by itself on
+the first page load after the update, so back up the database first. The bulk
+media re-title and weather tools are run from **The Garage → Maintenance**.
+
 ## Documentation
 
 - [`docs/install.md`](docs/install.md) — features and full installation
@@ -56,6 +61,8 @@ the page once. A notice on the Garage screens reminds you.
 | WordPress | 6.7 or newer |
 | PHP | 8.4 or newer |
 | Outbound HTTP | Needed for the weather lookup and image generation |
+
+WordPress 6.5 and newer reads Pods as a required plugin from the plugin header and will not activate Garage Registry until Pods is active.
 
 Requires WordPress 6.7 or newer, tested up to 7.2, with Pods 3.3.9.1 on Twenty
 Twenty-Five. PHP 8.4 is the minimum: the automated checks lint the code on PHP

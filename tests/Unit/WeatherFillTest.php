@@ -6,10 +6,10 @@ namespace Dragonsys\GarageRegistry\Tests\Unit;
 use Brain\Monkey\Functions;
 
 /**
- * dsg_wx_fill() writes Temp and Density Altitude onto a timeslip, filling blanks only unless forced.
+ * garage_registry_wx_fill() writes Temp and Density Altitude onto a timeslip, filling blanks only unless forced.
  *
- * dsg_wx_for_slip() is not replaced: it runs for real against stand-in post meta and a cached Open-Meteo response
- * (served through get_transient), so the tests also cover the readings it hands to dsg_wx_fill().
+ * garage_registry_wx_for_slip() is not replaced: it runs for real against stand-in post meta and a cached Open-Meteo response
+ * (served through get_transient), so the tests also cover the readings it hands to garage_registry_wx_fill().
  */
 final class WeatherFillTest extends TestCase {
 	private const SLIP  = 10;
@@ -42,19 +42,19 @@ final class WeatherFillTest extends TestCase {
 	}
 
 	public function testBothBlankWritesBoth(): void {
-		$wx = dsg_wx_fill( self::SLIP );
+		$wx = garage_registry_wx_fill( self::SLIP );
 
 		$this->assertIsArray( $wx );
 		$this->assertSame( 68.0, $wx['temp_f'] );
 		$this->assertSame( $wx['temp_f'], $this->meta[ self::SLIP ]['result_temp'] );
 		$this->assertSame( $wx['da_ft'], $this->meta[ self::SLIP ]['result_da'] );
-		$this->assertSame( 1, $this->meta[ self::SLIP ]['_dsg_wx_auto'] );
+		$this->assertSame( 1, $this->meta[ self::SLIP ]['_garage_registry_wx_auto'] );
 	}
 
 	public function testOnlyTempBlankWritesOnlyTemp(): void {
 		$this->meta[ self::SLIP ]['result_da'] = '1234';
 
-		$wx = dsg_wx_fill( self::SLIP );
+		$wx = garage_registry_wx_fill( self::SLIP );
 
 		$this->assertIsArray( $wx );
 		$keys = $this->writtenKeys( self::SLIP );
@@ -66,7 +66,7 @@ final class WeatherFillTest extends TestCase {
 	public function testOnlyDaBlankWritesOnlyDa(): void {
 		$this->meta[ self::SLIP ]['result_temp'] = '75';
 
-		$wx = dsg_wx_fill( self::SLIP );
+		$wx = garage_registry_wx_fill( self::SLIP );
 
 		$this->assertIsArray( $wx );
 		$keys = $this->writtenKeys( self::SLIP );
@@ -79,7 +79,7 @@ final class WeatherFillTest extends TestCase {
 		$this->meta[ self::SLIP ]['result_temp'] = '   ';
 		$this->meta[ self::SLIP ]['result_da']   = '1234';
 
-		dsg_wx_fill( self::SLIP );
+		garage_registry_wx_fill( self::SLIP );
 
 		$this->assertContains( 'result_temp', $this->writtenKeys( self::SLIP ) );
 	}
@@ -88,7 +88,7 @@ final class WeatherFillTest extends TestCase {
 		$this->meta[ self::SLIP ]['result_temp'] = '75';
 		$this->meta[ self::SLIP ]['result_da']   = '1234';
 
-		$result = dsg_wx_fill( self::SLIP );
+		$result = garage_registry_wx_fill( self::SLIP );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'current', $result->get_error_code() );
@@ -99,7 +99,7 @@ final class WeatherFillTest extends TestCase {
 		$this->meta[ self::SLIP ]['result_temp'] = '75';
 		$this->meta[ self::SLIP ]['result_da']   = '1234';
 
-		$wx = dsg_wx_fill( self::SLIP, true );
+		$wx = garage_registry_wx_fill( self::SLIP, true );
 
 		$this->assertIsArray( $wx );
 		$this->assertSame( $wx['temp_f'], $this->meta[ self::SLIP ]['result_temp'] );
@@ -109,7 +109,7 @@ final class WeatherFillTest extends TestCase {
 	public function testLookupErrorIsReturnedAndNothingWritten(): void {
 		unset( $this->meta[ self::SLIP ]['result_track'] );
 
-		$result = dsg_wx_fill( self::SLIP );
+		$result = garage_registry_wx_fill( self::SLIP );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'no_track', $result->get_error_code() );

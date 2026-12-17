@@ -33,7 +33,7 @@ Pods owns the content types, the fields and the template engine; the plugin
 ships the definitions and adds the behaviour Pods does not provide.
 
 ```
-garage-registry.php          bootstrap, version constant, Pods dependency guard
+garage-registry.php          plugin header (Requires Plugins: pods), version constant, Pods dependency guard
 includes/
   install.php                activation: package import, page creation, Pods settings
   structure.php              deliberate re-import for existing installs
@@ -45,16 +45,31 @@ includes/
   vehicle-picker.php         disambiguating labels in vehicle relationship fields
   editor.php                 forces the Pods form, hides redundant meta boxes
   hp-inline.php              puts the horsepower unit dropdown beside the number
+  prefix-migration.php       one-time move of stored data to the garage_registry_ prefix
   media-titles.php           filename-derived attachment titles, and an admin-only
-                             re-title tool (?dsg_retitle_media=go, a dry run without go)
+                             re-title tool (admin-post.php?action=garage_registry_retitle_media,
+                             a dry run unless garage_registry_go is set); names come from the
+                             uploaded original, not the "-scaled" copy WordPress stores
+  maintenance.php            The Garage > Maintenance page: nonce links to the admin-only tools
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates
   look.json                  block templates, parts, menu, global styles
   pages.json                 the Garage and Timeslips pages
+.wordpress-org/              WordPress.org directory assets: screenshots, icon and banner
+                             (generated; not in the release zip)
+.github/workflows/check.yml  CI: lint, PHPStan, PHPUnit and the SonarQube Cloud scan
+                             (not in the release zip)
 tests/                       PHPUnit unit tests (development only, not in the release zip)
-composer.json, phpunit.xml.dist, phpstan.neon.dist
+  Unit/                      the test classes and their TestCase base
+  Support/                   FakeWpdb and JsonSent test doubles
+  Stubs/                     WP_Error and Pods_Migrate_Packages stand-ins
+  bootstrap.php              loads Composer, defines the constants, loads the includes
+composer.json, composer.lock, phpunit.xml.dist, phpstan.neon.dist, sonar-project.properties
                              development tooling, also left out of the release zip
 ```
+
+The release zip is built with `git archive`, and `.gitattributes` leaves the
+development files out of it.
 
 **Load order matters.** `garage-registry` sorts before `pods` alphabetically, so
 a file-scope `function_exists( 'pods_api' )` check runs before Pods exists and is
@@ -285,8 +300,8 @@ not monitor. On a new record with no typed title the editor reports
 Publish button is inert — with no error message, because it is an editor state
 problem rather than a validation failure.
 
-A small script mirrors the derived name into the editor title as the relevant
-fields are typed:
+A small script, printed with `wp_print_inline_script_tag()`, mirrors the derived
+name into the editor title as the relevant fields are typed:
 
 ```js
 wp.data.dispatch( 'core/editor' ).editPost( { title: want } );
@@ -312,7 +327,7 @@ track at the time of the run.
 
 Each request covers the run's date **and the following day**, so a 23:4x run that
 rounds up to the next hour still finds its slot. Responses are cached in a
-transient for a month. The key is `dsg_wx_` plus the SHA-256 hash of
+transient for a month. The key is `garage_registry_wx_` plus the SHA-256 hash of
 latitude, longitude and date, so a cache written before 1.0.9 (MD5 keys) is
 simply fetched again.
 
@@ -350,9 +365,9 @@ Pods writes meta after `save_post`, so the ordering is sidestepped rather than
 fought:
 
 ```php
-add_action( 'save_post_race_result', 'dsg_wx_queue', 100, 1 );
-add_action( 'added_post_meta',   'dsg_wx_meta_touch', 10, 3 );
-add_action( 'updated_post_meta', 'dsg_wx_meta_touch', 10, 3 );
+add_action( 'save_post_race_result', 'garage_registry_wx_queue', 100, 1 );
+add_action( 'added_post_meta',   'garage_registry_wx_meta_touch', 10, 3 );
+add_action( 'updated_post_meta', 'garage_registry_wx_meta_touch', 10, 3 );
 ```
 
 The meta hooks queue the post when `result_track` or `result_date` is written;
@@ -364,9 +379,11 @@ WordPress runs it from a PHP shutdown function.
 temperature or the density altitude, is never rewritten when the timeslip is
 edited, so a correction made by hand sticks; one whose lookup failed (no
 coordinates yet, say) is tried again the next time it is saved. Values written
-automatically are tagged `_dsg_wx_auto`; an admin-only maintenance endpoint
-(`?dsg_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
-writes only the blank readings. Adding `all=1` makes it force the fill: it also
+automatically are tagged `_garage_registry_wx_auto`; an admin-only maintenance tool
+(`admin-post.php?action=garage_registry_wx&garage_registry_tool=fill`, a dry run unless
+`garage_registry_go=1`, reached from The Garage > Maintenance with a nonce; see
+[The admin tools](#the-admin-tools)) can fill timeslips in bulk, and it too writes
+only the blank readings. Adding `garage_registry_all=1` makes it force the fill: it also
 picks up timeslips that have both readings but were not filled automatically, and
 it rewrites both readings on every timeslip it fills, including one that had only
 a single reading.
@@ -424,12 +441,12 @@ with `getimagesizefromstring()` rather than assumed, since providers differ
 ### Firing
 
 `save_post_vehicle` checks: generation enabled, status `publish`, no featured
-image, no `_dsg_img_tried` flag. If all pass it schedules
-`wp_schedule_single_event( time() + 15, 'dsg_img_make', array( $id ) )`.
+image, no `_garage_registry_img_tried` flag. If all pass it schedules
+`wp_schedule_single_event( time() + 15, 'garage_registry_img_make', array( $id ) )`.
 
 Deferring to cron does two jobs: the editor never waits on a slow API call, and
 by the time the job runs Pods has finished writing the fields the prompt needs.
-The `_dsg_img_tried` flag caps a failure at one call rather than one per save.
+The `_garage_registry_img_tried` flag caps a failure at one call rather than one per save.
 
 **An uploaded image is never replaced.** `has_post_thumbnail()` is checked first;
 the only override is an explicit checkbox.
@@ -441,11 +458,11 @@ save **that exact image** — the bytes are held in a transient, so "Keep this o
 does not reroll with a different seed. This is what makes the prompt box
 practical to tune.
 
-The refactor that enabled it: generation split into `dsg_img_call( $prompt )`
-(provider routing) and `dsg_img_attach( $vid, $bytes, $prompt )` (sideload and
-set), so test, keep and generate share one code path. `dsg_img_attach()` asks
+The refactor that enabled it: generation split into `garage_registry_img_call( $prompt )`
+(provider routing) and `garage_registry_img_attach( $vid, $bytes, $prompt )` (sideload and
+set), so test, keep and generate share one code path. `garage_registry_img_attach()` asks
 `wp_insert_attachment()` to return a `WP_Error` on failure and passes it on, so a
-failed insert is reported on the settings screen, or stored in `_dsg_img_error`
+failed insert is reported on the settings screen, or stored in `_garage_registry_img_error`
 when the cron job ran it, rather than being treated as a success.
 
 ---
@@ -639,6 +656,65 @@ carrying the per-part manufacturer URL onto the term, saving through
 `pods_api()->save_pod_item()` so Pods' own relationship storage is populated, and
 preserving the original text in `_mod_manufacturer_text`.
 
+### The 1.2.0 prefix migration
+
+Up to 1.1.x the plugin stored its data under a three letter prefix (`dsg_`).
+WordPress.org asks for a distinctive prefix, so 1.2.0 renames everything the
+plugin owns to `garage_registry_`: functions, options, post meta keys,
+transients, the cron hook, nonce actions, the admin page slug and the query
+arguments of the admin tools. `includes/prefix-migration.php` keeps the single
+old to new map (`garage_registry_prefix_map()`, which the tests read too) and
+moves an existing site's data across on the first request after the upgrade:
+
+- the five options (`dsg_img_settings`, `dsg_look_colors`, `dsg_look_theme`,
+  `dsg_look_backup`, `dsg_look_tpl_backup`) are copied to their new names, but
+  only when the new name does not exist yet, and the old ones are deleted;
+- the eight post meta keys (`_dsg_synced_nickname`, `_dsg_wx_auto`,
+  `_dsg_wx_key` and the five `_dsg_img_*` keys) are renamed with one prepared
+  `UPDATE` on `wp_postmeta` per key;
+- the old weather and preview transients (`dsg_wx_*`, `dsg_img_preview_*`) are
+  deleted and rebuild under the new prefix;
+- events queued on the old `dsg_img_make` cron hook are moved to
+  `garage_registry_img_make`, keeping their time and arguments.
+
+It runs on `plugins_loaded` at priority 1, before the rest of the plugin reads
+any of these values, and records `garage_registry_prefix_migrated` = 1 when it
+is done, so it runs once per site and is safe to run twice. There are no
+aliases for the old names: the admin tools now answer to the `admin-post.php`
+actions `garage_registry_wx` and `garage_registry_retitle_media` (see
+"The admin tools" below), and the Garage Look settings page slug is
+`garage-registry-look`. The CSS class and data attribute that the horsepower unit
+script adds to the edit form moved too (`garage-registry-hp-cell` and
+`data-garage-registry-hp`), as did the footer class in the shipped
+`data/look.json` layout. The only CSS prefix that did not change is `dr-`, which
+belongs to the display templates and the colour variables.
+
+### The admin tools
+
+Two admin-only tools run from **The Garage > Maintenance** (`includes/maintenance.php`):
+the weather fill for timeslips and the media re-title. Both are `admin_post_`
+handlers, so they run only when a logged-in administrator opens
+`wp-admin/admin-post.php?action=...`. Each handler checks `manage_options`, then
+calls `check_admin_referer( 'garage_registry_tools' )`, and only then reads its
+arguments, so a link without the nonce does nothing. The Maintenance page prints
+the links with `wp_nonce_url()`; reload the page for fresh links when one expires.
+
+| Action | Arguments (all optional unless noted) |
+|---|---|
+| `garage_registry_retitle_media` | `garage_registry_go=1` renames; without it, a dry run |
+| `garage_registry_wx` | `garage_registry_tool` (required): `fill`, `compare` or `one`. `fill` takes `garage_registry_go=1` (without it, a dry run), `garage_registry_all=1` (force) and `garage_registry_limit` (default 40). `compare` takes `garage_registry_limit` (default 25) and `garage_registry_skip`. `one` takes `garage_registry_id`, a timeslip ID |
+
+The tools answer with JSON. To run `compare` or `one`, or to change a limit, edit
+the address of a link from the Maintenance page and keep its `_wpnonce` value.
+The tool no longer raises PHP's time limit: `fill` and `compare` work in batches,
+so run them again for the next batch. The timeslips are listed with `get_posts()`,
+not a direct query.
+
+The Vehicle Images settings form likewise uses `garage_registry_`-prefixed field
+names (`garage_registry_provider`, `garage_registry_size`, `garage_registry_vehicle`
+and so on); every one is read with `isset()`, unslashed and sanitized after the
+`garage_registry_img_save` nonce check.
+
 ---
 
 ## Working with Pods — pitfalls
@@ -786,24 +862,43 @@ on manual runs. Besides PHPUnit it has a `Lint` job (PHP and JSON syntax, on PHP
 and a SonarQube Cloud scan, which is skipped with a notice while the
 `SONAR_TOKEN` secret is not set.
 
+PHPStan reads `phpstan.neon.dist` and needs the WordPress stubs from a folder
+outside the repository (`composer require php-stubs/wordpress-stubs` there, then
+point `WP_STUBS` at it):
+
+```
+WP_STUBS=/path/to/stubs phpstan analyse --no-progress --memory-limit=1G
+```
+
+The plugin also passes the WordPress.org Plugin Check, and the few places where a
+prefix or database rule is knowingly bypassed carry a `phpcs:ignore` comment that
+says why.
+
 What the suite covers, by test class:
 
 | Class | Covers |
 |---|---|
 | `WeatherMathTest` | Station pressure and density altitude, checked against the ICAO standard atmosphere, an FAA rule of thumb and the moist-air density formula |
 | `WeatherLookupTest` | Track coordinates and elevation, the Open-Meteo cache key, archive or forecast host, bad replies, rounding to the hour, the elevation correction, gaps and unusable dates |
-| `WeatherFillTest` | `dsg_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
+| `WeatherFillTest` | `garage_registry_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
 | `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks (including the post date for an empty or `0000-00-00` run date), the manufacturer lookup, the sync guards and the front-end nickname |
 | `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields |
-| `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (a dry run unless `go`) |
+| `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (capability and nonce checks; a dry run unless `garage_registry_go`) |
+| `WeatherToolTest` | The weather maintenance tool: capability and nonce checks, the prefixed arguments, the dry run, `garage_registry_all`, the limit and skip, and listing through `get_posts()` |
+| `MaintenancePageTest` | The Maintenance page: nonce links to both tools, hidden from non-admins, and its menu entry |
+| `VehicleImageSettingsTest` | The Vehicle Images form: nonce required, prefixed field names, `isset()` guards, sanitizing, the provider whitelist and key handling |
 | `VehiclePickerTest` | Nickname or colour suffixes on vehicle relationship labels |
 | `ManufacturersMigrationTest` | The one-time move of free-text manufacturers onto the shared list |
+| `PrefixMigrationTest` | The 1.2.0 prefix migration: options copied without overwriting, one meta `UPDATE` per key, old transients deleted, queued cron events moved, the guard option, and a second run doing nothing |
 | `InstallActivationTest` | Activation records the structure version only when the import reports success |
 | `VehicleImagePromptTest` | The image prompt template filled from a vehicle's meta |
 
-Some admin tools are anonymous functions hooked on `admin_init`. The bootstrap
-keeps them in `tests/Support/CapturedHooks.php` while the include files load, so
-a test can run one directly.
+The admin tools are named functions hooked on `admin_post_*` actions, so a test
+calls one directly, stubbing `check_admin_referer()` and `wp_send_json_*()`
+(the stand-ins throw `tests/Support/JsonSent.php`, because WordPress ends the
+request there). `tests/Support/FakeWpdb.php` stands in for `$wpdb`: it fills the
+placeholders like `prepare()` does, records every query and returns the row count
+a test sets, which is how the prefix migration is checked without a database.
 
 Add a test as a class in `tests/Unit/` extending `TestCase`, which sets Brain
 Monkey up per test and provides in-memory post meta and options
@@ -828,6 +923,7 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.0.9** | Accessibility fixes: the Vehicle Images and Appearance settings tables are no longer marked layout-only, and the Vehicle Images dropdown has a label. Weather cache key uses SHA-256 instead of MD5 |
 | **1.1.0** | Minimums raised to PHP 8.4 and WordPress 6.7. A fresh install no longer shows the structure-update notice. The weather lookup fills only blank readings, so a temperature or density altitude entered by hand is kept. The Image size help text names OpenAI and Pollinations, and the retired `{trim}` placeholder resolves to empty. PHPUnit test suite and CI job added |
 | **1.1.1** | A timeslip with an empty, `0000-00-00` or unreadable run date is titled from its post date, or with just the vehicle name when neither date is usable. Generating a vehicle illustration reports a failed attachment insert instead of claiming success. PHPStan raised to level 6 and the PHPUnit suite widened to 174 tests |
+| **1.2.0** | Every plugin-owned name moves from the `dsg_` prefix to `garage_registry_`, with a one-time migration of stored data (`includes/prefix-migration.php`). The media re-title and weather tools move to nonce-protected links on a new The Garage > Maintenance page, and the old typed addresses are gone. The plugin header declares `Requires Plugins: pods` and the plugin URI points to the GitHub repository. Request input is validated, unslashed and sanitized, the editor scripts use `wp_print_inline_script_tag()`, and the plugin passes the WordPress.org Plugin Check. The re-title tool names media after the uploaded original instead of the `-scaled` copy. External services readme section, directory assets and screenshots. The PHPUnit suite widened to 216 tests |
 
 ### Notes on the 1.0.7 migration
 
