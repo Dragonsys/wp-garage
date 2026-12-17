@@ -318,36 +318,37 @@ function garage_registry_img_page() {
 	$notice  = '';
 	$preview = array();
 
-	if ( ! empty( $_POST['garage_registry_img_nonce'] ) && wp_verify_nonce( $_POST['garage_registry_img_nonce'], 'garage_registry_img_save' ) ) {
+	$nonce = isset( $_POST['garage_registry_img_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['garage_registry_img_nonce'] ) ) : '';
+	if ( '' !== $nonce && wp_verify_nonce( $nonce, 'garage_registry_img_save' ) ) {
 		$o = garage_registry_img_opt();
 		if ( isset( $_POST['garage_registry_save'] ) ) {
-			$o['enabled']      = empty( $_POST['enabled'] ) ? 0 : 1;
-			$prov = sanitize_text_field( wp_unslash( $_POST['provider'] ) );
+			$o['enabled']      = empty( $_POST['garage_registry_enabled'] ) ? 0 : 1;
+			$prov = isset( $_POST['garage_registry_provider'] ) ? sanitize_text_field( wp_unslash( $_POST['garage_registry_provider'] ) ) : '';
 			$o['provider'] = in_array( $prov, array( 'gemini', 'openai', 'pollinations' ), true ) ? $prov : 'gemini';
-			$o['model_gemini'] = sanitize_text_field( wp_unslash( $_POST['model_gemini'] ) );
-			$o['model_openai'] = sanitize_text_field( wp_unslash( $_POST['model_openai'] ) );
-			$o['model_pollinations'] = sanitize_text_field( wp_unslash( $_POST['model_pollinations'] ) );
-			$o['size']         = sanitize_text_field( wp_unslash( $_POST['size'] ) );
-			$o['prompt']       = sanitize_textarea_field( wp_unslash( $_POST['prompt'] ) );
-			$kg = trim( (string) wp_unslash( $_POST['key_gemini'] ) );
-			$ko = trim( (string) wp_unslash( $_POST['key_openai'] ) );
+			$o['model_gemini'] = isset( $_POST['garage_registry_model_gemini'] ) ? sanitize_text_field( wp_unslash( $_POST['garage_registry_model_gemini'] ) ) : '';
+			$o['model_openai'] = isset( $_POST['garage_registry_model_openai'] ) ? sanitize_text_field( wp_unslash( $_POST['garage_registry_model_openai'] ) ) : '';
+			$o['model_pollinations'] = isset( $_POST['garage_registry_model_pollinations'] ) ? sanitize_text_field( wp_unslash( $_POST['garage_registry_model_pollinations'] ) ) : '';
+			$o['size']         = isset( $_POST['garage_registry_size'] ) ? sanitize_text_field( wp_unslash( $_POST['garage_registry_size'] ) ) : '';
+			$o['prompt']       = isset( $_POST['garage_registry_prompt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['garage_registry_prompt'] ) ) : '';
+			$kg = isset( $_POST['garage_registry_key_gemini'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['garage_registry_key_gemini'] ) ) ) : '';
+			$ko = isset( $_POST['garage_registry_key_openai'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['garage_registry_key_openai'] ) ) ) : '';
 			if ( '' !== $kg ) { $o['key_gemini'] = $kg; }
 			if ( '' !== $ko ) { $o['key_openai'] = $ko; }
-			if ( ! empty( $_POST['clear_gemini'] ) ) { $o['key_gemini'] = ''; }
-			if ( ! empty( $_POST['clear_openai'] ) ) { $o['key_openai'] = ''; }
-			$kp = trim( (string) wp_unslash( $_POST['token_pollinations'] ) );
+			if ( ! empty( $_POST['garage_registry_clear_gemini'] ) ) { $o['key_gemini'] = ''; }
+			if ( ! empty( $_POST['garage_registry_clear_openai'] ) ) { $o['key_openai'] = ''; }
+			$kp = isset( $_POST['garage_registry_token_pollinations'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['garage_registry_token_pollinations'] ) ) ) : '';
 			if ( '' !== $kp ) { $o['token_pollinations'] = $kp; }
-			if ( ! empty( $_POST['clear_pollinations'] ) ) { $o['token_pollinations'] = ''; }
+			if ( ! empty( $_POST['garage_registry_clear_pollinations'] ) ) { $o['token_pollinations'] = ''; }
 			update_option( 'garage_registry_img_settings', $o );
 			$notice = 'Settings saved.';
 		}
 		if ( isset( $_POST['garage_registry_one'] ) ) {
-			$vid = (int) $_POST['vehicle'];
-			$r = garage_registry_img_generate( $vid, ! empty( $_POST['replace'] ) );
+			$vid = isset( $_POST['garage_registry_vehicle'] ) ? absint( wp_unslash( $_POST['garage_registry_vehicle'] ) ) : 0;
+			$r = garage_registry_img_generate( $vid, ! empty( $_POST['garage_registry_replace'] ) );
 			$notice = is_wp_error( $r ) ? 'Failed: ' . $r->get_error_message() : 'Generated and set as the featured image for ' . esc_html( get_the_title( $vid ) ) . '.';
 		}
 		if ( isset( $_POST['garage_registry_test'] ) ) {
-			$vid    = (int) $_POST['vehicle'];
+			$vid    = isset( $_POST['garage_registry_vehicle'] ) ? absint( wp_unslash( $_POST['garage_registry_vehicle'] ) ) : 0;
 			$prompt = garage_registry_img_prompt_for( $vid );
 			$t0     = microtime( true );
 			$bytes  = garage_registry_img_call( $prompt );
@@ -403,10 +404,10 @@ function garage_registry_img_page() {
 	<?php wp_nonce_field( 'garage_registry_img_save', 'garage_registry_img_nonce' ); ?>
 	<table class="form-table">
 		<tr><th scope="row">Automatic generation</th><td>
-			<label><input type="checkbox" name="enabled" value="1" <?php checked( $o['enabled'], 1 ); ?>> Generate on publish when no featured image is set</label>
+			<label><input type="checkbox" name="garage_registry_enabled" value="1" <?php checked( $o['enabled'], 1 ); ?>> Generate on publish when no featured image is set</label>
 		</td></tr>
-		<tr><th scope="row"><label for="provider">Provider</label></th><td>
-			<select name="provider" id="provider">
+		<tr><th scope="row"><label for="garage_registry_provider">Provider</label></th><td>
+			<select name="garage_registry_provider" id="garage_registry_provider">
 				<option value="gemini" <?php selected( $o['provider'], 'gemini' ); ?>>Google Gemini (paid API)</option>
 				<option value="openai" <?php selected( $o['provider'], 'openai' ); ?>>OpenAI (paid API)</option>
 				<option value="pollinations" <?php selected( $o['provider'], 'pollinations' ); ?>>Pollinations (free, no key)</option>
@@ -418,36 +419,36 @@ function garage_registry_img_page() {
 				subscription, which does not include API access.
 			</p>
 		</td></tr>
-		<tr><th scope="row"><label for="key_gemini">Gemini API key</label></th><td>
-			<input type="password" name="key_gemini" id="key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'saved - leave blank to keep' : 'not set'; ?>">
-			<?php if ( $o['key_gemini'] ) { ?><label><input type="checkbox" name="clear_gemini" value="1"> clear</label><?php } ?>
+		<tr><th scope="row"><label for="garage_registry_key_gemini">Gemini API key</label></th><td>
+			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<?php if ( $o['key_gemini'] ) { ?><label><input type="checkbox" name="garage_registry_clear_gemini" value="1"> clear</label><?php } ?>
 			<p class="description">From Google AI Studio. Stored in the database, never shown again.</p>
 		</td></tr>
-		<tr><th scope="row"><label for="model_gemini">Gemini model</label></th><td>
-			<input type="text" name="model_gemini" id="model_gemini" value="<?php echo esc_attr( $o['model_gemini'] ); ?>" class="regular-text">
+		<tr><th scope="row"><label for="garage_registry_model_gemini">Gemini model</label></th><td>
+			<input type="text" name="garage_registry_model_gemini" id="garage_registry_model_gemini" value="<?php echo esc_attr( $o['model_gemini'] ); ?>" class="regular-text">
 		</td></tr>
-		<tr><th scope="row"><label for="key_openai">OpenAI API key</label></th><td>
-			<input type="password" name="key_openai" id="key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'saved - leave blank to keep' : 'not set'; ?>">
-			<?php if ( $o['key_openai'] ) { ?><label><input type="checkbox" name="clear_openai" value="1"> clear</label><?php } ?>
+		<tr><th scope="row"><label for="garage_registry_key_openai">OpenAI API key</label></th><td>
+			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<?php if ( $o['key_openai'] ) { ?><label><input type="checkbox" name="garage_registry_clear_openai" value="1"> clear</label><?php } ?>
 		</td></tr>
-		<tr><th scope="row"><label for="model_openai">OpenAI model</label></th><td>
-			<input type="text" name="model_openai" id="model_openai" value="<?php echo esc_attr( $o['model_openai'] ); ?>" class="regular-text">
+		<tr><th scope="row"><label for="garage_registry_model_openai">OpenAI model</label></th><td>
+			<input type="text" name="garage_registry_model_openai" id="garage_registry_model_openai" value="<?php echo esc_attr( $o['model_openai'] ); ?>" class="regular-text">
 		</td></tr>
-		<tr><th scope="row"><label for="model_pollinations">Pollinations model</label></th><td>
-			<input type="text" name="model_pollinations" id="model_pollinations" value="<?php echo esc_attr( $o['model_pollinations'] ); ?>" class="regular-text">
+		<tr><th scope="row"><label for="garage_registry_model_pollinations">Pollinations model</label></th><td>
+			<input type="text" name="garage_registry_model_pollinations" id="garage_registry_model_pollinations" value="<?php echo esc_attr( $o['model_pollinations'] ); ?>" class="regular-text">
 			<p class="description">flux is the usual choice. No account or key needed.</p>
 		</td></tr>
-		<tr><th scope="row"><label for="token_pollinations">Pollinations token</label></th><td>
-			<input type="password" name="token_pollinations" id="token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'saved - leave blank to keep' : 'optional'; ?>">
-			<?php if ( $o['token_pollinations'] ) { ?><label><input type="checkbox" name="clear_pollinations" value="1"> clear</label><?php } ?>
+		<tr><th scope="row"><label for="garage_registry_token_pollinations">Pollinations token</label></th><td>
+			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'saved - leave blank to keep' : 'optional'; ?>">
+			<?php if ( $o['token_pollinations'] ) { ?><label><input type="checkbox" name="garage_registry_clear_pollinations" value="1"> clear</label><?php } ?>
 			<p class="description">Only needed if you have signed up for a higher rate limit. Leave blank otherwise.</p>
 		</td></tr>
-		<tr><th scope="row"><label for="size">Image size</label></th><td>
-			<input type="text" name="size" id="size" value="<?php echo esc_attr( $o['size'] ); ?>" class="regular-text">
+		<tr><th scope="row"><label for="garage_registry_size">Image size</label></th><td>
+			<input type="text" name="garage_registry_size" id="garage_registry_size" value="<?php echo esc_attr( $o['size'] ); ?>" class="regular-text">
 			<p class="description">Used by OpenAI and Pollinations. Gemini picks its own.</p>
 		</td></tr>
-		<tr><th scope="row"><label for="prompt">Prompt</label></th><td>
-			<textarea name="prompt" id="prompt" rows="5" class="large-text"><?php echo esc_textarea( $o['prompt'] ); ?></textarea>
+		<tr><th scope="row"><label for="garage_registry_prompt">Prompt</label></th><td>
+			<textarea name="garage_registry_prompt" id="garage_registry_prompt" rows="5" class="large-text"><?php echo esc_textarea( $o['prompt'] ); ?></textarea>
 			<p class="description">Placeholders: {year} {make} {model} {color}</p>
 		</td></tr>
 	</table>
@@ -458,10 +459,10 @@ function garage_registry_img_page() {
 	<p>Also the quickest way to check the key works.</p>
 	<p>
 		<label for="garage_registry_img_vehicle">Vehicle</label>
-		<select name="vehicle" id="garage_registry_img_vehicle">
+		<select name="garage_registry_vehicle" id="garage_registry_img_vehicle">
 		<?php foreach ( $vehicles as $v ) { echo '<option value="' . (int) $v->ID . '">' . esc_html( $v->post_title ) . ( has_post_thumbnail( $v->ID ) ? '' : '  (no image)' ) . '</option>'; } ?>
 		</select>
-		<label style="margin-left:.75rem"><input type="checkbox" name="replace" value="1"> replace the existing image</label>
+		<label style="margin-left:.75rem"><input type="checkbox" name="garage_registry_replace" value="1"> replace the existing image</label>
 	</p>
 	<p>
 	<?php submit_button( 'Generate for this vehicle', 'primary', 'garage_registry_one', false ); ?>

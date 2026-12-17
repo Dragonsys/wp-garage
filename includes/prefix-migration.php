@@ -107,6 +107,7 @@ function garage_registry_migrate_prefix() {
 
 	// Post meta: one prepared UPDATE per key.
 	foreach ( $map['meta'] as $old => $new ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time migration of stored keys; core has no API to rename meta keys in bulk, and nothing is cached to read back.
 		$rows = $wpdb->query(
 			$wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_key = %s WHERE meta_key = %s", $new, $old )
 		);
@@ -117,6 +118,7 @@ function garage_registry_migrate_prefix() {
 
 	// Transients: delete the old ones, with their timeouts. They rebuild on demand.
 	foreach ( array_keys( $map['transients'] ) as $old_prefix ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time migration of stored keys; core has no API to rename meta keys in bulk, and nothing is cached to read back.
 		$rows = $wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",

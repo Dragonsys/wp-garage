@@ -121,6 +121,7 @@ function garage_registry_tidy_meta_boxes() {
 		}
 
 		foreach ( $boxes as $box => $filter ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- every name in $boxes above starts with garage_registry_.
 			if ( ! apply_filters( $filter, true, $type ) ) {
 				continue;
 			}

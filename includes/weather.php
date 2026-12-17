@@ -241,16 +241,43 @@ function garage_registry_wx_hide_fields() {
 }
 add_action( 'admin_head', 'garage_registry_wx_hide_fields' );
 
-/** Admin only maintenance endpoints. */
-add_action( 'admin_init', function () {
-	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	if ( empty( $_GET['garage_registry_wx'] ) ) { return; }
-	$tool = sanitize_text_field( $_GET['garage_registry_wx'] );
-	@set_time_limit( 0 );
-	global $wpdb;
+/**
+ * IDs of every published timeslip, oldest first.
+ *
+ * @return int[]
+ */
+function garage_registry_wx_slip_ids() {
+	$ids = get_posts(
+		array(
+			'post_type'              => 'race_result',
+			'post_status'            => 'publish',
+			'numberposts'            => -1,
+			'orderby'                => 'ID',
+			'order'                  => 'ASC',
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+		)
+	);
+
+	return array_map( 'intval', $ids );
+}
+
+add_action( 'admin_post_garage_registry_wx', 'garage_registry_wx_tool' );
+
+/**
+ * Admin-only maintenance tools, run from The Garage > Maintenance (admin-post.php, with a nonce).
+ * garage_registry_tool picks one: fill (a dry run unless garage_registry_go is set), compare or one. Answers with JSON.
+ *
+ * @return void
+ */
+function garage_registry_wx_tool() {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'You do not have permission to run this tool.', '', array( 'response' => 403 ) ); }
+	check_admin_referer( 'garage_registry_tools' );
+	$tool = isset( $_GET['garage_registry_tool'] ) ? sanitize_key( wp_unslash( $_GET['garage_registry_tool'] ) ) : '';
 
 	if ( 'one' === $tool ) {
-		$id = (int) $_GET['id'];
+		$id = isset( $_GET['garage_registry_id'] ) ? absint( wp_unslash( $_GET['garage_registry_id'] ) ) : 0;
 		$wx = garage_registry_wx_for_slip( $id );
 		if ( is_wp_error( $wx ) ) { wp_send_json_error( $wx->get_error_message() ); }
 		$wx['storedTemp'] = get_post_meta( $id, 'result_temp', true );
@@ -259,9 +286,9 @@ add_action( 'admin_init', function () {
 	}
 
 	if ( 'compare' === $tool ) {
-		$limit = isset( $_GET['limit'] ) ? (int) $_GET['limit'] : 25;
-		$skip  = isset( $_GET['skip'] ) ? (int) $_GET['skip'] : 0;
-		$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'race_result' AND post_status = 'publish' ORDER BY ID" );
+		$limit = isset( $_GET['garage_registry_limit'] ) ? absint( wp_unslash( $_GET['garage_registry_limit'] ) ) : 25;
+		$skip  = isset( $_GET['garage_registry_skip'] ) ? absint( wp_unslash( $_GET['garage_registry_skip'] ) ) : 0;
+		$ids = garage_registry_wx_slip_ids();
 		$rows = array(); $done = 0; $seen = 0;
 		foreach ( $ids as $pid ) {
 			$pid = (int) $pid;
@@ -286,9 +313,10 @@ add_action( 'admin_init', function () {
 	}
 
 	if ( 'fill' === $tool ) {
-		$go    = ! empty( $_GET['go'] );
-		$limit = isset( $_GET['limit'] ) ? (int) $_GET['limit'] : 40;
-		$ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'race_result' AND post_status = 'publish' ORDER BY ID" );
+		$go    = ! empty( $_GET['garage_registry_go'] );
+		$all   = ! empty( $_GET['garage_registry_all'] );
+		$limit = isset( $_GET['garage_registry_limit'] ) ? absint( wp_unslash( $_GET['garage_registry_limit'] ) ) : 40;
+		$ids = garage_registry_wx_slip_ids();
 		$out = array( 'dry' => ! $go, 'filled' => 0, 'skipped' => 0, 'errors' => array(), 'remaining' => 0, 'sample' => array() );
 		foreach ( $ids as $pid ) {
 			$pid = (int) $pid;
@@ -296,10 +324,10 @@ add_action( 'admin_init', function () {
 			$d = trim( (string) get_post_meta( $pid, 'result_da', true ) );
 			if ( '' !== $t && '' !== $d ) {
 				$already = get_post_meta( $pid, '_garage_registry_wx_auto', true );
-				if ( empty( $_GET['all'] ) || $already ) { $out['skipped']++; continue; }
+				if ( ! $all || $already ) { $out['skipped']++; continue; }
 			}
 			if ( $out['filled'] >= $limit ) { $out['remaining']++; continue; }
-			$wx = $go ? garage_registry_wx_fill( $pid, ! empty( $_GET['all'] ) ) : garage_registry_wx_for_slip( $pid );
+			$wx = $go ? garage_registry_wx_fill( $pid, $all ) : garage_registry_wx_for_slip( $pid );
 			if ( is_wp_error( $wx ) ) {
 				$msg = $wx->get_error_message();
 				if ( ! isset( $out['errors'][ $msg ] ) ) { $out['errors'][ $msg ] = 0; }
@@ -313,4 +341,4 @@ add_action( 'admin_init', function () {
 	}
 
 	wp_send_json_error( 'unknown tool' );
-} );
+}

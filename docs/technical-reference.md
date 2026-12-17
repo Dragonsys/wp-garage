@@ -47,7 +47,9 @@ includes/
   hp-inline.php              puts the horsepower unit dropdown beside the number
   prefix-migration.php       one-time move of stored data to the garage_registry_ prefix
   media-titles.php           filename-derived attachment titles, and an admin-only
-                             re-title tool (?garage_registry_retitle_media=go, a dry run without go)
+                             re-title tool (admin-post.php?action=garage_registry_retitle_media,
+                             a dry run unless garage_registry_go is set)
+  maintenance.php            The Garage > Maintenance page: nonce links to the admin-only tools
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates
   look.json                  block templates, parts, menu, global styles
@@ -365,9 +367,10 @@ WordPress runs it from a PHP shutdown function.
 temperature or the density altitude, is never rewritten when the timeslip is
 edited, so a correction made by hand sticks; one whose lookup failed (no
 coordinates yet, say) is tried again the next time it is saved. Values written
-automatically are tagged `_garage_registry_wx_auto`; an admin-only maintenance endpoint
-(`?garage_registry_wx=fill`, a dry run unless `go=1`) can fill timeslips in bulk, and it too
-writes only the blank readings. Adding `all=1` makes it force the fill: it also
+automatically are tagged `_garage_registry_wx_auto`; an admin-only maintenance tool
+(`admin-post.php?action=garage_registry_wx&garage_registry_tool=fill`, a dry run unless
+`garage_registry_go=1`) can fill timeslips in bulk, and it too writes only the blank
+readings. Adding `garage_registry_all=1` makes it force the fill: it also
 picks up timeslips that have both readings but were not filled automatically, and
 it rewrites both readings on every timeslip it fills, including one that had only
 a single reading.
@@ -664,9 +667,36 @@ moves an existing site's data across on the first request after the upgrade:
 It runs on `plugins_loaded` at priority 1, before the rest of the plugin reads
 any of these values, and records `garage_registry_prefix_migrated` = 1 when it
 is done, so it runs once per site and is safe to run twice. There are no
-aliases for the old names: the admin tools now answer to
-`?garage_registry_wx=fill` and `?garage_registry_retitle_media=go`, and the
-Garage Look settings page slug is `garage-registry-look`.
+aliases for the old names: the admin tools now answer to the `admin-post.php`
+actions `garage_registry_wx` and `garage_registry_retitle_media` (see
+"The admin tools" below), and the Garage Look settings page slug is
+`garage-registry-look`.
+
+### The admin tools
+
+Two admin-only tools run from **The Garage > Maintenance** (`includes/maintenance.php`):
+the weather fill for timeslips and the media re-title. Both are `admin_post_`
+handlers, so they run only when a logged-in administrator opens
+`wp-admin/admin-post.php?action=...`. Each handler checks `manage_options`, then
+calls `check_admin_referer( 'garage_registry_tools' )`, and only then reads its
+arguments, so a link without the nonce does nothing. The Maintenance page prints
+the links with `wp_nonce_url()`; reload the page for fresh links when one expires.
+
+| Action | Arguments (all optional unless noted) |
+|---|---|
+| `garage_registry_retitle_media` | `garage_registry_go=1` renames; without it, a dry run |
+| `garage_registry_wx` | `garage_registry_tool` (required): `fill`, `compare` or `one`. `fill` takes `garage_registry_go=1` (without it, a dry run), `garage_registry_all=1` (force) and `garage_registry_limit` (default 40). `compare` takes `garage_registry_limit` (default 25) and `garage_registry_skip`. `one` takes `garage_registry_id`, a timeslip ID |
+
+The tools answer with JSON. To run `compare` or `one`, or to change a limit, edit
+the address of a link from the Maintenance page and keep its `_wpnonce` value.
+The tool no longer raises PHP's time limit: `fill` and `compare` work in batches,
+so run them again for the next batch. The timeslips are listed with `get_posts()`,
+not a direct query.
+
+The Vehicle Images settings form likewise uses `garage_registry_`-prefixed field
+names (`garage_registry_provider`, `garage_registry_size`, `garage_registry_vehicle`
+and so on); every one is read with `isset()`, unslashed and sanitized after the
+`garage_registry_img_save` nonce check.
 
 ---
 
@@ -824,16 +854,20 @@ What the suite covers, by test class:
 | `WeatherFillTest` | `garage_registry_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
 | `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks (including the post date for an empty or `0000-00-00` run date), the manufacturer lookup, the sync guards and the front-end nickname |
 | `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields |
-| `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (a dry run unless `go`) |
+| `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (capability and nonce checks; a dry run unless `garage_registry_go`) |
+| `WeatherToolTest` | The weather maintenance tool: capability and nonce checks, the prefixed arguments, the dry run, `garage_registry_all`, the limit and skip, and listing through `get_posts()` |
+| `MaintenancePageTest` | The Maintenance page: nonce links to both tools, hidden from non-admins, and its menu entry |
+| `VehicleImageSettingsTest` | The Vehicle Images form: nonce required, prefixed field names, `isset()` guards, sanitizing, the provider whitelist and key handling |
 | `VehiclePickerTest` | Nickname or colour suffixes on vehicle relationship labels |
 | `ManufacturersMigrationTest` | The one-time move of free-text manufacturers onto the shared list |
 | `PrefixMigrationTest` | The 1.2.0 prefix migration: options copied without overwriting, one meta `UPDATE` per key, old transients deleted, queued cron events moved, the guard option, and a second run doing nothing |
 | `InstallActivationTest` | Activation records the structure version only when the import reports success |
 | `VehicleImagePromptTest` | The image prompt template filled from a vehicle's meta |
 
-Some admin tools are anonymous functions hooked on `admin_init`. The bootstrap
-keeps them in `tests/Support/CapturedHooks.php` while the include files load, so
-a test can run one directly.
+The admin tools are named functions hooked on `admin_post_*` actions, so a test
+calls one directly, stubbing `check_admin_referer()` and `wp_send_json_*()`
+(`tests/Support/JsonSent.php` is an exception the stand-ins throw, as
+WordPress ends the request there).
 
 Add a test as a class in `tests/Unit/` extending `TestCase`, which sets Brain
 Monkey up per test and provides in-memory post meta and options
