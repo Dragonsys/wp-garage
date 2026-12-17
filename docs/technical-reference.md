@@ -39,7 +39,7 @@ includes/
   structure.php              deliberate re-import for existing installs
   titles.php                 derived post titles and slugs
   weather.php                Open-Meteo lookup and density altitude
-  vehicle-images.php         generated illustrations, settings screen
+  vehicle-images.php         generated illustrations, the image-type check, settings screen
   appearance.php             colour settings, layout import, template refresh
   manufacturers.php          manufacturer list, migration, Add New control
   vehicle-picker.php         disambiguating labels in vehicle relationship fields
@@ -434,9 +434,27 @@ Pollinations responses are validated before use — HTTP 200, a `content-type`
 beginning `image/`, and at least 1 KB of body — otherwise an HTML error page
 would be sideloaded as an image. An optional Pollinations token (for a higher
 rate limit) can be saved but is not needed. Gemini and OpenAI replies must be
-HTTP 200 and carry image data. The attachment's MIME type is **sniffed from the bytes**
-with `getimagesizefromstring()` rather than assumed, since providers differ
-(PNG from one, JPEG from another).
+HTTP 200 and carry image data.
+
+### Only real images are kept
+
+Whatever a provider sends back is checked from its bytes before anything is
+saved, because providers differ (PNG from one, JPEG from another) and a failing
+one can answer with a page of text. `garage_registry_img_mime( $bytes )` runs
+`getimagesizefromstring()` and returns `image/png`, `image/jpeg` or `image/webp`,
+or an empty string for anything else: an error page, JSON, a GIF, a truncated
+file, an empty reply, or a value that is not a string at all. A reply that fails
+is turned into a `WP_Error` with the code `not_image` by
+`garage_registry_img_not_image()`, and the message *The provider did not return a
+PNG, JPEG or WebP image, so nothing was saved.*
+
+The check runs twice. `garage_registry_img_call()` makes it right after the
+provider answers, so a bad reply never reaches the preview or the transient that
+holds it. `garage_registry_img_attach()` makes it again before
+`wp_upload_bits()`, so no caller can write a file that is not an image. The file
+extension (`png`, `jpg` or `webp`) and the attachment's MIME type both come from
+the detected type; there is no `.png` fallback. The `wp-admin/includes/image.php`
+and `file.php` files are loaded only after the upload has succeeded.
 
 ### Firing
 
@@ -463,7 +481,9 @@ The refactor that enabled it: generation split into `garage_registry_img_call( $
 set), so test, keep and generate share one code path. `garage_registry_img_attach()` asks
 `wp_insert_attachment()` to return a `WP_Error` on failure and passes it on, so a
 failed insert is reported on the settings screen, or stored in `_garage_registry_img_error`
-when the cron job ran it, rather than being treated as a success.
+when the cron job ran it, rather than being treated as a success. The same goes for
+a reply that is not an image (`not_image`, above): the test fails with that message,
+nothing is held for "Keep this one", and no file is written.
 
 ---
 
@@ -892,6 +912,7 @@ What the suite covers, by test class:
 | `PrefixMigrationTest` | The 1.2.0 prefix migration: options copied without overwriting, one meta `UPDATE` per key, old transients deleted, queued cron events moved, the guard option, and a second run doing nothing |
 | `InstallActivationTest` | Activation records the structure version only when the import reports success |
 | `VehicleImagePromptTest` | The image prompt template filled from a vehicle's meta |
+| `VehicleImageBytesTest` | The image-type check: PNG, JPEG and WebP recognised from their bytes; an error page, JSON, a GIF, a bare PNG header, an empty or non-string reply refused; `garage_registry_img_attach()` writing no file for them and naming the file after the real type; a provider reply that is not an image becoming a `not_image` error |
 
 The admin tools are named functions hooked on `admin_post_*` actions, so a test
 calls one directly, stubbing `check_admin_referer()` and `wp_send_json_*()`
@@ -924,6 +945,7 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.1.0** | Minimums raised to PHP 8.4 and WordPress 6.7. A fresh install no longer shows the structure-update notice. The weather lookup fills only blank readings, so a temperature or density altitude entered by hand is kept. The Image size help text names OpenAI and Pollinations, and the retired `{trim}` placeholder resolves to empty. PHPUnit test suite and CI job added |
 | **1.1.1** | A timeslip with an empty, `0000-00-00` or unreadable run date is titled from its post date, or with just the vehicle name when neither date is usable. Generating a vehicle illustration reports a failed attachment insert instead of claiming success. PHPStan raised to level 6 and the PHPUnit suite widened to 174 tests |
 | **1.2.0** | Every plugin-owned name moves from the `dsg_` prefix to `garage_registry_`, with a one-time migration of stored data (`includes/prefix-migration.php`). The media re-title and weather tools move to nonce-protected links on a new The Garage > Maintenance page, and the old typed addresses are gone. The plugin header declares `Requires Plugins: pods` and the plugin URI points to the GitHub repository. Request input is validated, unslashed and sanitized, the editor scripts use `wp_print_inline_script_tag()`, and the plugin passes the WordPress.org Plugin Check. The re-title tool names media after the uploaded original instead of the `-scaled` copy. External services readme section, directory assets and screenshots. The PHPUnit suite widened to 216 tests |
+| **1.2.1** | A reply from an image provider is kept only when its bytes are a real PNG, JPEG or WebP image (`garage_registry_img_mime()`, checked with `getimagesizefromstring()`). Anything else, such as an error page or JSON, becomes a `not_image` error and nothing is saved; the check runs in `garage_registry_img_call()` and again in `garage_registry_img_attach()` before the upload. The file extension comes from the real type, with no `.png` fallback. The PHPUnit suite widened to 238 tests |
 
 ### Notes on the 1.0.7 migration
 
