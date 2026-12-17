@@ -258,7 +258,7 @@ Titles are generated from field values, never typed.
 |---|---|---|
 | vehicle | `year` + `make` + `model` | yes |
 | modification | manufacturer + `mod_part` | no (non-public) |
-| race_result | `result_date` as `Y-m-d H:i` (the post date when it is empty, including the Pods empty date `0000-00-00`) + vehicle name | yes |
+| race_result | `result_date` as `Y-m-d H:i` + vehicle name. The post date stands in when `result_date` is empty, unreadable or the Pods empty date `0000-00-00`; when neither date is usable the title is just the vehicle name | yes |
 
 Nickname is display-only: a `the_title` filter swaps it in for front-end output,
 bailing on `is_admin()` and `REST_REQUEST` so the editor and admin list keep
@@ -443,7 +443,10 @@ practical to tune.
 
 The refactor that enabled it: generation split into `dsg_img_call( $prompt )`
 (provider routing) and `dsg_img_attach( $vid, $bytes, $prompt )` (sideload and
-set), so test, keep and generate share one code path.
+set), so test, keep and generate share one code path. `dsg_img_attach()` asks
+`wp_insert_attachment()` to return a `WP_Error` on failure and passes it on, so a
+failed insert is reported on the settings screen, or stored in `_dsg_img_error`
+when the cron job ran it, rather than being treated as a success.
 
 ---
 
@@ -790,7 +793,7 @@ What the suite covers, by test class:
 | `WeatherMathTest` | Station pressure and density altitude, checked against the ICAO standard atmosphere, an FAA rule of thumb and the moist-air density formula |
 | `WeatherLookupTest` | Track coordinates and elevation, the Open-Meteo cache key, archive or forecast host, bad replies, rounding to the hour, the elevation correction, gaps and unusable dates |
 | `WeatherFillTest` | `dsg_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
-| `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks, the manufacturer lookup, the sync guards and the front-end nickname |
+| `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks (including the post date for an empty or `0000-00-00` run date), the manufacturer lookup, the sync guards and the front-end nickname |
 | `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields |
 | `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (a dry run unless `go`) |
 | `VehiclePickerTest` | Nickname or colour suffixes on vehicle relationship labels |
@@ -824,6 +827,7 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.0.8** | **Update content structure** — applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
 | **1.0.9** | Accessibility fixes: the Vehicle Images and Appearance settings tables are no longer marked layout-only, and the Vehicle Images dropdown has a label. Weather cache key uses SHA-256 instead of MD5 |
 | **1.1.0** | Minimums raised to PHP 8.4 and WordPress 6.7. A fresh install no longer shows the structure-update notice. The weather lookup fills only blank readings, so a temperature or density altitude entered by hand is kept. The Image size help text names OpenAI and Pollinations, and the retired `{trim}` placeholder resolves to empty. PHPUnit test suite and CI job added |
+| **1.1.1** | A timeslip with an empty, `0000-00-00` or unreadable run date is titled from its post date, or with just the vehicle name when neither date is usable. Generating a vehicle illustration reports a failed attachment insert instead of claiming success. PHPStan raised to level 6 and the PHPUnit suite widened to 174 tests |
 
 ### Notes on the 1.0.7 migration
 

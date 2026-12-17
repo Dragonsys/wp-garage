@@ -3,7 +3,7 @@ Contributors: dragonsys
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,12 @@ To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 
 == Changelog ==
 
+= 1.1.1 (2026-12-17) =
+* Fixed: a timeslip with an empty date no longer gets the nonsense date -0001-11-30 in its title and address. The title uses the date the record was created instead, or just the vehicle name when neither date can be read.
+* Fixed: generating a vehicle illustration now reports a failure to add the image to the media library, instead of reporting success.
+* Development: PHPStan now checks the code at level 6, and the PHPUnit suite has grown to 174 tests. Neither is part of the plugin zip.
+* After updating, the "Update content structure" notice appears as it does after any update. Nothing in this release changes the content structure, so pressing it is optional.
+
 = 1.1.0 (2026-12-14) =
 * Changed: the minimums are now PHP 8.4 and WordPress 6.7.
 * Fixed: a fresh install no longer shows the "Update content structure" notice straight after activation.
@@ -128,6 +134,9 @@ To set it by hand instead: Pods Admin > Settings > Dynamic Features.
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Bug-fix release with the same requirements as 1.1.0.
 
 = 1.1.0 =
 Requires PHP 8.4 and WordPress 6.7 or newer. Check your host before updating.
