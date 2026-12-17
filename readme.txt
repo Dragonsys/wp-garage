@@ -4,7 +4,7 @@ Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,8 @@ Three conveniences run in the background:
 == Requirements ==
 
 The free Pods plugin (https://wordpress.org/plugins/pods/) must be installed and active.
-Everything else is self contained.
+On WordPress 6.5 and newer the plugin header lists Pods as a required plugin, so WordPress will not
+activate Garage Registry until Pods is active. Everything else is self contained.
 
 == Installation ==
 
@@ -63,6 +64,13 @@ filled in for the lookup to run, and its Elevation for the density altitude to b
 (a blank elevation is read as sea level). Only blank readings are filled in: once a
 timeslip has its temperature and density altitude they are never rewritten when you
 edit it.
+
+== Maintenance tools ==
+
+The Garage > Maintenance page (administrators only) holds links to two tools for existing content:
+re-title the media library from the file names, and fill the blank temperature and density altitude
+readings on timeslips. Each has a dry run that changes nothing and shows what it would do. The links
+carry a one-time security token, so reload the page if one says it has expired.
 
 == Pods settings this needs ==
 
@@ -131,6 +139,16 @@ The keys are the ones you saved yourself and are stored in your own site's optio
 
 == Changelog ==
 
+= 1.2.0 (2026-12-17) =
+* Changed: every name the plugin owns moved from the short `dsg_` prefix to `garage_registry_`: functions, options, post meta, transients, the image cron hook, admin page addresses, query arguments, form fields and CSS classes. A one-time migration moves your saved settings, vehicle and timeslip meta, cached weather and queued image jobs on the first page load after updating. Back up your database before updating.
+* Changed: the media re-title tool and the weather tools now run from links on a new The Garage > Maintenance page, each with a capability check and a security token. The old typed addresses (`?dsg_retitle_media=` and `?dsg_wx=`) no longer work.
+* Changed: the plugin header now declares Pods as a required plugin, so WordPress 6.5 and newer will not activate Garage Registry until Pods is active. "Visit plugin site" now points to the GitHub repository.
+* Added: an External services section in this readme (Open-Meteo, OpenAI, Google Gemini and Pollinations), directory tags, screenshots, and a generated directory icon and banner.
+* Fixed: the media re-title tool no longer adds "-scaled" to the titles of large photos. It uses the name of the file you uploaded.
+* Security: all request input is now validated, unslashed and sanitized, the editor's inline scripts are printed with wp_print_inline_script_tag(), and the plugin passes the WordPress.org Plugin Check.
+* Development: the PHPUnit suite has grown to 216 tests, and PHPStan checks the code at level 6. Neither is part of the plugin zip.
+* After updating, the "Update content structure" notice appears as it does after any update. Nothing in this release changes the content structure (the fields and display templates), so pressing it is optional.
+
 = 1.1.1 (2026-12-17) =
 * Fixed: a timeslip with an empty date no longer gets the nonsense date -0001-11-30 in its title and address. The title uses the date the record was created instead, or just the vehicle name when neither date can be read.
 * Fixed: generating a vehicle illustration now reports a failure to add the image to the media library, instead of reporting success.
@@ -185,6 +203,9 @@ The keys are the ones you saved yourself and are stored in your own site's optio
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Back up your database first: the first page load after updating renames the plugin's stored data (the dsg_ prefix becomes garage_registry_). The media and weather tools moved to The Garage > Maintenance. Same requirements as 1.1.0 (PHP 8.4, WordPress 6.7).
 
 = 1.1.1 =
 Bug-fix release with the same requirements as 1.1.0.

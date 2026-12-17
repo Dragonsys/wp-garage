@@ -35,6 +35,7 @@ Down the left-hand side is a dark menu. Everything you need is in one place:
 | **All Race Series** | The series and championships you race in |
 | **Vehicle Images** | Have a picture generated for a car you have no photo of |
 | **Appearance** | Colours and layout |
+| **Maintenance** | Tidy up older photo titles, and fill in the weather on older runs |
 
 Blue buttons save. The main one is **Publish** the first time, and **Update**
 every time after that. It's on the right-hand side, near the top.
@@ -288,6 +289,29 @@ deletes anything you've entered.
 > **If you skip this**, new features won't appear — forms will look the same as
 > they did before the update.
 
+> **Updating from 1.1.x to 1.2.0?** The first page you open after the update
+> renames the plugin's stored settings and data in the background. Take a backup
+> of the database before you update. Nothing else is needed.
+
+---
+
+## Tidy up older records
+
+These two jobs are only for content that was on the site before the plugin did
+the work for you. You can skip them on a new site.
+
+1. Click **The Garage**, then **Maintenance**.
+2. Under **Media library titles**, click **Dry run** first. A new tab opens and
+   lists what would be renamed, and nothing is changed. If it looks right, go
+   back and click **Re-title the media**.
+3. Under **Timeslip weather**, click **Dry run** first in the same way, then
+   **Fill the blanks**. It does 40 runs at a time, so click it again for the next
+   batch. It only fills in readings that are blank.
+
+The links on that page only work for an administrator, and each one carries a
+one-time security token. If a link says it has expired, reload the Maintenance
+page and use the fresh link.
+
 ---
 
 ## Things the site does for you
@@ -300,7 +324,8 @@ You don't need to do any of these.
 - **Empty things disappear.** Any box you leave blank is simply hidden on the
   site, so a half-filled car still looks tidy.
 - **Old web addresses keep working** when you rename something.
-- **Photo names get tidied up** when you upload them.
+- **Photo names get tidied up** when you upload them. Photos uploaded earlier can
+  be tidied from **The Garage → Maintenance** (see below).
 
 ---
 
