@@ -48,7 +48,8 @@ includes/
   prefix-migration.php       one-time move of stored data to the garage_registry_ prefix
   media-titles.php           filename-derived attachment titles, and an admin-only
                              re-title tool (admin-post.php?action=garage_registry_retitle_media,
-                             a dry run unless garage_registry_go is set)
+                             a dry run unless garage_registry_go is set); names come from the
+                             uploaded original, not the "-scaled" copy WordPress stores
   maintenance.php            The Garage > Maintenance page: nonce links to the admin-only tools
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates

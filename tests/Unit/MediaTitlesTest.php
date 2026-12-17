@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Dragonsys\GarageRegistry\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * media-titles.php: attachment titles come from the filename, not the camera's EXIF title, and the admin-only
@@ -23,6 +24,9 @@ final class MediaTitlesTest extends TestCase {
 	/** @var list<string> Nonce actions passed to check_admin_referer(). */
 	private array $nonceChecks = array();
 
+	/** @var array<int, mixed> What wp_get_attachment_metadata() returns, by attachment ID. */
+	private array $attachmentMeta = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -30,6 +34,7 @@ final class MediaTitlesTest extends TestCase {
 		$this->updates   = array();
 		$this->sent      = null;
 		$this->nonceChecks = array();
+		$this->attachmentMeta = array();
 
 		Functions\when( 'current_user_can' )->justReturn( true );
 		Functions\when( 'check_admin_referer' )->alias( function ( $action ) {
@@ -45,6 +50,9 @@ final class MediaTitlesTest extends TestCase {
 		} );
 		Functions\when( 'wp_send_json_success' )->alias( function ( $data ) {
 			$this->sent = $data;
+		} );
+		Functions\when( 'wp_get_attachment_metadata' )->alias( function ( $id ) {
+			return $this->attachmentMeta[ (int) $id ] ?? false;
 		} );
 	}
 
@@ -174,6 +182,55 @@ final class MediaTitlesTest extends TestCase {
 		$this->runTool( 'go' );
 
 		$this->assertSame( 'my.car.v2', $this->updates[0]['post_title'] );
+	}
+
+	public function testAScaledPhotoKeepsTheTitleOfTheOriginalUpload(): void {
+		$this->attachments( array( 1 => array( 'The_Tank', '2024/01/The_Tank-scaled.jpg' ) ) );
+		$this->attachmentMeta[1] = array( 'file' => '2024/01/The_Tank-scaled.jpg', 'original_image' => 'The_Tank.jpg' );
+
+		$this->runTool( 'go' );
+
+		$this->assertSame( array(), $this->updates );
+		$this->assertSame( 0, $this->sent['retitled'] );
+		$this->assertSame( 1, $this->sent['unchanged'] );
+	}
+
+	public function testAScaledPhotoIsRetitledFromTheOriginalNotTheScaledCopy(): void {
+		$this->attachments( array( 1 => array( 'OLYMPUS DIGITAL CAMERA', '2024/01/The_Tank-scaled.jpg' ) ) );
+		$this->attachmentMeta[1] = array( 'original_image' => 'The_Tank.jpg' );
+
+		$this->runTool( 'go' );
+
+		$this->assertSame( array( array( 'ID' => 1, 'post_title' => 'The_Tank' ) ), $this->updates );
+	}
+
+	public function testAnUnscaledPhotoIsStillRetitledFromItsFileName(): void {
+		$this->attachments( array( 1 => array( 'OLYMPUS DIGITAL CAMERA', '2024/01/The_Tank.jpg' ) ) );
+		$this->attachmentMeta[1] = array( 'file' => '2024/01/The_Tank.jpg', 'width' => 800 );
+
+		$this->runTool( 'go' );
+
+		$this->assertSame( array( array( 'ID' => 1, 'post_title' => 'The_Tank' ) ), $this->updates );
+	}
+
+	/** @return array<string, array{0:mixed}> */
+	public static function unusableMetadata(): array {
+		return array(
+			'not an array'          => array( false ),
+			'empty string'          => array( '' ),
+			'no original_image'     => array( array( 'file' => 'x.jpg' ) ),
+			'empty original_image'  => array( array( 'original_image' => '' ) ),
+		);
+	}
+
+	#[DataProvider( 'unusableMetadata' )]
+	public function testMetadataWithoutAnOriginalFallsBackToTheAttachedFile( mixed $meta ): void {
+		$this->attachments( array( 1 => array( 'Old', '2024/01/The_Tank-scaled.jpg' ) ) );
+		$this->attachmentMeta[1] = $meta;
+
+		$this->runTool( 'go' );
+
+		$this->assertSame( 'The_Tank-scaled', $this->updates[0]['post_title'] );
 	}
 
 	public function testTheSampleIsLimitedToEight(): void {
