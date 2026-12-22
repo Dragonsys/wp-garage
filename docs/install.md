@@ -22,22 +22,24 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 | **Season Standing** | Vehicle, series, class, season, points, overall place, notes |
 | **Track** | Location, coordinates, elevation, track length, radio station, status, website, Facebook, notes, photos |
 | **Club**, **Event Type**, **Race Series** | Supporting records a timeslip can reference |
-| **Mod Categories** | Taxonomy — Engine, Transmission, Suspension, Brakes and so on |
+| **Mod Categories** | Taxonomy: Engine, Transmission, Suspension, Brakes and so on |
 
 ### Automatic bookkeeping
-- **Titles and slugs write themselves.** Vehicles become `2002 Pontiac Firebird
-  Trans Am`, modifications `SLP Line Lock`, timeslips `2020-05-09 21:45 Dark
-  Phoenix`. A vehicle's nickname is what shows on the front end.
-- **Weather is looked up for you.** Temperature and density altitude are pulled
-  from the track's coordinates and the time of the run. Free, no key.
-- **Media titles come from the filename**, not whatever the camera wrote into
-  the EXIF title field. Photos uploaded earlier can be re-titled in one go from
-  **The Garage → Maintenance**.
-- **Illustrations, optionally.** A vehicle published without a photo can have
-  one generated.
-- **The edit screens are just the fields.** Garage records use the Pods form
-  rather than the post editor — no block editor, no Custom Fields box, no
-  Discussion panel. Nothing to scroll past.
+Titles and slugs write themselves. Vehicles become `2002 Pontiac Firebird Trans
+Am`, modifications `SLP Line Lock` and timeslips `2020-05-09 21:45 Dark Phoenix`,
+and a vehicle's nickname is what shows on the front end.
+
+Weather is looked up for you. Temperature and density altitude are pulled from
+the track's coordinates and the time of the run, for free and without a key.
+
+Media titles come from the filename rather than whatever the camera wrote into
+the EXIF title field. Photos uploaded earlier can be re-titled in one go from
+**The Garage → Maintenance**. A vehicle published without a photo can also have
+an illustration generated for it, if you turn that on.
+
+The edit screens show just the fields. Garage records use the Pods form rather
+than the post editor, so there's no block editor, no Custom Fields box and no
+Discussion panel to scroll past.
 
 ### Display
 - A **Garage page** grouping vehicles into Current, Previous and Other
@@ -45,9 +47,10 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
   three best timeslips, dyno runs, season standings, overview, partsbin, wishlist,
   links, videos and a photo lightbox
 - A **Timeslips page** listing every run with a per-vehicle filter
-- **Track pages** whose columns follow the track length — 1/8 mile tracks show
-  1/8 figures, 1/4 mile tracks show 1/4
-- Empty fields and whole empty sections hide themselves everywhere
+- **Track pages** whose columns follow the track length, so 1/8 mile tracks show
+  1/8 figures and 1/4 mile tracks show 1/4
+
+Empty fields and whole empty sections hide themselves everywhere.
 
 ---
 
@@ -55,33 +58,33 @@ you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 
 ### 1. Install Pods first
 Plugins → Add New → search **Pods - Custom Content Types and Fields** → Install →
-Activate. It's free. Garage Registry does nothing without it, and installing
-them the other way round means the content structure won't import. On WordPress 6.5 and newer the plugin header also lists Pods as a required plugin, so WordPress will not activate Garage Registry until Pods is active.
+Activate. It's free. Garage Registry does nothing without it, and if you install
+them the other way round the content structure won't import. On WordPress 6.5 and newer the plugin header also lists Pods as a required plugin, so WordPress will not activate Garage Registry until Pods is active.
 
 ### 2. Install Garage Registry
 Plugins → Add New → **Upload Plugin** → choose `garage-registry.zip` → Install →
 Activate.
 
-On activation it imports eleven content types with all their fields, twenty display
-templates, and creates two pages: **The Garage** and **Timeslips**.
+On activation it imports eleven content types with all their fields and twenty
+display templates, and creates two pages: **The Garage** and **Timeslips**.
 
-If a `vehicle` pod already exists it skips the import entirely rather than
+If a `vehicle` pod already exists, it skips the import entirely rather than
 overwriting anything, and pages are only created if their slug is free.
 
 ### 3. Flush permalinks
-Settings → Permalinks → **Save Changes**. You don't need to change anything —
-saving rebuilds the URL rules so `/vehicle/…`, `/track/…` and `/timeslip/…`
+Settings → Permalinks → **Save Changes**. You don't need to change anything.
+Saving rebuilds the URL rules so `/vehicle/…`, `/track/…` and `/timeslip/…`
 resolve.
 
 ### 4. Add menu links
 Appearance → Editor → Navigation, or Appearance → Menus on a classic theme. The
-plugin deliberately doesn't touch your menus. Worth adding:
+plugin deliberately doesn't touch your menus, so it's worth adding these two:
 
 - The Garage → `/garage/`
 - Timeslips → `/timeslips/`
 
-You can skip this step if you plan to use the one-click layout below — it brings
-its own menu.
+You can skip this step if you plan to use the one-click layout below, because it
+brings its own menu.
 
 ### 5. Check it's visible to visitors
 Open a vehicle page in a private window. If the mods and timeslip tables are
@@ -93,7 +96,7 @@ Display*. Both are needed.
 
 ## Making it look like the reference site
 
-Everything above gets you the *data* — the same content types, the same tables,
+Everything above gets you the *data*: the same content types, the same tables and
 the same behaviour. The site *chrome* around it (header, footer, menu, page
 widths, colours) comes from your theme, not from the plugin, so a fresh install
 will look like whatever theme you're running.
@@ -105,20 +108,20 @@ layout and can apply it for you.
 Appearance → Themes → **Twenty Twenty-Five** → Activate. It ships with
 WordPress, so it's almost certainly already there.
 
-You can skip this and use any block theme — the import still works — but the
-result won't be an exact match, and the Appearance screen will warn you.
+You can skip this and use any block theme, and the import still works, but the
+result won't be an exact match and the Appearance screen will warn you.
 
 ### 2. Apply the layout
 **The Garage → Appearance → Match the reference site → Apply the Garage look.**
 
 That imports, for your active theme:
 
-- **11 block templates** — the page template, single templates for vehicles,
+- **11 block templates**: the page template, single templates for vehicles,
   timeslips, tracks, clubs, event types and race series, and archive templates
   for tracks, clubs, event types and race series
-- **2 template parts** — header and footer
-- **1 navigation menu** — The Garage, Timeslips, Tracks, Event Types, Clubs
-- **Global Styles** — the theme's colour and button settings
+- **2 template parts**: header and footer
+- **1 navigation menu**: The Garage, Timeslips, Tracks, Event Types, Clubs
+- **Global Styles**: the theme's colour and button settings
 
 Links are rewritten to point at your domain, and the footer credit uses your own
 site name, so nothing points back at the site it came from.
@@ -131,20 +134,21 @@ Everything the importer replaced is saved first, and an **Undo** button appears
 next to the Apply button showing when the backup was taken. One click puts it
 all back.
 
-> The importer overwrites templates with the same name — a header you'd edited
-> yourself will be replaced. That's what the undo is for, but if you've done a
-> lot of design work, export or screenshot it first.
+The importer overwrites templates with the same name, so a header you'd edited
+yourself will be replaced. That's what the undo is for, but if you've done a lot
+of design work, export it or take a screenshot first.
 
 ### What it deliberately doesn't touch
-Your site title, tagline, logo, site icon, permalink structure, pages, posts or
-any of your content. Only templates, template parts, the menu and Global Styles.
+Your site title, tagline, logo, site icon, permalink structure, pages, posts and
+any other content are left alone. Only templates, template parts, the menu and
+Global Styles change.
 
 ### Doing it by hand instead
-If you'd rather not overwrite anything, the same result is reachable manually:
+If you'd rather not overwrite anything, you can get the same result manually:
 Appearance → Editor → Templates, and build a template for each content type with
 a Post Title, a Featured Image and a Content block. The Pod Templates the plugin
-installs do all the actual layout work — the block template just needs to output
-the content.
+installs do all the actual layout work, so the block template only needs to
+output the content.
 
 ---
 
@@ -155,8 +159,8 @@ reaching for.
 
 ### The garage panels
 The specs table, the mods grid, the timeslip tables and the Best-run labels are
-styled by the plugin, not the theme. They're controlled by six colours at
-**The Garage → Appearance → Colours**:
+styled by the plugin, not the theme. Six colours at
+**The Garage → Appearance → Colours** control them:
 
 | Setting | Variable | Default | Used for |
 |---|---|---|---|
@@ -167,15 +171,15 @@ styled by the plugin, not the theme. They're controlled by six colours at
 | Main text | `--dr-txt` | `#e8e8ea` | Values, body copy |
 | Secondary text | `--dr-dim` | `#9a9aa2` | Units, track names, captions |
 
-Pick a colour with the swatch or type a hex code — the two stay in sync — and
-the preview below updates live before you save. Four presets are included
-(Garage dark, Garage light, Midnight blue, British racing green); choosing one
-just fills the boxes, it doesn't save until you press **Save colours**.
+Pick a colour with the swatch or type a hex code, and the two stay in sync. The
+preview below updates live before you save. Four presets are included (Garage
+dark, Garage light, Midnight blue, British racing green), and choosing one just
+fills the boxes: nothing is saved until you press **Save colours**.
 
 **Reset to defaults** puts every box back to the shipped dark palette and
 unticks *Use these colours for the whole site*.
 
-If you're going for a light theme, remember to change *all six* — leaving the
+If you're going for a light theme, remember to change *all six*. Leaving the
 text at `#e8e8ea` on a white panel is the usual mistake.
 
 ### The rest of the site
@@ -184,21 +188,21 @@ Header, footer, page background, fonts and buttons are normally the theme's job:
 
 If you'd rather not set the same palette twice, tick **Use these colours for the
 whole site** underneath the colour boxes. The six garage colours are then mapped
-onto the theme's own palette — background, text, links and accents — so the
+onto the theme's own palette (background, text, links and accents), so the
 header, footer and page background follow along.
 
 While that's ticked it overrides whatever is set in Appearance → Editor →
 Styles. Untick it to hand control back to the theme; nothing is permanently
 changed either way.
 
-Leave it unticked if you want them independent — a light site with dark garage
-panels, for instance.
+Leave it unticked if you want the two kept independent, for instance a light site
+with dark garage panels.
 
 ### Going further
 If six colours isn't enough, every element carries a `dr-` class
 (`.dr-specs`, `.dr-modgroup`, `.dr-best`, `.dr-slips`, `.dr-vid` and so on), so
 Appearance → Editor → Styles → Additional CSS can target anything. Prefix your
-selectors with `body` — the plugin's own CSS is inline in the page, so an
+selectors with `body`, because the plugin's own CSS is inline in the page and an
 unprefixed rule loses on document order.
 
 ---
@@ -206,17 +210,17 @@ unprefixed rule loses on document order.
 ## Updating from an earlier version
 
 Upgrading replaces the plugin's code, but it deliberately does **not** re-import
-the content structure — that's what stops an upgrade trampling a site you've
+the content structure, which is what stops an upgrade trampling a site you've
 been using. The trade-off is that changes to the *fields* and the *display
 templates* don't arrive on their own.
 
 So after updating, go to **The Garage → Appearance** and press:
 
-1. **Update content structure** — brings your fields into line with this
+1. **Update content structure** to bring your fields into line with this
    version, adding what's new and correcting what changed. It also refreshes the
    display templates for you. Reload the page once afterwards so any data
    migration can finish.
-2. **Update display templates** — only needed on its own, if you skipped step 1
+2. **Update display templates**, but only on its own, if you skipped step 1
    because you've hand-edited a Pod Template and want to keep your version.
 
 The plugin puts a notice on the Garage screens after an update to remind you.
@@ -224,7 +228,7 @@ Both are safe to run when nothing has changed, and neither deletes your content:
 the structure update only adds and corrects fields, and retired fields are
 removed only after whatever they held has been moved somewhere else.
 
-A fresh install needs none of this — it gets everything on activation.
+A fresh install needs none of this, because it gets everything on activation.
 
 > **Coming from 1.1.x or earlier?** Version 1.2.0 renames everything the plugin
 > stores from the old `dsg_` prefix to `garage_registry_`: its saved colour and
@@ -274,12 +278,12 @@ code on PHP 8.4, 8.5 and 8.6 and run the PHPUnit test suite on 8.4.
 | Google Gemini | yes | per image |
 | OpenAI | yes | per image |
 
-The paid two need an **API account with billing enabled**. That is not the same
-as a ChatGPT Plus or Gemini Advanced subscription — consumer plans do not include
-API access, and buying one won't make these work.
+The two paid providers need an **API account with billing enabled**. That is not
+the same as a ChatGPT Plus or Gemini Advanced subscription: consumer plans do not
+include API access, and buying one won't make these work.
 
-Start with Pollinations: pick it, tick **Generate on publish**, save. Nothing
-else to configure.
+Start with Pollinations. Pick it, tick **Generate on publish**, save, and there's
+nothing else to configure.
 
 Keys are stored in the database and never shown again once saved.
 
@@ -296,38 +300,38 @@ was saved.*
    (`32.3286, -96.7179`) filled in, or the weather lookup has nothing to work
    from, and its *Elevation* (`515 ft`), or the density altitude is worked out
    as if the track were at sea level.
-2. **Add mod categories** to suit your car — Pods Admin, or The Garage →
-   Categories.
+2. **Add mod categories** to suit your car, either in Pods Admin or under
+   The Garage → Categories.
 3. **Add a vehicle**, then its modifications and timeslips.
 
 ---
 
 ## If something goes wrong
 
-**"Garage Registry needs the free Pods plugin"** — install Pods, then deactivate
+**"Garage Registry needs the free Pods plugin".** Install Pods, then deactivate
 and reactivate Garage Registry so the import runs.
 
-**Import failed notice** — the bundled `data/garage-package.json` can be pasted
-in by hand at Pods Admin → Migrate → Packages → Import.
+**Import failed notice.** You can paste the bundled `data/garage-package.json` in
+by hand at Pods Admin → Migrate → Packages → Import.
 
-**404 on vehicle pages** — flush permalinks (step 3).
+**404 on vehicle pages.** Flush permalinks (step 3).
 
-**Empty tables when logged out** — Access Rights (step 5).
+**Empty tables when logged out.** Check Access Rights (step 5).
 
-**"Pods Embed Error: WHERE contains SQL that is not allowed"** on the Garage page
-— Pods blocks SQL clauses in shortcodes on anything installed since Pods 3.1.
+**"Pods Embed Error: WHERE contains SQL that is not allowed" on the Garage page.**
+Pods blocks SQL clauses in shortcodes on anything installed since Pods 3.1.
 The plugin switches on the narrowest setting that works (Pods Admin → Settings →
 Dynamic Features → *Allow SQL clauses* = **Simple**) and tells you in a notice.
-If you still see it, load any wp-admin page once, or set it there by hand.
+If you still see the error, load any wp-admin page once, or set it there by hand.
 
-**No weather on new timeslips** — check the track has coordinates, and that your
-host allows outbound HTTP. Once that is fixed, open the timeslip and click
-Update; only blank readings are filled in, so nothing already there is changed.
+**No weather on new timeslips.** Check that the track has coordinates and that
+your host allows outbound HTTP. Once that is fixed, open the timeslip and click
+Update. Only blank readings are filled in, so nothing already there is changed.
 For many timeslips at once, use **The Garage → Maintenance → Timeslip weather**.
 
 ---
 
 ## What isn't included
 
-Your content. The plugin ships the structure and the behaviour — no vehicles,
+Your content. The plugin ships the structure and the behaviour, with no vehicles,
 timeslips, photos or API keys. Every install starts empty.

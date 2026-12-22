@@ -20,11 +20,7 @@ types with Pods and ships the front end templates that display them.
 * Timeslips, with 60 ft, 1/8 and 1/4 mile increments, reaction time, lane and dial in
 * Dyno runs, season standings, tracks, clubs, event types and race series
 
-Three conveniences run in the background:
-
-* Titles and slugs are generated from the fields, so you never name a record by hand
-* Temperature and density altitude are looked up from the track location and the time of the run
-* A vehicle published without a photo can have an illustration generated for it
+A few things happen in the background. Titles and slugs are generated from the fields, so you never name a record by hand. Temperature and density altitude are looked up from the track location and the time of the run. And a vehicle published without a photo can have an illustration generated for it.
 
 == Requirements ==
 
@@ -46,23 +42,21 @@ already has a garage will not overwrite anything.
 
 == Optional: vehicle illustrations ==
 
-The Garage > Vehicle Images. Pick a provider and tick the enable box.
+Go to The Garage > Vehicle Images, pick a provider and tick the enable box.
 
-* Pollinations - free, no account and no API key. Lower quality, a few seconds per
-  image. Start here.
-* Google Gemini or OpenAI - better results, needs an API key and costs a few cents
-  per image at your provider's rates.
+* Pollinations is free and needs no account or API key. The quality is lower and each image takes a few seconds, but it is the place to start.
+* Google Gemini or OpenAI give better results. They need an API key and cost a few cents per image at your provider's rates.
 
 Keys are stored in the options table and are never displayed again after saving.
-Use the Test button to check a provider works, and preview the result, without
-saving anything. Generation is off by default.
+Use the Test button to check that a provider works, and to preview the result,
+without saving anything. Generation is off by default.
 
 == Weather lookup ==
 
-Uses Open-Meteo, which needs no key and no account. A track needs its Coordinates
+The lookup uses Open-Meteo, which needs no key and no account. A track needs its Coordinates
 filled in for the lookup to run, and its Elevation for the density altitude to be right
 (a blank elevation is read as sea level). Only blank readings are filled in: once a
-timeslip has its temperature and density altitude they are never rewritten when you
+timeslip has its temperature and density altitude, they are never rewritten when you
 edit it.
 
 == Maintenance tools ==
@@ -93,7 +87,7 @@ This plugin talks to outside services in two places. Both are optional or can be
 
 = Open-Meteo (track weather) =
 
-Used to look up the temperature, humidity and pressure at a track at the time of a run, so a timeslip can be given its temperature and density altitude.
+This service looks up the temperature, humidity and pressure at a track at the time of a run, so a timeslip can be given its temperature and density altitude.
 
 * What is sent: the track's latitude and longitude (from its Coordinates field) and the date of the run, as a one day range (the run day and the next). The hour of the run and the track elevation are not sent; they are applied on your own site after the answer comes back. Your site's address is visible to the service the way any web request is. No API key or account is used.
 * When: only when a timeslip that has a track with coordinates and a date is saved, or when its track or date changes, and only if the temperature or density altitude is blank. An administrator can also run the weather maintenance tools, which do the same lookup for existing timeslips. Answers are cached on your site for a month. Nothing is sent if the track has no coordinates.
@@ -102,7 +96,7 @@ Used to look up the temperature, humidity and pressure at a track at the time of
 
 = Vehicle illustrations (optional, off by default) =
 
-Used to generate an illustration for a vehicle. Nothing is sent until you tick the enable box under The Garage > Vehicle Images and choose a provider. Only the provider you choose is contacted.
+These providers generate an illustration for a vehicle. Nothing is sent until you tick the enable box under The Garage > Vehicle Images and choose a provider, and only the provider you choose is contacted.
 
 * What is sent, for every provider: the image prompt. This is the prompt template you set on the Vehicle Images page, filled in with that vehicle's year, make, model and colour. Nothing else about the vehicle, and no personal data, is included.
 * When: automatically, a few seconds after a vehicle is published with no featured image (once per vehicle, and only while the feature is enabled); when you press "Generate for this vehicle" or "Test only (nothing saved)" on the Vehicle Images page; and for each vehicle queued with "Queue all of them".
@@ -125,7 +119,7 @@ Google Gemini (needs your API key)
 * Terms: https://aistudio.google.com/docs/terms
 * Privacy: https://policies.google.com/privacy
 
-The keys are the ones you saved yourself and are stored in your own site's options table. Using a provider is subject to that provider's terms, rates and acceptable use rules.
+The keys are the ones you saved yourself, and they are stored in your own site's options table. Using a provider is subject to that provider's terms, rates and acceptable use rules.
 
 == Screenshots ==
 
@@ -177,19 +171,19 @@ The keys are the ones you saved yourself and are stored in your own site's optio
 
 = 1.0.7 =
 * A modification can now be fitted to more than one vehicle.
-* Manufacturers are a shared list with a dropdown and an Add New button, and each one holds its own website - set once instead of per part.
+* Manufacturers are a shared list with a dropdown and an Add New button, and each one holds its own website, set once instead of per part.
 * Existing free-text manufacturers are migrated automatically on first admin page load after upgrading.
 * Vehicle dropdowns show the nickname, or the colour, so two cars of the same year, make and model can be told apart.
 * Removed the Date Installed field.
 
 = 1.0.6 =
-* Hide the Custom Fields and Discussion boxes on the garage edit screens - the Pods groups already cover the first, and a spec sheet does not need comments.
+* The Custom Fields and Discussion boxes are now hidden on the garage edit screens. The Pods groups already cover the first, and a spec sheet does not need comments.
 
 = 1.0.5 =
-* Hide the raw Custom Fields box on the garage edit screens - the Pods groups already cover it.
+* The raw Custom Fields box is now hidden on the garage edit screens, since the Pods groups already cover it.
 
 = 1.0.4 =
-* Colour settings now reach every panel - some templates had colours written in literally instead of using the variables.
+* Colour settings now reach every panel. Some templates had colours written in literally instead of using the variables.
 * Garage types always use the Pods form, even on sites that installed an earlier version.
 * Optional: use the garage colours for the whole site, not just the panels.
 * New button to pull in display template fixes on an existing install.

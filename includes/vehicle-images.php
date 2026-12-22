@@ -95,7 +95,7 @@ function garage_registry_img_call_gemini( $prompt ) {
 			if ( ! empty( $part['inline_data']['data'] ) ) { return base64_decode( $part['inline_data']['data'] ); }
 		}
 	}
-	return new WP_Error( 'noimage', 'Gemini replied without an image. Check the model name supports image output.' );
+	return new WP_Error( 'noimage', 'Gemini replied without an image. Check that the model you chose can produce images.' );
 }
 
 /**
@@ -267,7 +267,7 @@ function garage_registry_img_attach( $vid, $bytes, $prompt = '' ) {
 function garage_registry_img_generate( $vid, $force = false ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
-	if ( ! $force && has_post_thumbnail( $vid ) ) { return new WP_Error( 'has', 'Already has a featured image.' ); }
+	if ( ! $force && has_post_thumbnail( $vid ) ) { return new WP_Error( 'has', 'This vehicle already has a featured image.' ); }
 
 	$prompt = garage_registry_img_prompt_for( $vid );
 	$bytes  = garage_registry_img_call( $prompt );
@@ -479,7 +479,7 @@ function garage_registry_img_page() {
 
 	<hr>
 	<h2>Generate one now</h2>
-	<p>Also the quickest way to check the key works.</p>
+	<p>This is also the quickest way to check that your key works.</p>
 	<p>
 		<label for="garage_registry_img_vehicle">Vehicle</label>
 		<select name="garage_registry_vehicle" id="garage_registry_img_vehicle">

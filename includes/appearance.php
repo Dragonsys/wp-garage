@@ -709,7 +709,7 @@ function garage_registry_look_page() {
 			garage_registry_look_refresh_templates();
 
 			$added   = $result['added'] ? ' Added: ' . implode( ', ', $result['added'] ) . '.' : '';
-			$notice  = 'Content structure updated - ' . (int) $result['pods'] . ' content types, and the display templates were refreshed.' . $added;
+			$notice  = 'Content structure updated for ' . (int) $result['pods'] . ' content types, and the display templates were refreshed too.' . $added;
 			$notice .= ' Reload this page once to finish moving any data across.';
 		}
 	}
@@ -803,7 +803,7 @@ function garage_registry_look_page() {
 	if ( ! is_array( $packaged ) ) {
 		echo '<div class="notice notice-warning inline"><p>The packaged layout (<code>data/look.json</code>) is missing, so there is nothing to apply.</p></div>';
 	} else {
-		echo '<p>This copies the block templates, header, footer, menu and Global Styles from the reference site so a fresh install looks the same. Links are rewritten to this site and the footer credit uses this site name.</p>';
+		echo '<p>This copies the block templates, header, footer, menu and Global Styles from the reference site so a fresh install looks the same. Links are rewritten to point at this site, and the footer credit uses this site\'s name.</p>';
 
 		if ( $theme !== $expects ) {
 			echo '<div class="notice notice-warning inline"><p>Your active theme is <code>' . esc_html( $theme ) . '</code> but the packaged layout was built on <code>' . esc_html( $expects ) . '</code>. It will still import, but switch themes first if you want an exact match.</p></div>';
