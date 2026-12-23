@@ -237,6 +237,9 @@ A fresh install needs none of this, because it gets everything on activation.
 > first, then upload and activate the new one, and delete the old one once
 > you're happy. Your vehicles, timeslips, pages and settings all live in the
 > database, so nothing is lost, and activating again won't import anything twice.
+> The yellow *Update content structure* notice will show up afterwards, as it does
+> after any update. This release only rewords the descriptions of the content
+> types, so pressing it is optional.
 
 > **Coming from 1.1.x or earlier?** Version 1.2.0 renames everything the plugin
 > stores from the old `dsg_` prefix to `garage_registry_`: its saved colour and

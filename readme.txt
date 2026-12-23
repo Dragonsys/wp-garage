@@ -4,7 +4,7 @@ Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,7 +87,7 @@ This plugin talks to outside services in two places. Both are optional or can be
 
 = Open-Meteo (track weather) =
 
-This service looks up the temperature, humidity and pressure at a track at the time of a run, so a timeslip can be given its temperature and density altitude.
+This service looks up the temperature, humidity, dew point and pressure at a track at the time of a run, so a timeslip can be given its temperature and density altitude.
 
 * What is sent: the track's latitude and longitude (from its Coordinates field) and the date of the run, as a one day range (the run day and the next). The hour of the run and the track elevation are not sent; they are applied on your own site after the answer comes back. Your site's address is visible to the service the way any web request is. No API key or account is used.
 * When: only when a timeslip that has a track with coordinates and a date is saved, or when its track or date changes, and only if the temperature or density altitude is blank. An administrator can also run the weather maintenance tools, which do the same lookup for existing timeslips. Answers are cached on your site for a month. Nothing is sent if the track has no coordinates.
@@ -132,6 +132,12 @@ The keys are the ones you saved yourself, and they are stored in your own site's
 7. Colours for the garage panels, with presets and a preview (The Garage > Appearance).
 
 == Changelog ==
+
+= 1.2.2 (2026-12-23) =
+* Changed: the plugin is now called Dragonsys Garage Registry, and its slug and text domain are dragonsys-garage-registry, after the WordPress.org review asked for a more distinctive name. The zip unpacks into a dragonsys-garage-registry folder, so WordPress installs it as a separate plugin: deactivate the old Garage Registry before you activate this one. Your content, pages and settings stay where they are, and the internal garage_registry_ names do not change.
+* Changed: the docs and the text on the settings screens have been reworded to read more naturally, with no change to any label or setting.
+* Added: a contributing guide on GitHub that explains how to report a bug, request a feature or send a pull request.
+* After updating, the "Update content structure" notice appears as it does after any update. This release only rewords the descriptions of the content types, so pressing it is optional.
 
 = 1.2.1 (2026-12-17) =
 * Fixed: a reply from an image provider is kept only when it really is a PNG, JPEG or WebP image, checked from the data itself. Anything else, such as an error page, is reported as a failed generation and nothing is saved to the Media Library. Before, it was saved as a broken .png file.
@@ -201,6 +207,9 @@ The keys are the ones you saved yourself, and they are stored in your own site's
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+The plugin is now Dragonsys Garage Registry in a new dragonsys-garage-registry folder. Deactivate the old Garage Registry first, then activate this one. Your content and settings carry over as they are, and the Update content structure notice that follows is optional.
 
 = 1.2.1 =
 Bug-fix release with the same requirements as 1.2.0. If you are coming from 1.1.x or earlier, back up your database first: see the 1.2.0 notice.

@@ -3,7 +3,7 @@
  * Plugin Name:       Dragonsys Garage Registry
  * Plugin URI:        https://github.com/Dragonsys/wp-garage
  * Description:       A registry for car projects: vehicles, modifications, timeslips, dyno runs, tracks, clubs and race series. It titles your entries for you, looks up the weather at the track to work out density altitude, and can generate a vehicle illustration with an AI image service if you switch that on. Requires the free Pods plugin.
- * Version:           1.2.2-dev
+ * Version:           1.2.2
  * Requires at least: 6.7
  * Requires PHP:      8.4
  * Requires Plugins:  pods
@@ -15,7 +15,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'GARAGE_REGISTRY_VERSION', '1.2.2-dev' );
+define( 'GARAGE_REGISTRY_VERSION', '1.2.2' );
 define( 'GARAGE_REGISTRY_DIR', plugin_dir_path( __FILE__ ) );
 
 /**
