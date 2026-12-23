@@ -443,7 +443,7 @@ function garage_registry_img_page() {
 			</p>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_key_gemini">Gemini API key</label></th><td>
-			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'Saved. Leave blank to keep it.' : 'not set'; ?>">
 			<?php if ( $o['key_gemini'] ) { ?><label><input type="checkbox" name="garage_registry_clear_gemini" value="1"> clear</label><?php } ?>
 			<p class="description">From Google AI Studio. Stored in the database, never shown again.</p>
 		</td></tr>
@@ -451,7 +451,7 @@ function garage_registry_img_page() {
 			<input type="text" name="garage_registry_model_gemini" id="garage_registry_model_gemini" value="<?php echo esc_attr( $o['model_gemini'] ); ?>" class="regular-text">
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_key_openai">OpenAI API key</label></th><td>
-			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'Saved. Leave blank to keep it.' : 'not set'; ?>">
 			<?php if ( $o['key_openai'] ) { ?><label><input type="checkbox" name="garage_registry_clear_openai" value="1"> clear</label><?php } ?>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_model_openai">OpenAI model</label></th><td>
@@ -462,7 +462,7 @@ function garage_registry_img_page() {
 			<p class="description">flux is the usual choice. No account or key needed.</p>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_token_pollinations">Pollinations token</label></th><td>
-			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'saved - leave blank to keep' : 'optional'; ?>">
+			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'Saved. Leave blank to keep it.' : 'optional'; ?>">
 			<?php if ( $o['token_pollinations'] ) { ?><label><input type="checkbox" name="garage_registry_clear_pollinations" value="1"> clear</label><?php } ?>
 			<p class="description">Only needed if you have signed up for a higher rate limit. Leave blank otherwise.</p>
 		</td></tr>
