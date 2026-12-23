@@ -38,7 +38,7 @@ function garage_registry_look_defaults() {
  */
 function garage_registry_look_labels() {
 	return array(
-		'red'   => 'Accent - section headings, links, Best labels',
+		'red'   => 'Accent (section headings, links and Best labels)',
 		'bg'    => 'Section background',
 		'panel' => 'Panel and table background',
 		'line'  => 'Borders and rules',
@@ -433,7 +433,7 @@ function garage_registry_look_import( $set_front_page = false ) {
 			update_option( 'page_on_front', $garage->ID );
 			$log[] = 'Front page set to the Garage page';
 		} else {
-			$log[] = 'Front page left alone - no page with the slug garage was found';
+			$log[] = 'Front page left alone, because no page with the slug garage was found';
 		}
 	}
 
@@ -765,7 +765,7 @@ function garage_registry_look_page() {
 
 	// ---------------------------------------------------------------- colours
 	echo '<h2>Colours</h2>';
-	echo '<p>These control the garage panels - vehicle pages, timeslips, mods and the tables. They do not touch the rest of the site; for the header, footer and page background use <a href="' . esc_url( admin_url( 'site-editor.php' ) ) . '">Appearance &rarr; Editor &rarr; Styles</a>.</p>';
+	echo '<p>These control the garage panels: the vehicle pages, timeslips, mods and tables. They do not touch the rest of the site; for the header, footer and page background use <a href="' . esc_url( admin_url( 'site-editor.php' ) ) . '">Appearance &rarr; Editor &rarr; Styles</a>.</p>';
 
 	echo '<p><label for="garage-registry-preset"><strong>Start from a preset:</strong></label> <select id="garage-registry-preset"><option value="">- choose -</option>';
 	foreach ( $presets as $key => $preset ) {
@@ -783,7 +783,7 @@ function garage_registry_look_page() {
 	}
 	echo '</tbody></table>';
 
-	echo '<p><label><input type="checkbox" name="garage_registry_look_theme_on" value="1" ' . checked( garage_registry_look_theme_enabled(), true, false ) . '> <strong>Use these colours for the whole site</strong> - header, footer, page background and links, not just the garage panels.</label><br><span class="description">This overrides the theme palette in Appearance &rarr; Editor &rarr; Styles while it is ticked. Untick it to hand control back to the theme.</span></p>';
+	echo '<p><label><input type="checkbox" name="garage_registry_look_theme_on" value="1" ' . checked( garage_registry_look_theme_enabled(), true, false ) . '> <strong>Use these colours for the whole site</strong>, including the header, footer, page background and links, not just the garage panels.</label><br><span class="description">This overrides the theme palette in Appearance &rarr; Editor &rarr; Styles while it is ticked. Untick it to hand control back to the theme.</span></p>';
 
 	echo '<h3>Preview</h3>';
 	echo '<div id="garage-registry-preview" style="max-width:520px;border-radius:6px;overflow:hidden;font-family:system-ui,sans-serif">';
@@ -825,7 +825,7 @@ function garage_registry_look_page() {
 	// --------------------------------------------------------- maintenance
 	// --------------------------------------------------- content structure
 	echo '<hr><h2>Content structure</h2>';
-	echo '<p>The fields themselves - what a vehicle or a modification can hold - are installed once when the plugin is first activated, and an upgrade deliberately leaves them alone so it cannot trample a site in use. When a new version adds or changes a field, press this to bring yours up to date.</p>';
+	echo '<p>The fields themselves, meaning what a vehicle or a modification can hold, are installed once when the plugin is first activated, and an upgrade deliberately leaves them alone so it cannot trample a site in use. When a new version adds or changes a field, press this to bring yours up to date.</p>';
 
 	$structure_version = get_option( 'garage_registry_structure_version' );
 

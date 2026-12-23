@@ -157,6 +157,6 @@ add_action( 'admin_notices', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$state = get_option( 'garage_registry_import', '' );
 	if ( 0 !== strpos( (string) $state, 'failed' ) ) { return; }
-	echo '<div class="notice notice-error is-dismissible"><p><strong>Dragonsys Garage Registry:</strong> ' . esc_html( $state );
-	echo ' &mdash; you can still set it up by pasting <code>data/garage-package.json</code> into Pods Admin &rsaquo; Migrate &rsaquo; Packages, or deactivate and reactivate the plugin to try again.</p></div>';
+	echo '<div class="notice notice-error is-dismissible"><p><strong>Dragonsys Garage Registry:</strong> ' . esc_html( rtrim( (string) $state, '.' ) ) . '.';
+	echo ' You can still set it up by pasting <code>data/garage-package.json</code> into Pods Admin &rsaquo; Migrate &rsaquo; Packages, or deactivate and reactivate the plugin to try again.</p></div>';
 } );
