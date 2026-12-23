@@ -1,45 +1,52 @@
-# Garage Registry
+# Dragonsys Garage Registry
 
 A WordPress plugin that turns a site into a project-car log: vehicles, the parts
 you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 
-Built on [Pods](https://wordpress.org/plugins/pods/), which is the only
+It's built on [Pods](https://wordpress.org/plugins/pods/), which is the only
 dependency.
 
 ## What it does
 
-- **Eleven content types** — vehicles, modifications, manufacturers, timeslips,
-  dyno runs, season standings, tracks, clubs, event types, race series and a
-  modification-category taxonomy.
-- **Titles write themselves.** Vehicles become `2002 Pontiac Firebird Trans Am`,
-  modifications `SLP Line Lock`, timeslips `2020-05-09 21:45 Dark Phoenix`.
-- **Weather is looked up automatically.** Temperature and density altitude are
-  pulled from the track's coordinates and the time of the run, via Open-Meteo.
-  No API key.
-- **Twenty display templates** covering vehicle pages, the garage index, track
-  pages and the timeslip list.
-- **Optional vehicle illustrations** generated for cars with no photo
-  (Pollinations free, or Gemini / OpenAI with a paid API key).
-- **A colour scheme you can change** from one settings screen, optionally
-  extended to the whole site.
+Dragonsys Garage Registry sets up eleven content types: vehicles, modifications,
+manufacturers, timeslips, dyno runs, season standings, tracks, clubs, event
+types, race series and a modification-category taxonomy. Titles write
+themselves, so a vehicle becomes `2002 Pontiac Firebird Trans Am`, a
+modification `SLP Line Lock` and a timeslip `2020-05-09 21:45 Dark Phoenix`.
+
+Weather is looked up for you. The temperature and density altitude come from the
+track's coordinates and the time of the run, through Open-Meteo, and no API key
+is needed.
+
+Twenty display templates cover vehicle pages, the garage index, track pages and
+the timeslip list. A car with no photo can get a generated illustration, either
+from Pollinations (free) or from Gemini or OpenAI with a paid API key. The
+colour scheme can be changed from one settings screen, and you can extend it to
+the whole site if you like.
 
 ## Installing
 
 1. Install and activate **Pods** first.
 2. Install this plugin and activate it. On activation it imports the content
-   structure, the display templates, and creates two pages: *The Garage* and
+   structure and the display templates, and creates two pages: *The Garage* and
    *Timeslips*.
-3. Settings → Permalinks → **Save Changes** to flush the URL rules.
+3. Go to Settings → Permalinks and press **Save Changes** to flush the URL
+   rules.
 
 If a `vehicle` pod already exists, activation skips the import rather than
 overwriting anything.
 
 ## Upgrading
 
-An upgrade deliberately does **not** re-import the content structure — that's
+An upgrade deliberately does **not** re-import the content structure, which is
 what stops it trampling a site in use. After updating, go to
 **The Garage → Appearance** and press **Update content structure**, then reload
 the page once. A notice on the Garage screens reminds you.
+
+Version 1.2.2 renamed the plugin to Dragonsys Garage Registry, and it now
+installs into a `dragonsys-garage-registry` folder. WordPress treats that as a
+separate plugin, so deactivate the old Garage Registry before activating the new
+one, then delete the old copy. Your content and settings stay where they are.
 
 Updating from 1.1.x or earlier to 1.2.0 also renames the plugin's stored settings
 and data from the old `dsg_` prefix to `garage_registry_`. That happens by itself on
@@ -48,10 +55,14 @@ media re-title and weather tools are run from **The Garage → Maintenance**.
 
 ## Documentation
 
-- [`docs/install.md`](docs/install.md) — features and full installation
-- [`docs/user-guide.md`](docs/user-guide.md) — how to use it, click by click
-- [`docs/technical-reference.md`](docs/technical-reference.md) — implementation notes,
-  the content model, and the Pods pitfalls that shaped the design
+- [`docs/install.md`](docs/install.md) covers features and full installation.
+- [`docs/user-guide.md`](docs/user-guide.md) shows how to use the plugin, click
+  by click.
+- [`docs/technical-reference.md`](docs/technical-reference.md) has the
+  implementation notes, the content model, and the Pods pitfalls that shaped
+  the design.
+- [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) explains how to report a
+  bug, ask for a feature or send a pull request.
 
 ## Requirements
 

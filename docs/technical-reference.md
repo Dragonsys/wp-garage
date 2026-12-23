@@ -1,4 +1,4 @@
-# Garage Registry — Technical Reference
+# Dragonsys Garage Registry — Technical Reference
 
 Implementation notes for the plugin: how the content model is shaped, how the
 display layer works, what the automatic behaviours do, and the Pods-specific
@@ -58,7 +58,8 @@ data/
 .wordpress-org/              WordPress.org directory assets: screenshots, icon and banner
                              (generated; not in the release zip)
 .github/workflows/check.yml  CI: lint, PHPStan, PHPUnit and the SonarQube Cloud scan
-                             (not in the release zip)
+.github/CONTRIBUTING.md      how to report a bug, request a feature or send a pull request
+                             (nothing under .github/ is in the release zip)
 tests/                       PHPUnit unit tests (development only, not in the release zip)
   Unit/                      the test classes and their TestCase base
   Support/                   FakeWpdb and JsonSent test doubles
@@ -71,12 +72,12 @@ composer.json, composer.lock, phpunit.xml.dist, phpstan.neon.dist, sonar-project
 The release zip is built with `git archive`, and `.gitattributes` leaves the
 development files out of it.
 
-**Load order matters.** `garage-registry` sorts before `pods` alphabetically, so
+Load order matters. The plugin folder, `dragonsys-garage-registry`, sorts before `pods` alphabetically, so
 a file-scope `function_exists( 'pods_api' )` check runs before Pods exists and is
 always false. Every Pods-dependent include is therefore required on
-`plugins_loaded` at priority 5. The failure mode is subtle: the front end looks
-perfect, because Pods renders the templates itself, while the settings page 404s
-and the admin JavaScript never runs.
+`plugins_loaded` at priority 5. When this goes wrong it is easy to miss: the
+front end looks perfect, because Pods renders the templates itself, while the
+settings page 404s and the admin JavaScript never runs.
 
 ### Where the data lives
 
@@ -109,22 +110,22 @@ Eleven types: nine post types, two taxonomies.
 | Manufacturers | `mfg` | taxonomy | Shared brand list, carries a website URL |
 
 > **The Timeslips pod is internally named `race_result`** and its fields are
-> `result_*`. Pods will not rename a pod slug after creation — the input accepts
+> `result_*`. Pods will not rename a pod slug after creation: the input accepts
 > a new value and silently keeps the original. The public URL was changed with
-> **Custom Rewrite Slug** (`rewrite_custom_slug: "timeslip"`) instead. Cosmetic
-> only; renaming the internals means deleting and recreating the pod.
+> **Custom Rewrite Slug** (`rewrite_custom_slug: "timeslip"`) instead. The
+> mismatch is cosmetic, and fixing it would mean deleting and recreating the pod.
 
 ### Vehicle
 
-**Identity** — `year`, `make`, `model`, `nickname`, `tagline`,
-`ownership_status`, `display_order`, `vin`, `color`, `weight_lbs`, `overview`
+The identity group holds `year`, `make`, `model`, `nickname`, `tagline`,
+`ownership_status`, `display_order`, `vin`, `color`, `weight_lbs` and `overview`.
 
-**Powertrain** — `engine_type`, `engine_detail`, `horsepower`, `hp_type`,
-`torque`, `fuel_type`, `drivetrain_type`, `transmission_type`,
-`transmission_detail`, `rear_gear`
+The powertrain group holds `engine_type`, `engine_detail`, `horsepower`,
+`hp_type`, `torque`, `fuel_type`, `drivetrain_type`, `transmission_type`,
+`transmission_detail` and `rear_gear`.
 
-**Partsbin, Wishlist & Photos** — `partsbin`, `wishlist`, `external_links`,
-`videos`, `gallery`
+Partsbin, Wishlist & Photos holds `partsbin`, `wishlist`, `external_links`,
+`videos` and `gallery`.
 
 `horsepower`, `torque` and `weight_lbs` store **bare numbers**. They were
 originally Plain Number fields, which silently stripped typed units such as
@@ -144,8 +145,8 @@ other|Other
 ```
 
 > When a dropdown's labels change but the stored values do not, no data
-> migration is needed and the front end updates by itself — a pick field's magic
-> tag renders the **label**, not the value.
+> migration is needed and the front end updates by itself, because a pick
+> field's magic tag renders the **label**, not the value.
 
 ### Modification
 
@@ -163,21 +164,22 @@ entered once per brand.
 
 ### Timeslip (`race_result`)
 
-Modelled on a printed slip.
+The fields follow a printed slip. The run group holds `result_vehicle`,
+`result_date` (date **and time**), `result_track`, `result_temp`, `result_da`,
+`result_lane` and `result_dialin`.
 
-**Run** — `result_vehicle`, `result_date` (date **and time**), `result_track`,
-`result_temp`, `result_da`, `result_lane`, `result_dialin`
+The increments are `result_rt`, `result_sixty`, `result_330`,
+`result_eighth_et`, `result_eighth_mph`, `result_thousand`, `result_et` and
+`result_mph`.
 
-**Increments** — `result_rt`, `result_sixty`, `result_330`, `result_eighth_et`,
-`result_eighth_mph`, `result_thousand`, `result_et`, `result_mph`
+Result and context come in as `result_win`, `result_notes`,
+`result_event_type`, `result_series`, `result_club`, `result_event`,
+`result_class` and `result_image`.
 
-**Result and context** — `result_win`, `result_notes`, `result_event_type`,
-`result_series`, `result_club`, `result_event`, `result_class`, `result_image`
-
-`result_et` and `result_mph` mean **quarter mile**; they predate the 1/8 and
+`result_et` and `result_mph` mean **quarter mile**. They predate the 1/8 and
 1000 ft fields, which is why they are not named `result_quarter_*`.
 
-The time on `result_date` is load-bearing — it is what the weather lookup uses.
+The time on `result_date` matters, because the weather lookup uses it.
 
 ### Track
 
@@ -193,7 +195,7 @@ the stored **value** (`other`), not the label or an ID.
 Coordinates and elevation are what the density altitude calculation needs. With
 no coordinates there is no lookup at all. A blank elevation is read as 0 ft, the
 same as a literal 0, so the density altitude comes out as if the venue were at
-sea level — fill it in rather than leave it blank.
+sea level, so fill it in rather than leave it blank.
 
 ---
 
@@ -205,18 +207,18 @@ One template serves any number of records.
 
 ### Every public post type needs two templates
 
-1. A **Pods template** attached via Auto Template Options (`pfat_enable`,
-   `pfat_single`) — supplies the content.
-2. A **block template** (`single-<type>`) — suppresses the theme's byline and
-   post navigation.
+1. A **Pods template** attached through Auto Template Options (`pfat_enable`,
+   `pfat_single`), which supplies the content.
+2. A **block template** (`single-<type>`), which suppresses the theme's byline
+   and post navigation.
 
 Without the second, a post type falls through to the theme default and renders a
 stray "Written by" byline and a "More posts" list.
 
 ### Non-public types need explicit access rights
 
-`modification`, `dyno_run` and `season_standing` are non-public — they are only
-ever seen through a vehicle page:
+`modification`, `dyno_run` and `season_standing` are non-public, since they are
+only ever seen through a vehicle page:
 
 ```
 public: 0   publicly_queryable: 0   has_archive: 0
@@ -229,8 +231,8 @@ the per-pod default is "enabled if the content type is public". The symptom is
 that `[pods]` shortcodes render fully for an administrator and **completely
 empty for anonymous visitors**.
 
-The package ships *Dynamic Features* enabled on these three pods, but if an
-install still shows empty tables to visitors, the fix, per pod, is under
+The package ships *Dynamic Features* enabled on these three pods. If an install
+still shows empty tables to visitors, the fix, per pod, is under
 **Pods Admin → Edit Pod → Access Rights**:
 
 - *Dynamic Features* → enable for this content type
@@ -244,8 +246,8 @@ Both are required; the first alone is not enough.
 
 ### Client-side enhancement
 
-Several behaviours are implemented as scripts appended to the templates, each
-guarded by a `window.__*` flag so multiple copies bind once:
+Several behaviours are scripts appended to the templates, each guarded by a
+`window.__*` flag so that multiple copies bind only once:
 
 | Behaviour | What it does |
 |---|---|
@@ -256,9 +258,10 @@ guarded by a `window.__*` flag so multiple copies bind once:
 | Tidy pass | Hides empty rows, empty columns and whole empty sections |
 | Units | Appends `lbs`, `lb-ft`, `bhp` / `whp`, `°F`, `ft` to values that end in a digit |
 
-The mods layout uses `column-width`, not CSS grid — grid leaves ragged
-whitespace because the tallest card sets the row height. `box-sizing:border-box`
-is required, or `width:100%` plus padding overflows the column.
+The mods layout uses `column-width` rather than CSS grid, because grid leaves
+ragged whitespace when the tallest card sets the row height.
+`box-sizing:border-box` is required, or `width:100%` plus padding overflows the
+column.
 
 The unit pass only appends when the value ends in a digit, which is what stops it
 doubling up on a field where the unit was typed by hand.
@@ -297,8 +300,8 @@ automatically.
 Pods renders its fields in **classic meta boxes**, which the block editor does
 not monitor. On a new record with no typed title the editor reports
 `isEditedPostEmpty() === true` and `isEditedPostSaveable() === false`, so the
-Publish button is inert — with no error message, because it is an editor state
-problem rather than a validation failure.
+Publish button does nothing and shows no error message, because this is an
+editor state problem rather than a validation failure.
 
 A small script, printed with `wp_print_inline_script_tag()`, mirrors the derived
 name into the editor title as the relevant fields are typed:
@@ -317,12 +320,12 @@ canonical value on save, so the mirrored value only needs to satisfy the editor.
 `result_temp` (°F) and `result_da` (ft) are filled from the weather at the
 track at the time of the run.
 
-**Source: Open-Meteo** — no API key, no account.
+The source is Open-Meteo, which needs no API key or account.
 
 - Past dates: `archive-api.open-meteo.com/v1/archive`
 - Within the last ~6 days (the archive lags about 5): `api.open-meteo.com/v1/forecast`
 - Hourly: `temperature_2m, relative_humidity_2m, pressure_msl, dew_point_2m`
-- `timezone=auto`, so returned timestamps are local to the track — which is how
+- `timezone=auto`, so returned timestamps are local to the track, which is how
   `result_date` is stored. No timezone conversion is performed, and none should be.
 
 Each request covers the run's date **and the following day**, so a 23:4x run that
@@ -341,8 +344,8 @@ simply fetched again.
    `ρ = (P − Pv)/(287.058T) + Pv/(461.495T)`
 4. `DA_km = 44.3308 − 42.2665 · ρ^0.234969`, then × 3280.84 for feet.
 
-This is humidity-corrected density altitude — the figure a trackside weather
-station reports, not the dry-air approximation.
+The result is humidity-corrected density altitude, the figure a trackside
+weather station reports, not the dry-air approximation.
 
 ### Accuracy
 
@@ -356,13 +359,13 @@ printouts:
 
 95% of temperatures land within 5 °F and 88% of density altitudes within 400 ft.
 The largest misses cluster on one evening where temperature matched closely but
-the recorded DA implies a much higher pressure than the reanalysis — most likely
-a different altimeter setting on the venue's own weather station.
+the recorded DA implies a much higher pressure than the reanalysis. That is most
+likely a different altimeter setting on the venue's own weather station.
 
 ### Firing order
 
-Pods writes meta after `save_post`, so the ordering is sidestepped rather than
-fought:
+Because Pods writes meta after `save_post`, the plugin sidesteps the ordering
+rather than fighting it:
 
 ```php
 add_action( 'save_post_race_result', 'garage_registry_wx_queue', 100, 1 );
@@ -375,18 +378,20 @@ the queue is resolved once per request on `shutdown`, by which point Pods has
 finished. `wp_send_json` calls `die()`, but the `shutdown` action still fires, because
 WordPress runs it from a PHP shutdown function.
 
-**Only blank readings are filled.** A reading that is already there, whether the
+Only blank readings are filled. A reading that is already there, whether the
 temperature or the density altitude, is never rewritten when the timeslip is
-edited, so a correction made by hand sticks; one whose lookup failed (no
-coordinates yet, say) is tried again the next time it is saved. Values written
-automatically are tagged `_garage_registry_wx_auto`; an admin-only maintenance tool
-(`admin-post.php?action=garage_registry_wx&garage_registry_tool=fill`, a dry run unless
-`garage_registry_go=1`, reached from The Garage > Maintenance with a nonce; see
-[The admin tools](#the-admin-tools)) can fill timeslips in bulk, and it too writes
-only the blank readings. Adding `garage_registry_all=1` makes it force the fill: it also
-picks up timeslips that have both readings but were not filled automatically, and
-it rewrites both readings on every timeslip it fills, including one that had only
-a single reading.
+edited, so a correction made by hand sticks. A reading whose lookup failed (no
+coordinates yet, say) is tried again the next time the timeslip is saved. Values
+written automatically are tagged `_garage_registry_wx_auto`.
+
+An admin-only maintenance tool can fill timeslips in bulk
+(`admin-post.php?action=garage_registry_wx&garage_registry_tool=fill`, a dry run
+unless `garage_registry_go=1`, reached from The Garage > Maintenance with a
+nonce; see [The admin tools](#the-admin-tools)), and it too writes only the
+blank readings. Adding `garage_registry_all=1` makes it force the fill. It then
+also picks up timeslips that have both readings but were not filled
+automatically, and it rewrites both readings on every timeslip it fills,
+including one that had only a single reading.
 
 The two fields are hidden from the form rather than removed, so their values
 still submit:
@@ -398,7 +403,8 @@ echo '<style>tr.pods-form-ui-row-name-result-temp,'
 
 Pods wraps every field in `<tr class="… pods-form-ui-row-name-<field>">`, which
 is the hook for hiding any field on any Pods form. Removing the input from the
-DOM instead makes Pods save an empty value — hide, do not delete.
+DOM instead makes Pods save an empty value, so hide the field and do not delete
+it.
 
 `admin_head-post.php` does not fire for this; plain `admin_head` with a
 `$typenow` check does.
@@ -407,9 +413,10 @@ DOM instead makes Pods save an empty value — hide, do not delete.
 
 ## Vehicle illustrations
 
-Generates an illustration for a vehicle with no featured image. Off by default.
+The plugin can generate an illustration for a vehicle that has no featured
+image. The feature is off by default.
 
-Only providers exposing a raster image-generation HTTP API are offered:
+Only providers that expose a raster image-generation HTTP API are offered:
 
 | Provider | Endpoint | Key |
 |---|---|---|
@@ -430,11 +437,11 @@ The legacy Pollinations URL endpoint is keyless and returns image bytes directly
 the newer API documents authentication as required, which is why the older
 URL-shaped endpoint is the no-signup option.
 
-Pollinations responses are validated before use — HTTP 200, a `content-type`
-beginning `image/`, and at least 1 KB of body — otherwise an HTML error page
-would be sideloaded as an image. An optional Pollinations token (for a higher
-rate limit) can be saved but is not needed. Gemini and OpenAI replies must be
-HTTP 200 and carry image data.
+Pollinations responses are validated before use. They need HTTP 200, a
+`content-type` beginning `image/` and at least 1 KB of body, otherwise an HTML
+error page would be sideloaded as an image. An optional Pollinations token (for
+a higher rate limit) can be saved but is not needed. Gemini and OpenAI replies
+must be HTTP 200 and carry image data.
 
 ### Only real images are kept
 
@@ -458,25 +465,27 @@ and `file.php` files are loaded only after the upload has succeeded.
 
 ### Firing
 
-`save_post_vehicle` checks: generation enabled, status `publish`, no featured
-image, no `_garage_registry_img_tried` flag. If all pass it schedules
+On `save_post_vehicle` the plugin checks that generation is enabled, the status
+is `publish`, there is no featured image and there is no
+`_garage_registry_img_tried` flag. If all of those hold, it schedules
 `wp_schedule_single_event( time() + 15, 'garage_registry_img_make', array( $id ) )`.
 
-Deferring to cron does two jobs: the editor never waits on a slow API call, and
+Deferring to cron does two jobs. The editor never waits on a slow API call, and
 by the time the job runs Pods has finished writing the fields the prompt needs.
-The `_garage_registry_img_tried` flag caps a failure at one call rather than one per save.
+The `_garage_registry_img_tried` flag caps a failure at one call rather than one
+per save.
 
-**An uploaded image is never replaced.** `has_post_thumbnail()` is checked first;
-the only override is an explicit checkbox.
+An uploaded image is never replaced. `has_post_thumbnail()` is checked first,
+and the only override is an explicit checkbox.
 
 ### Test, preview, keep
 
 The test button generates an image, renders it inline as a data URI and offers to
-save **that exact image** — the bytes are held in a transient, so "Keep this one"
+save **that exact image**. The bytes are held in a transient, so "Keep this one"
 does not reroll with a different seed. This is what makes the prompt box
 practical to tune.
 
-The refactor that enabled it: generation split into `garage_registry_img_call( $prompt )`
+That works because generation is split into `garage_registry_img_call( $prompt )`
 (provider routing) and `garage_registry_img_attach( $vid, $bytes, $prompt )` (sideload and
 set), so test, keep and generate share one code path. `garage_registry_img_attach()` asks
 `wp_insert_attachment()` to return a `WP_Error` on failure and passes it on, so a
@@ -489,7 +498,7 @@ nothing is held for "Keep this one", and no file is written.
 
 ## Appearance
 
-**The Garage → Appearance.** Four sections.
+The Garage → Appearance screen has four sections.
 
 ### Colours
 
@@ -524,8 +533,8 @@ footer and background follow. Off by default; unticking hands control back.
 
 ### Match the reference site
 
-Imports `data/look.json` — block templates, header and footer parts, the
-navigation menu and global styles — for the active theme.
+This imports `data/look.json` (block templates, header and footer parts, the
+navigation menu and global styles) for the active theme.
 
 Navigation is imported first, because the header block references it by post ID;
 the exported `"ref":N` is rewritten to whatever ID the import produced. Records
@@ -548,9 +557,10 @@ fields match the plugin version.
 
 ### Display templates
 
-Re-applies the Pod Templates and the two plugin pages from the shipped package.
-Reports what changed and keeps a backup, with an Undo button. Idempotent — a
-second run reports everything already current.
+This re-applies the Pod Templates and the two plugin pages from the shipped
+package.
+It reports what changed and keeps a backup, with an Undo button. It is
+idempotent: a second run reports everything already current.
 
 ---
 
@@ -570,7 +580,7 @@ Both are filterable via `garage_registry_use_pods_form`.
 Redundant meta boxes are removed: the raw Custom Fields editor (which duplicates
 the Pods groups and makes it easy to corrupt a record by hand), Discussion and
 Trackbacks, and WordPress' own Manufacturers box (the Pods dropdown is the one
-way to set it). The underlying support is left intact — only the boxes go. Each
+way to set it). The underlying support is left intact; only the boxes go. Each
 box has its own filter (`garage_registry_hide_custom_fields`,
 `garage_registry_hide_discussion`, `garage_registry_hide_manufacturer_box`).
 
@@ -584,7 +594,7 @@ model can be told apart. Implemented through `pods_field_pick_data`,
 `pods_field_pick_value_to_label` and `pods_field_pick_data_ajax_items`.
 
 > The option that looks like it should do this, `pick_display`, **does not exist**
-> in Pods 3.3.9 — zero matches in the entire plugin source. Checking took one
+> in Pods 3.3.9, with zero matches in the entire plugin source. Checking took one
 > command and avoided building on something imaginary.
 
 ---
@@ -593,10 +603,10 @@ model can be told apart. Implemented through `pods_field_pick_data`,
 
 ### Activation
 
-Imports the package, creates the Garage and Timeslips pages, and ensures the Pods
-settings the templates need. If a `vehicle` pod already exists the import is
-**skipped entirely** rather than overwriting anything, and pages are only created
-if their slug is free.
+On activation the plugin imports the package, creates the Garage and Timeslips
+pages, and makes sure the Pods settings the templates need are in place. If a
+`vehicle` pod already exists, the import is **skipped entirely** rather than
+overwriting anything, and a page is only created if its slug is free.
 
 ### Pods SQL clause setting
 
@@ -612,39 +622,40 @@ $allow_sql_clauses = pods_get_setting(
 );
 ```
 
-Activation sets `simple` — the narrowest level that works — only when the setting
-is missing or `0`, never downgrading a site that already allows `all`. It also
-turns on Pods' dynamic features and their `display` feature when either is off. The
-`pods_dynamic_features_allow_sql_clauses` transient must be cleared or the change
-does nothing until it expires. The change is reported in a dismissible notice,
-because it is security-relevant.
+Activation sets `simple`, the narrowest level that works, only when the setting
+is missing or `0`, and never downgrades a site that already allows `all`. It also
+turns on Pods' dynamic features and their `display` feature when either is off.
+The `pods_dynamic_features_allow_sql_clauses` transient must be cleared, or the
+change does nothing until it expires. Because the change is security-relevant,
+it is reported in a dismissible notice.
 
 An `admin_init` healer gated by a version option runs the same check, so an
 existing install repairs itself without a reactivation.
 
 ### The upgrade gap
 
-**An upgrade deliberately does not re-import the content structure.** That guard
-is correct — it stops an upgrade trampling a site in use — but it means a release
-that changes *fields* never reaches an existing install.
+An upgrade deliberately does not re-import the content structure. That guard is
+correct, since it stops an upgrade trampling a site in use, but it means a
+release that changes *fields* never reaches an existing install.
 
-This caused the same class of failure three times before it was addressed
+The same kind of failure happened three times before it was addressed
 generally:
 
 | Release | Shipped as data | Reached existing installs? |
 |---|---|---|
-| 1.0.2 | `supports_editor: 0` in the package | No — fixed later with a runtime filter |
-| 1.0.4 | Corrected Pod Template CSS | No — fixed with an "Update display templates" button |
-| 1.0.7 | New and changed fields | No — which is what prompted a general fix |
+| 1.0.2 | `supports_editor: 0` in the package | No, fixed later with a runtime filter |
+| 1.0.4 | Corrected Pod Template CSS | No, fixed with an "Update display templates" button |
+| 1.0.7 | New and changed fields | No, which is what prompted a general fix |
 
 **Update content structure** is the deliberate opt-in.
 `Pods_Migrate_Packages::import( $json, false )` matches pods, groups and fields
-by name and sets the existing ID, so it updates in place: adds what is missing,
-corrects what changed, duplicates nothing, deletes nothing. The `$replace = true`
-path sets `overwrite`, which does delete, and is not used.
+by name and sets the existing ID, so it updates in place. It adds what is
+missing and corrects what changed, but it duplicates nothing and deletes
+nothing. The `$replace = true` path sets `overwrite`, which does delete, and is
+not used.
 
 Because the importer never deletes, retired fields are listed explicitly in
-`garage_registry_obsolete_fields()` and removed separately — and only after the
+`garage_registry_obsolete_fields()` and removed separately, and only after the
 data that lived in them has moved. The sequencing falls out of hook order:
 
 1. Button — import structure, refresh templates, record the version, reload.
@@ -671,10 +682,10 @@ Migrations live in the plugin, not in throwaway scripts, so an existing install
 receives them. They claim their option **before** doing the work, so a timeout
 cannot leave them looping.
 
-The manufacturer migration is the reference example: free text → taxonomy terms,
-carrying the per-part manufacturer URL onto the term, saving through
-`pods_api()->save_pod_item()` so Pods' own relationship storage is populated, and
-preserving the original text in `_mod_manufacturer_text`.
+The manufacturer migration is the reference example. It turns free text into
+taxonomy terms and carries the per-part manufacturer URL onto the term. It saves
+through `pods_api()->save_pod_item()` so that Pods' own relationship storage is
+populated, and it keeps the original text in `_mod_manufacturer_text`.
 
 ### The 1.2.0 prefix migration
 
@@ -739,17 +750,17 @@ and so on); every one is read with `isset()`, unslashed and sanitized after the
 
 ## Working with Pods — pitfalls
 
-Hard-won, in rough order of how much time each one costs.
+These were learned the hard way, listed roughly by how much time each one costs.
 
 ### Partial package imports are destructive
 
-**A package import replaces a group's fields wholesale — it does not merge.**
+**A package import replaces a group's fields wholesale; it does not merge.**
 Importing a package containing one field deleted the other seven in that group.
 Importing one containing only `pfat_*` options deleted all 18 fields on the
 vehicle pod.
 
-Worse: deleting a relationship field definition **destroys the stored
-relationships**. Plain meta survives; relationships do not.
+Worse, deleting a relationship field definition **destroys the stored
+relationships**. Plain meta survives, but relationships do not.
 
 Always import the complete package, never a fragment.
 
@@ -763,7 +774,7 @@ $pod = pods( 'race_result' );
 $id  = $pod->add( $data );
 ```
 
-The same applies to updates — `pods_api()->save_pod_item()` rather than
+The same applies to updates. Use `pods_api()->save_pod_item()` rather than
 `wp_set_object_terms()` alone, which assigns the term but leaves the Pods
 relationship empty. The symptom is a correct front end and an edit screen whose
 dropdown shows nothing selected.
@@ -772,7 +783,7 @@ dropdown shows nothing selected.
 
 Saving a pod to change an unrelated label emptied a `gallery` field, dropping the
 stored attachment IDs while every other field survived. The suspected trigger is
-the *"You may need to repair this Pod"* notice — saving reconciles those fields,
+the *"You may need to repair this Pod"* notice: saving reconciles those fields,
 and gallery values did not survive it.
 
 Inventory galleries before any pod-level save. Prefer `pods_api()->save_field()`,
@@ -784,7 +795,7 @@ With only `name`, Pods treats the call as a rename and throws *"Field … alread
 exists, you cannot rename"* or *"Pod … already exists"*. Pass `id` alongside
 `pod` and `name`.
 
-`'group' => 10` fails with *"Group (Slug: 10) not found"* — `save_field` wants
+`'group' => 10` fails with *"Group (Slug: 10) not found"*, because `save_field` wants
 the group **slug**, not its ID.
 
 ### Field order and grouping
@@ -798,7 +809,7 @@ The obvious guess is wrong:
 
 A safe reorder is `update_post_meta( $fid, 'group', $gid )` plus
 `wp_update_post( [ 'ID' => $fid, 'menu_order' => $w ] )`, then
-`pods_api()->cache_flush_pods()` — touching no field options at all.
+`pods_api()->cache_flush_pods()`, which touches no field options at all.
 
 ### Magic tags are parsed before shortcodes run
 
@@ -807,8 +818,8 @@ record and blanks out before the loop executes. Child fields must live in a
 separate template referenced with `template="…"`. That is why row templates
 exist.
 
-Correspondingly, **shortcodes do not run inside a row template**. An `[if]` there
-makes the whole row render as nothing. Use a data attribute plus a small script.
+Likewise, **shortcodes do not run inside a row template**. An `[if]` there makes
+the whole row render as nothing, so use a data attribute plus a small script.
 
 ### Never put `&&` in a Pod Template
 
@@ -827,8 +838,8 @@ renders empty, which looks exactly like a query returning no results.
 Send an explicit past date, then confirm `post_status` reads `publish` by
 re-fetching the edit screen.
 
-Diagnose a "query returns nothing" symptom by replacing the row template with an
-inline loop — `[pods name="x" limit="3"]{@field}|[/pods]`. Pipes with empty
+To diagnose a "query returns nothing" symptom, replace the row template with an
+inline loop such as `[pods name="x" limit="3"]{@field}|[/pods]`. Pipes with empty
 fields mean the query is fine and the template is at fault.
 
 ### Reserved query variables
@@ -848,12 +859,12 @@ with `wp_get_post_revisions()`.
 
 ### Verify on the stored value, not the response
 
-A template patch reported success while the stored content was unchanged. Always
-re-read after writing and assert on what is stored.
+A template patch once reported success while the stored content was unchanged, so
+always re-read after writing and assert on what is stored.
 
-The same applies to caches: a change that "will not take effect" is often a save
-that never happened. Confirm the URL or a success notice changed, and verify by
-re-fetching rather than reading the DOM you just typed into.
+The same goes for caches. A change that "will not take effect" is often a save
+that never happened, so confirm that the URL or a success notice changed, and
+verify by re-fetching rather than reading the DOM you just typed into.
 
 ---
 
@@ -936,24 +947,26 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.0.1** | Enable the Pods SQL-clause setting the Garage page needs, instead of failing with an embed error |
 | **1.0.2** | Vehicle add/edit screen uses the same inline Pods form as every other type |
 | **1.0.3** | Appearance screen: panel colours with presets and live preview; one-click import of the reference layout, with undo |
-| **1.0.4** | Colour settings reach every panel — a third of the CSS had the palette hardcoded. Garage types always use the Pods form regardless of install history. Optional whole-site palette. Button to pull in display template fixes |
+| **1.0.4** | Colour settings reach every panel, since a third of the CSS had the palette hardcoded. Garage types always use the Pods form regardless of install history. Optional whole-site palette. Button to pull in display template fixes |
 | **1.0.5** | Hide the raw Custom Fields box on garage edit screens |
 | **1.0.6** | Hide the Discussion and Trackbacks boxes as well |
 | **1.0.7** | A modification can be fitted to several vehicles. Manufacturers become a shared list with a website per brand, migrated from free text. Vehicle dropdowns disambiguated by nickname or colour. Date Installed removed |
-| **1.0.8** | **Update content structure** — applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
+| **1.0.8** | **Update content structure** applies field changes to an existing install, refreshes templates, and warns when the installed structure is older than the plugin |
 | **1.0.9** | Accessibility fixes: the Vehicle Images and Appearance settings tables are no longer marked layout-only, and the Vehicle Images dropdown has a label. Weather cache key uses SHA-256 instead of MD5 |
 | **1.1.0** | Minimums raised to PHP 8.4 and WordPress 6.7. A fresh install no longer shows the structure-update notice. The weather lookup fills only blank readings, so a temperature or density altitude entered by hand is kept. The Image size help text names OpenAI and Pollinations, and the retired `{trim}` placeholder resolves to empty. PHPUnit test suite and CI job added |
 | **1.1.1** | A timeslip with an empty, `0000-00-00` or unreadable run date is titled from its post date, or with just the vehicle name when neither date is usable. Generating a vehicle illustration reports a failed attachment insert instead of claiming success. PHPStan raised to level 6 and the PHPUnit suite widened to 174 tests |
-| **1.2.0** | Every plugin-owned name moves from the `dsg_` prefix to `garage_registry_`, with a one-time migration of stored data (`includes/prefix-migration.php`). The media re-title and weather tools move to nonce-protected links on a new The Garage > Maintenance page, and the old typed addresses are gone. The plugin header declares `Requires Plugins: pods` and the plugin URI points to the GitHub repository. Request input is validated, unslashed and sanitized, the editor scripts use `wp_print_inline_script_tag()`, and the plugin passes the WordPress.org Plugin Check. The re-title tool names media after the uploaded original instead of the `-scaled` copy. External services readme section, directory assets and screenshots. The PHPUnit suite widened to 216 tests |
+| **1.2.0** | Every plugin-owned name moves from the `dsg_` prefix to `garage_registry_`, with a one-time migration of stored data (`includes/prefix-migration.php`). The media re-title and weather tools move to nonce-protected links on a new The Garage > Maintenance page, and the old typed addresses are gone. The plugin header declares `Requires Plugins: pods` and the plugin URI points to the GitHub repository. Request input is validated, unslashed and sanitized, the editor scripts use `wp_print_inline_script_tag()`, and the plugin passes the WordPress.org Plugin Check. The re-title tool names media after the uploaded original instead of the `-scaled` copy. The readme gains an External services section, and directory assets and screenshots are added. The PHPUnit suite widened to 216 tests |
 | **1.2.1** | A reply from an image provider is kept only when its bytes are a real PNG, JPEG or WebP image (`garage_registry_img_mime()`, checked with `getimagesizefromstring()`). Anything else, such as an error page or JSON, becomes a `not_image` error and nothing is saved; the check runs in `garage_registry_img_call()` and again in `garage_registry_img_attach()` before the upload. The file extension comes from the real type, with no `.png` fallback. The PHPUnit suite widened to 238 tests |
+| **1.2.2** | The plugin is renamed Dragonsys Garage Registry after the WordPress.org review, with the slug, text domain and zip folder `dragonsys-garage-registry`. The `garage_registry_` prefix, admin page addresses and stored data stay the same. The docs and the settings-screen text are reworded to read more naturally, and `.github/CONTRIBUTING.md` explains how to report bugs and request features. The PHPUnit suite stays at 238 tests |
 
 ### Notes on the 1.0.7 migration
 
-59 distinct manufacturer names across 94 modifications, 77 blank. A normalised
-comparison found no case variants and no prefix near-duplicates, so the migration
-ran without a merge step. 15 per-part manufacturer URLs moved onto their terms.
+Of the 171 modifications, 94 named a manufacturer (59 distinct names between them)
+and the other 77 had none. A normalised comparison found no case variants and no prefix
+near-duplicates, so the migration ran without a merge step. It moved 15 per-part
+manufacturer URLs onto their terms.
 
-`mod_installed` held `0000-00-00` on all 171 records — no data was lost by
+`mod_installed` held `0000-00-00` on all 171 records, so no data was lost by
 removing it.
 
 Pods draws an **Add New** control for post-type relationships but not for

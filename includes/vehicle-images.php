@@ -95,7 +95,7 @@ function garage_registry_img_call_gemini( $prompt ) {
 			if ( ! empty( $part['inline_data']['data'] ) ) { return base64_decode( $part['inline_data']['data'] ); }
 		}
 	}
-	return new WP_Error( 'noimage', 'Gemini replied without an image. Check the model name supports image output.' );
+	return new WP_Error( 'noimage', 'Gemini replied without an image. Check that the model you chose can produce images.' );
 }
 
 /**
@@ -267,7 +267,7 @@ function garage_registry_img_attach( $vid, $bytes, $prompt = '' ) {
 function garage_registry_img_generate( $vid, $force = false ) {
 	$vid = (int) $vid;
 	if ( 'vehicle' !== get_post_type( $vid ) ) { return new WP_Error( 'type', 'Not a vehicle.' ); }
-	if ( ! $force && has_post_thumbnail( $vid ) ) { return new WP_Error( 'has', 'Already has a featured image.' ); }
+	if ( ! $force && has_post_thumbnail( $vid ) ) { return new WP_Error( 'has', 'This vehicle already has a featured image.' ); }
 
 	$prompt = garage_registry_img_prompt_for( $vid );
 	$bytes  = garage_registry_img_call( $prompt );
@@ -443,7 +443,7 @@ function garage_registry_img_page() {
 			</p>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_key_gemini">Gemini API key</label></th><td>
-			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'Saved. Leave blank to keep it.' : 'not set'; ?>">
 			<?php if ( $o['key_gemini'] ) { ?><label><input type="checkbox" name="garage_registry_clear_gemini" value="1"> clear</label><?php } ?>
 			<p class="description">From Google AI Studio. Stored in the database, never shown again.</p>
 		</td></tr>
@@ -451,7 +451,7 @@ function garage_registry_img_page() {
 			<input type="text" name="garage_registry_model_gemini" id="garage_registry_model_gemini" value="<?php echo esc_attr( $o['model_gemini'] ); ?>" class="regular-text">
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_key_openai">OpenAI API key</label></th><td>
-			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'saved - leave blank to keep' : 'not set'; ?>">
+			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'Saved. Leave blank to keep it.' : 'not set'; ?>">
 			<?php if ( $o['key_openai'] ) { ?><label><input type="checkbox" name="garage_registry_clear_openai" value="1"> clear</label><?php } ?>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_model_openai">OpenAI model</label></th><td>
@@ -462,7 +462,7 @@ function garage_registry_img_page() {
 			<p class="description">flux is the usual choice. No account or key needed.</p>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_token_pollinations">Pollinations token</label></th><td>
-			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'saved - leave blank to keep' : 'optional'; ?>">
+			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'Saved. Leave blank to keep it.' : 'optional'; ?>">
 			<?php if ( $o['token_pollinations'] ) { ?><label><input type="checkbox" name="garage_registry_clear_pollinations" value="1"> clear</label><?php } ?>
 			<p class="description">Only needed if you have signed up for a higher rate limit. Leave blank otherwise.</p>
 		</td></tr>
@@ -479,7 +479,7 @@ function garage_registry_img_page() {
 
 	<hr>
 	<h2>Generate one now</h2>
-	<p>Also the quickest way to check the key works.</p>
+	<p>This is also the quickest way to check that your key works.</p>
 	<p>
 		<label for="garage_registry_img_vehicle">Vehicle</label>
 		<select name="garage_registry_vehicle" id="garage_registry_img_vehicle">

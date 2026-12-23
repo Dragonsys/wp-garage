@@ -184,5 +184,5 @@ function garage_registry_structure_notice() {
 
 	$url = admin_url( 'edit.php?post_type=vehicle&page=garage-registry-look' );
 
-	echo '<div class="notice notice-warning"><p><strong>Garage Registry</strong> has been updated. Open <a href="' . esc_url( $url ) . '">The Garage &rarr; Appearance</a> and press <em>Update content structure</em> so your fields match this version. It is safe to run even when nothing has changed.</p></div>';
+	echo '<div class="notice notice-warning"><p><strong>Dragonsys Garage Registry</strong> has been updated. Open <a href="' . esc_url( $url ) . '">The Garage &rarr; Appearance</a> and press <em>Update content structure</em> so your fields match this version. It is safe to run even when nothing has changed.</p></div>';
 }
