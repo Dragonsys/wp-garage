@@ -1,9 +1,9 @@
-# Garage Registry — Features & Installation
+# Dragonsys Garage Registry — Features & Installation
 
 A WordPress plugin that turns a site into a project-car log: vehicles, the parts
 you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
 
-**Download:** https://github.com/Dragonsys/wp-garage/releases/latest/download/garage-registry.zip
+**Download:** https://github.com/Dragonsys/wp-garage/releases/latest/download/dragonsys-garage-registry.zip
 (the latest release; every version is listed under
 [Releases](https://github.com/Dragonsys/wp-garage/releases))
 
@@ -61,8 +61,8 @@ Plugins → Add New → search **Pods - Custom Content Types and Fields** → In
 Activate. It's free. Garage Registry does nothing without it, and if you install
 them the other way round the content structure won't import. On WordPress 6.5 and newer the plugin header also lists Pods as a required plugin, so WordPress will not activate Garage Registry until Pods is active.
 
-### 2. Install Garage Registry
-Plugins → Add New → **Upload Plugin** → choose `garage-registry.zip` → Install →
+### 2. Install Dragonsys Garage Registry
+Plugins → Add New → **Upload Plugin** → choose `dragonsys-garage-registry.zip` → Install →
 Activate.
 
 On activation it imports eleven content types with all their fields and twenty
@@ -230,6 +230,14 @@ removed only after whatever they held has been moved somewhere else.
 
 A fresh install needs none of this, because it gets everything on activation.
 
+> **Coming from 1.2.1 or earlier?** From 1.2.2 the plugin is called Dragonsys
+> Garage Registry and lives in a `dragonsys-garage-registry` folder instead of
+> `garage-registry`. Because the folder changed, WordPress sees the new zip as a
+> separate plugin rather than an update. Deactivate the old Garage Registry
+> first, then upload and activate the new one, and delete the old one once
+> you're happy. Your vehicles, timeslips, pages and settings all live in the
+> database, so nothing is lost, and activating again won't import anything twice.
+
 > **Coming from 1.1.x or earlier?** Version 1.2.0 renames everything the plugin
 > stores from the old `dsg_` prefix to `garage_registry_`: its saved colour and
 > image settings, the hidden values on vehicles and timeslips, cached weather and
@@ -308,8 +316,8 @@ was saved.*
 
 ## If something goes wrong
 
-**"Garage Registry needs the free Pods plugin".** Install Pods, then deactivate
-and reactivate Garage Registry so the import runs.
+**"Dragonsys Garage Registry needs the free Pods plugin".** Install Pods, then deactivate
+and reactivate Dragonsys Garage Registry so the import runs.
 
 **Import failed notice.** You can paste the bundled `data/garage-package.json` in
 by hand at Pods Admin → Migrate → Packages → Import.

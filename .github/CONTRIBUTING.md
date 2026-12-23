@@ -1,4 +1,4 @@
-# Contributing to Garage Registry
+# Contributing to Dragonsys Garage Registry
 
 Thanks for taking the time to help. Most help comes as an issue, either a bug
 report or an idea for something new. This page explains how to write one that I
