@@ -61,6 +61,8 @@ media re-title and weather tools are run from **The Garage → Maintenance**.
 - [`docs/technical-reference.md`](docs/technical-reference.md) has the
   implementation notes, the content model, and the Pods pitfalls that shaped
   the design.
+- [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) explains how to report a
+  bug, ask for a feature or send a pull request.
 
 ## Requirements
 

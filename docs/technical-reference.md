@@ -58,7 +58,8 @@ data/
 .wordpress-org/              WordPress.org directory assets: screenshots, icon and banner
                              (generated; not in the release zip)
 .github/workflows/check.yml  CI: lint, PHPStan, PHPUnit and the SonarQube Cloud scan
-                             (not in the release zip)
+.github/CONTRIBUTING.md      how to report a bug, request a feature or send a pull request
+                             (nothing under .github/ is in the release zip)
 tests/                       PHPUnit unit tests (development only, not in the release zip)
   Unit/                      the test classes and their TestCase base
   Support/                   FakeWpdb and JsonSent test doubles
@@ -956,6 +957,7 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.1.1** | A timeslip with an empty, `0000-00-00` or unreadable run date is titled from its post date, or with just the vehicle name when neither date is usable. Generating a vehicle illustration reports a failed attachment insert instead of claiming success. PHPStan raised to level 6 and the PHPUnit suite widened to 174 tests |
 | **1.2.0** | Every plugin-owned name moves from the `dsg_` prefix to `garage_registry_`, with a one-time migration of stored data (`includes/prefix-migration.php`). The media re-title and weather tools move to nonce-protected links on a new The Garage > Maintenance page, and the old typed addresses are gone. The plugin header declares `Requires Plugins: pods` and the plugin URI points to the GitHub repository. Request input is validated, unslashed and sanitized, the editor scripts use `wp_print_inline_script_tag()`, and the plugin passes the WordPress.org Plugin Check. The re-title tool names media after the uploaded original instead of the `-scaled` copy. The readme gains an External services section, and directory assets and screenshots are added. The PHPUnit suite widened to 216 tests |
 | **1.2.1** | A reply from an image provider is kept only when its bytes are a real PNG, JPEG or WebP image (`garage_registry_img_mime()`, checked with `getimagesizefromstring()`). Anything else, such as an error page or JSON, becomes a `not_image` error and nothing is saved; the check runs in `garage_registry_img_call()` and again in `garage_registry_img_attach()` before the upload. The file extension comes from the real type, with no `.png` fallback. The PHPUnit suite widened to 238 tests |
+| **1.2.2** | The plugin is renamed Dragonsys Garage Registry after the WordPress.org review, with the slug, text domain and zip folder `dragonsys-garage-registry`. The `garage_registry_` prefix, admin page addresses and stored data stay the same. The docs and the settings-screen text are reworded to read more naturally, and `.github/CONTRIBUTING.md` explains how to report bugs and request features. The PHPUnit suite stays at 238 tests |
 
 ### Notes on the 1.0.7 migration
 
