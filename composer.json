@@ -1,6 +1,6 @@
 {
     "name": "dragonsys/wp-garage",
-    "description": "Garage Registry, a WordPress plugin. This file only manages the development tools; the plugin itself has no Composer dependencies.",
+    "description": "Dragonsys Garage Registry, a WordPress plugin. This file only manages the development tools; the plugin itself has no Composer dependencies.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
     "require": {

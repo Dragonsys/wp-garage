@@ -63,7 +63,7 @@ add_action( 'admin_notices', function () {
 	$changed = get_option( 'garage_registry_pods_changed' );
 	if ( empty( $changed ) ) { return; }
 	delete_option( 'garage_registry_pods_changed' );
-	echo '<div class="notice notice-info is-dismissible"><p><strong>Garage Registry</strong> turned on the Pods settings it needs: ';
+	echo '<div class="notice notice-info is-dismissible"><p><strong>Dragonsys Garage Registry</strong> turned on the Pods settings it needs: ';
 	echo esc_html( implode( ', ', (array) $changed ) );
 	echo '. These live under Pods Admin &rsaquo; Settings &rsaquo; Dynamic Features, and the Garage page cannot query your vehicles without them.</p></div>';
 } );
@@ -157,6 +157,6 @@ add_action( 'admin_notices', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$state = get_option( 'garage_registry_import', '' );
 	if ( 0 !== strpos( (string) $state, 'failed' ) ) { return; }
-	echo '<div class="notice notice-error is-dismissible"><p><strong>Garage Registry:</strong> ' . esc_html( $state );
+	echo '<div class="notice notice-error is-dismissible"><p><strong>Dragonsys Garage Registry:</strong> ' . esc_html( $state );
 	echo ' &mdash; you can still set it up by pasting <code>data/garage-package.json</code> into Pods Admin &rsaquo; Migrate &rsaquo; Packages, or deactivate and reactivate the plugin to try again.</p></div>';
 } );

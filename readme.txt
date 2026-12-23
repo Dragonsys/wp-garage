@@ -1,4 +1,4 @@
-=== Garage Registry ===
+=== Dragonsys Garage Registry ===
 Contributors: dragonsys
 Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
@@ -12,7 +12,7 @@ A registry for car projects: vehicles, modifications, timeslips, dyno runs, trac
 
 == Description ==
 
-Garage Registry turns a WordPress site into a project car log. It sets up eleven content
+Dragonsys Garage Registry turns a WordPress site into a project car log. It sets up eleven content
 types with Pods and ships the front end templates that display them.
 
 * Vehicles, with year, make, model, nickname, ownership status, drivetrain, photos and videos

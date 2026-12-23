@@ -1,4 +1,4 @@
-# Garage Registry
+# Dragonsys Garage Registry
 
 A WordPress plugin that turns a site into a project-car log: vehicles, the parts
 you've bolted to them, every timeslip, dyno runs, tracks, clubs and race series.
@@ -8,7 +8,7 @@ dependency.
 
 ## What it does
 
-Garage Registry sets up eleven content types: vehicles, modifications,
+Dragonsys Garage Registry sets up eleven content types: vehicles, modifications,
 manufacturers, timeslips, dyno runs, season standings, tracks, clubs, event
 types, race series and a modification-category taxonomy. Titles write
 themselves, so a vehicle becomes `2002 Pontiac Firebird Trans Am`, a
@@ -42,6 +42,11 @@ An upgrade deliberately does **not** re-import the content structure, which is
 what stops it trampling a site in use. After updating, go to
 **The Garage → Appearance** and press **Update content structure**, then reload
 the page once. A notice on the Garage screens reminds you.
+
+Version 1.2.2 renamed the plugin to Dragonsys Garage Registry, and it now
+installs into a `dragonsys-garage-registry` folder. WordPress treats that as a
+separate plugin, so deactivate the old Garage Registry before activating the new
+one, then delete the old copy. Your content and settings stay where they are.
 
 Updating from 1.1.x or earlier to 1.2.0 also renames the plugin's stored settings
 and data from the old `dsg_` prefix to `garage_registry_`. That happens by itself on

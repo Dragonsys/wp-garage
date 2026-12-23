@@ -1,4 +1,4 @@
-# Garage Registry — Technical Reference
+# Dragonsys Garage Registry — Technical Reference
 
 Implementation notes for the plugin: how the content model is shaped, how the
 display layer works, what the automatic behaviours do, and the Pods-specific
@@ -71,7 +71,7 @@ composer.json, composer.lock, phpunit.xml.dist, phpstan.neon.dist, sonar-project
 The release zip is built with `git archive`, and `.gitattributes` leaves the
 development files out of it.
 
-Load order matters. `garage-registry` sorts before `pods` alphabetically, so
+Load order matters. The plugin folder, `dragonsys-garage-registry`, sorts before `pods` alphabetically, so
 a file-scope `function_exists( 'pods_api' )` check runs before Pods exists and is
 always false. Every Pods-dependent include is therefore required on
 `plugins_loaded` at priority 5. When this goes wrong it is easy to miss: the
