@@ -18,11 +18,27 @@ final class StructureTest extends TestCase {
 	/** @var int How many times cache_flush_pods() ran. */
 	private int $flushes = 0;
 
+	/** @var list<int> IDs of the modifications get_posts() returns. */
+	private array $mods = array();
+
+	/** @var array<int, list<object>> Manufacturers list entries assigned to a modification, by post ID. */
+	private array $assigned = array();
+
+	/** @var array<int, array<string, mixed>> Term meta by term ID. */
+	private array $termMeta = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->deleted = array();
-		$this->flushes = 0;
+		$this->deleted  = array();
+		$this->flushes  = 0;
+		$this->mods     = array();
+		$this->assigned = array();
+		$this->termMeta = array();
+
+		Functions\when( 'get_posts' )->alias( fn () => $this->mods );
+		Functions\when( 'get_the_terms' )->alias( fn ( $id ) => $this->assigned[ $id ] ?? false );
+		Functions\when( 'get_term_meta' )->alias( fn ( $id, $key ) => $this->termMeta[ $id ][ $key ] ?? '' );
 	}
 
 	/**
@@ -254,5 +270,135 @@ final class StructureTest extends TestCase {
 		garage_registry_drop_obsolete_fields();
 
 		$this->assertSame( array(), $this->options['garage_registry_obsolete_dropped']['fields'] );
+	}
+
+	// Retired fields that still hold data are left alone
+
+	/** All three retired fields exist in Pods. */
+	private function withAllRetiredFields(): void {
+		$field = static fn ( int $id ) => new class( $id ) {
+			public function __construct( private int $id ) {}
+			public function get_id() { return $this->id; }
+		};
+		$this->podsApi(
+			array( array() ),
+			array(
+				'modification.mod_installed'         => $field( 11 ),
+				'modification.mod_manufacturer'      => $field( 12 ),
+				'modification.mod_manufacturer_link' => $field( 13 ),
+			)
+		);
+	}
+
+	/** @return list<string> The names of the fields delete_field() was asked to remove. */
+	private function deletedNames(): array {
+		return array_map( static fn ( $args ) => $args['name'], $this->deleted );
+	}
+
+	public function testBlankAndZeroDatesDoNotCountAsData(): void {
+		$this->migrationDone();
+		$this->withAllRetiredFields();
+		$this->mods = array( 1, 2, 3, 4 );
+		$this->meta[1]['mod_installed'] = '';
+		$this->meta[2]['mod_installed'] = '0000-00-00';
+		$this->meta[3]['mod_installed'] = '0000-00-00 00:00:00';
+		$this->meta[4]['mod_installed'] = null;
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertContains( 'mod_installed', $this->deletedNames() );
+	}
+
+	public function testAnInstalledDateKeepsTheFieldAndTheJobOpen(): void {
+		$this->migrationDone();
+		$this->withAllRetiredFields();
+		$this->mods = array( 1, 2 );
+		$this->meta[2]['mod_installed'] = '2023-04-15';
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertNotContains( 'mod_installed', $this->deletedNames() );
+		$this->assertContains( 'mod_manufacturer', $this->deletedNames(), 'The other fields hold nothing, so they still go.' );
+		$this->assertArrayNotHasKey( 'garage_registry_obsolete_dropped', $this->options, 'The job is not finished while a field is left.' );
+		$this->assertSame( array( 'mod_installed' ), $this->options['garage_registry_obsolete_kept']['fields'] );
+	}
+
+	public function testManufacturerTextWithNoListEntryKeepsTheField(): void {
+		$this->migrationDone();
+		$this->withAllRetiredFields();
+		$this->mods = array( 1 );
+		$this->meta[1]['mod_manufacturer'] = 'Holley';
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertNotContains( 'mod_manufacturer', $this->deletedNames() );
+		$this->assertArrayNotHasKey( 'garage_registry_obsolete_dropped', $this->options );
+	}
+
+	public function testManufacturerTextThatWasMovedOntoTheListGoes(): void {
+		$this->migrationDone();
+		$this->withAllRetiredFields();
+		$this->mods = array( 1 );
+		$this->meta[1]['mod_manufacturer']      = 'Holley';
+		$this->meta[1]['mod_manufacturer_link'] = 'https://holley.example';
+		$this->assigned[1]                      = array( (object) array( 'term_id' => 50 ) );
+		$this->termMeta[50]['mfg_url']          = 'https://holley.example';
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertContains( 'mod_manufacturer', $this->deletedNames() );
+		$this->assertContains( 'mod_manufacturer_link', $this->deletedNames() );
+		$this->assertArrayHasKey( 'garage_registry_obsolete_dropped', $this->options );
+	}
+
+	public function testAWebsiteThatNeverReachedTheManufacturerKeepsTheLinkField(): void {
+		$this->migrationDone();
+		$this->withAllRetiredFields();
+		$this->mods = array( 1 );
+		$this->meta[1]['mod_manufacturer_link'] = 'https://holley.example';
+		$this->assigned[1]                      = array( (object) array( 'term_id' => 50 ) );
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertNotContains( 'mod_manufacturer_link', $this->deletedNames() );
+		$this->assertSame( array( 'mod_manufacturer_link' ), $this->options['garage_registry_obsolete_kept']['fields'] );
+	}
+
+	public function testALeftOverFieldIsNotCheckedAgainTheSameDay(): void {
+		$this->migrationDone();
+		$this->options['garage_registry_obsolete_kept'] = array( 'checked' => time() - 60, 'fields' => array( 'mod_installed' ) );
+		$this->withAllRetiredFields();
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertSame( array(), $this->deleted );
+		$this->assertSame( array(), $this->optionWrites );
+	}
+
+	public function testALeftOverFieldIsCheckedAgainAfterADayAndTheJobFinishesOnceItIsEmpty(): void {
+		$this->migrationDone();
+		$this->options['garage_registry_obsolete_kept'] = array( 'checked' => time() - 2 * DAY_IN_SECONDS, 'fields' => array( 'mod_installed' ) );
+		Functions\when( 'delete_option' )->alias( function ( $name ) {
+			unset( $this->options[ $name ] );
+			return true;
+		} );
+		$this->withAllRetiredFields();
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertContains( 'mod_installed', $this->deletedNames() );
+		$this->assertArrayHasKey( 'garage_registry_obsolete_dropped', $this->options );
+		$this->assertArrayNotHasKey( 'garage_registry_obsolete_kept', $this->options );
+	}
+
+	public function testAFreshInstallMarkerStopsTheJobBeforeAnyLookup(): void {
+		$this->migrationDone();
+		$this->options['garage_registry_obsolete_dropped'] = 1;
+		$this->withAllRetiredFields();
+
+		garage_registry_drop_obsolete_fields();
+
+		$this->assertSame( array(), $this->deleted );
+		$this->assertSame( array(), $this->optionWrites );
 	}
 }

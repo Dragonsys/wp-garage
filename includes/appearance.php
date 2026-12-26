@@ -121,14 +121,14 @@ function garage_registry_look_colors() {
 }
 
 /**
- * Print the override block.
+ * Add the override block to the page's styles.
  *
  * The Pod Templates declare the variables on .dr-* elements with an inline
  * style tag inside the body, so a plain .dr-vehicle rule in the head would
  * lose on document order. Prefixing with body raises the specificity, which
  * wins regardless of where the rule sits.
  */
-add_action( 'wp_head', 'garage_registry_look_print_css', 99 );
+add_action( 'wp_enqueue_scripts', 'garage_registry_look_inline_css', 99 );
 
 /**
  * Is the whole-site recolour switched on?
@@ -189,7 +189,7 @@ function garage_registry_look_theme_map( $c ) {
 }
 
 /**
- * Print the palette.
+ * Queue the palette as an inline style on the plugin's own stylesheet handle.
  *
  * Two selectors, on purpose. The Pod Templates declare the variables on
  * their own .dr-* wrapper with a style tag inside the body, so a rule in the
@@ -202,7 +202,7 @@ function garage_registry_look_theme_map( $c ) {
  *
  * @return void
  */
-function garage_registry_look_print_css() {
+function garage_registry_look_inline_css() {
 	$colors = garage_registry_look_colors();
 	$vars   = '';
 
@@ -221,7 +221,10 @@ function garage_registry_look_print_css() {
 		$css .= ':root:root{' . $theme . '}';
 	}
 
-	echo '<style id="garage-registry-colors">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+	// A handle with no file behind it: WordPress prints the CSS as a style tag with the id garage-registry-colors-inline-css.
+	wp_register_style( 'garage-registry-colors', false, array(), GARAGE_REGISTRY_VERSION );
+	wp_enqueue_style( 'garage-registry-colors' );
+	wp_add_inline_style( 'garage-registry-colors', $css );
 }
 
 add_action( 'admin_menu', 'garage_registry_look_menu', 60 );
@@ -232,7 +235,7 @@ add_action( 'admin_menu', 'garage_registry_look_menu', 60 );
  * @return void
  */
 function garage_registry_look_menu() {
-	add_submenu_page(
+	$hook = add_submenu_page(
 		'edit.php?post_type=vehicle',
 		'Garage Appearance',
 		'Appearance',
@@ -240,6 +243,29 @@ function garage_registry_look_menu() {
 		'garage-registry-look',
 		'garage_registry_look_page'
 	);
+
+	if ( $hook ) {
+		add_action( 'load-' . $hook, 'garage_registry_look_hook_assets' );
+	}
+}
+
+/**
+ * Queue the Appearance screen's assets; runs only while that screen loads.
+ *
+ * @return void
+ */
+function garage_registry_look_hook_assets() {
+	add_action( 'admin_enqueue_scripts', 'garage_registry_look_assets' );
+}
+
+/**
+ * Load the Appearance screen's styles and the script behind the colour boxes, the presets and the preview.
+ *
+ * @return void
+ */
+function garage_registry_look_assets() {
+	garage_registry_enqueue_admin_style();
+	garage_registry_enqueue_admin_script( 'appearance' );
 }
 
 /**
@@ -328,6 +354,15 @@ function garage_registry_look_import( $set_front_page = false ) {
 			$id         = wp_update_post( wp_slash( $post ) );
 		} else {
 			$id = wp_insert_post( wp_slash( $post ) );
+
+			// Nothing was there before, so undoing means deleting what was just made.
+			if ( $id ) {
+				$backup['items'][] = array(
+					'id'      => (int) $id,
+					'created' => true,
+					'type'    => $type,
+				);
+			}
 		}
 
 		// Without the $wp_error argument both functions return 0 on failure, never a WP_Error.
@@ -416,6 +451,11 @@ function garage_registry_look_import( $set_front_page = false ) {
 				)
 			);
 			if ( $id ) {
+				$backup['items'][] = array(
+					'id'      => (int) $id,
+					'created' => true,
+					'type'    => 'wp_global_styles',
+				);
 				wp_set_object_terms( $id, $theme, 'wp_theme' );
 				$log[] = 'Global styles';
 			}
@@ -437,6 +477,8 @@ function garage_registry_look_import( $set_front_page = false ) {
 		}
 	}
 
+	$backup = garage_registry_look_merge_backup( get_option( 'garage_registry_look_backup', array() ), $backup );
+
 	update_option( 'garage_registry_look_backup', $backup, false );
 	garage_registry_look_flush();
 
@@ -444,9 +486,83 @@ function garage_registry_look_import( $set_front_page = false ) {
 }
 
 /**
- * Restore whatever the importer overwrote.
+ * Fold a new backup into the one a previous run left behind.
  *
- * @return int|WP_Error How many items were restored, or why there was nothing to restore.
+ * Applying twice must still undo back to how the site was before the first run. So anything the older backup already
+ * holds keeps its older entry, which is the true original, and the newer run only adds what is new.
+ *
+ * @param mixed                $old The backup option as stored; anything that is not a backup with items is ignored.
+ * @param array<string, mixed> $new The backup the latest run built.
+ * @return array<string, mixed> The new backup, with the older entries carried over.
+ */
+function garage_registry_look_merge_backup( $old, $new ) {
+	if ( ! is_array( $old ) || empty( $old['items'] ) || ! is_array( $old['items'] ) ) {
+		return $new;
+	}
+
+	$items = array();
+	foreach ( $old['items'] as $item ) {
+		if ( ! empty( $item['id'] ) ) {
+			$items[ (int) $item['id'] ] = $item;
+		}
+	}
+	foreach ( $new['items'] as $item ) {
+		if ( ! empty( $item['id'] ) && ! isset( $items[ (int) $item['id'] ] ) ) {
+			$items[ (int) $item['id'] ] = $item;
+		}
+	}
+
+	$new['items'] = array_values( $items );
+	if ( ! isset( $new['front'] ) && isset( $old['front'] ) ) {
+		$new['front'] = $old['front'];
+	}
+
+	return $new;
+}
+
+/**
+ * Put back the posts a backup lists: restore what was overwritten, delete what was created.
+ *
+ * @param array<int, array<string, mixed>> $items Backup entries. An entry with created set names a post the run made, and
+ *                                                is deleted for good if it is still the post type that was recorded.
+ * @return int How many entries were handled.
+ */
+function garage_registry_look_restore_items( $items ) {
+	$count = 0;
+
+	foreach ( $items as $item ) {
+		if ( empty( $item['id'] ) ) {
+			continue;
+		}
+
+		$id = (int) $item['id'];
+
+		if ( ! empty( $item['created'] ) ) {
+			if ( isset( $item['type'] ) && get_post_type( $id ) === $item['type'] ) {
+				wp_delete_post( $id, true );
+				$count++;
+			}
+			continue;
+		}
+
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $id,
+					'post_content' => (string) $item['content'],
+				)
+			)
+		);
+		$count++;
+	}
+
+	return $count;
+}
+
+/**
+ * Restore whatever the importer overwrote, and remove what it added.
+ *
+ * @return int|WP_Error How many items were restored or removed, or why there was nothing to undo.
  */
 function garage_registry_look_undo() {
 	$backup = get_option( 'garage_registry_look_backup', array() );
@@ -455,21 +571,7 @@ function garage_registry_look_undo() {
 		return new WP_Error( 'nothing', 'There is nothing to undo.' );
 	}
 
-	$count = 0;
-	foreach ( $backup['items'] as $item ) {
-		if ( empty( $item['id'] ) ) {
-			continue;
-		}
-		wp_update_post(
-			wp_slash(
-				array(
-					'ID'           => (int) $item['id'],
-					'post_content' => (string) $item['content'],
-				)
-			)
-		);
-		$count++;
-	}
+	$count = garage_registry_look_restore_items( $backup['items'] );
 
 	if ( ! empty( $backup['front'] ) ) {
 		update_option( 'show_on_front', $backup['front']['show_on_front'] );
@@ -558,7 +660,7 @@ function garage_registry_look_refresh_templates() {
 			wp_update_post( wp_slash( array( 'ID' => $found[0]->ID, 'post_content' => $code ) ) );
 			$out['updated']++;
 		} else {
-			wp_insert_post(
+			$new_id = wp_insert_post(
 				wp_slash(
 					array(
 						'post_type'    => '_pods_template',
@@ -568,6 +670,16 @@ function garage_registry_look_refresh_templates() {
 					)
 				)
 			);
+
+			// Undo has to delete a template this run added, not leave it behind.
+			if ( $new_id ) {
+				$backup['items'][] = array(
+					'id'      => (int) $new_id,
+					'created' => true,
+					'type'    => '_pods_template',
+				);
+			}
+
 			$out['added']++;
 		}
 	}
@@ -599,6 +711,7 @@ function garage_registry_look_refresh_templates() {
 	}
 
 	if ( $backup['items'] ) {
+		$backup = garage_registry_look_merge_backup( get_option( 'garage_registry_look_tpl_backup', array() ), $backup );
 		update_option( 'garage_registry_look_tpl_backup', $backup, false );
 	}
 
@@ -623,14 +736,7 @@ function garage_registry_look_refresh_undo() {
 		return new WP_Error( 'nothing', 'There is nothing to undo.' );
 	}
 
-	$count = 0;
-	foreach ( $backup['items'] as $item ) {
-		if ( empty( $item['id'] ) ) {
-			continue;
-		}
-		wp_update_post( wp_slash( array( 'ID' => (int) $item['id'], 'post_content' => (string) $item['content'] ) ) );
-		$count++;
-	}
+	$count = garage_registry_look_restore_items( $backup['items'] );
 
 	delete_option( 'garage_registry_look_tpl_backup' );
 
@@ -746,14 +852,14 @@ function garage_registry_look_page() {
 	$theme    = get_stylesheet();
 	$expects  = is_array( $packaged ) && ! empty( $packaged['theme'] ) ? $packaged['theme'] : 'twentytwentyfive';
 
-	echo '<div class="wrap"><h1>Garage Appearance</h1>';
+	echo '<div class="wrap garage-registry-look"><h1>Garage Appearance</h1>';
 
 	if ( $notice ) {
 		echo '<div class="notice notice-success"><p>' . esc_html( $notice ) . '</p></div>';
 	}
 
 	if ( $log ) {
-		echo '<div class="notice notice-info"><p><strong>Changed:</strong></p><ul style="list-style:disc;margin-left:20px">';
+		echo '<div class="notice notice-info"><p><strong>Changed:</strong></p><ul class="garage-registry-look-log">';
 		foreach ( $log as $line ) {
 			echo '<li>' . esc_html( $line ) . '</li>';
 		}
@@ -776,8 +882,8 @@ function garage_registry_look_page() {
 	echo '<table class="form-table"><tbody>';
 	foreach ( $colors as $key => $value ) {
 		echo '<tr><th scope="row"><label for="garage-registry-c-' . esc_attr( $key ) . '">' . esc_html( $labels[ $key ] ) . '</label></th><td>';
-		echo '<input type="color" id="garage-registry-c-' . esc_attr( $key ) . '" class="garage-registry-color" data-key="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" style="vertical-align:middle;height:34px;width:60px">';
-		echo ' <input type="text" name="garage_registry_color[' . esc_attr( $key ) . ']" class="garage-registry-hex" data-key="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" style="width:110px;vertical-align:middle" spellcheck="false">';
+		echo '<input type="color" id="garage-registry-c-' . esc_attr( $key ) . '" class="garage-registry-color" data-key="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '">';
+		echo ' <input type="text" name="garage_registry_color[' . esc_attr( $key ) . ']" class="garage-registry-hex" data-key="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '" spellcheck="false">';
 		echo ' <code>--dr-' . esc_html( $key ) . '</code>';
 		echo '</td></tr>';
 	}
@@ -786,12 +892,12 @@ function garage_registry_look_page() {
 	echo '<p><label><input type="checkbox" name="garage_registry_look_theme_on" value="1" ' . checked( garage_registry_look_theme_enabled(), true, false ) . '> <strong>Use these colours for the whole site</strong>, including the header, footer, page background and links, not just the garage panels.</label><br><span class="description">This overrides the theme palette in Appearance &rarr; Editor &rarr; Styles while it is ticked. Untick it to hand control back to the theme.</span></p>';
 
 	echo '<h3>Preview</h3>';
-	echo '<div id="garage-registry-preview" style="max-width:520px;border-radius:6px;overflow:hidden;font-family:system-ui,sans-serif">';
-	echo '<div class="p-wrap" style="padding:16px">';
-	echo '<h4 class="p-h" style="margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Best runs</h4>';
-	echo '<table class="p-t" style="width:100%;border-collapse:collapse;font-size:13px">';
-	echo '<tr><th class="p-lbl" style="text-align:left;padding:7px 9px">Best 1/4 ET</th><td class="p-td" style="padding:7px 9px">12.480</td><td class="p-dim" style="padding:7px 9px">Bandimere</td></tr>';
-	echo '<tr><th class="p-lbl" style="text-align:left;padding:7px 9px">Best 60 ft</th><td class="p-td" style="padding:7px 9px">1.842</td><td class="p-dim" style="padding:7px 9px">Bandimere</td></tr>';
+	echo '<div id="garage-registry-look-preview" class="garage-registry-look-preview">';
+	echo '<div class="garage-registry-p-wrap">';
+	echo '<h4 class="garage-registry-p-h">Best runs</h4>';
+	echo '<table class="garage-registry-p-t">';
+	echo '<tr><th class="garage-registry-p-lbl">Best 1/4 ET</th><td class="garage-registry-p-td">12.480</td><td class="garage-registry-p-dim">Bandimere</td></tr>';
+	echo '<tr><th class="garage-registry-p-lbl">Best 60 ft</th><td class="garage-registry-p-td">1.842</td><td class="garage-registry-p-dim">Bandimere</td></tr>';
 	echo '</table></div></div>';
 
 	echo '<p class="submit"><button type="submit" name="garage_registry_look_colors_save" class="button button-primary">Save colours</button> ';
@@ -813,7 +919,7 @@ function garage_registry_look_page() {
 
 		echo '<p><label><input type="checkbox" name="garage_registry_look_front" value="1"> Also make the Garage page the site front page</label></p>';
 
-		echo '<p class="submit"><button type="submit" name="garage_registry_look_apply" class="button button-primary" onclick="return confirm(\'This overwrites your templates, header, footer and menu. Continue?\')">Apply the Garage look</button>';
+		echo '<p class="submit"><button type="submit" name="garage_registry_look_apply" class="button button-primary" data-garage-registry-confirm="' . esc_attr( 'This overwrites your templates, header, footer and menu. Continue?' ) . '">Apply the Garage look</button>';
 
 		if ( ! empty( $backup['items'] ) ) {
 			echo ' <button type="submit" name="garage_registry_look_undo" class="button">Undo (from ' . esc_html( $backup['when'] ) . ')</button>';
@@ -830,7 +936,7 @@ function garage_registry_look_page() {
 	$structure_version = get_option( 'garage_registry_structure_version' );
 
 	if ( GARAGE_REGISTRY_VERSION === $structure_version ) {
-		echo '<p><span class="dashicons dashicons-yes" style="color:#46b450"></span> Your fields match version ' . esc_html( GARAGE_REGISTRY_VERSION ) . '.</p>';
+		echo '<p><span class="dashicons dashicons-yes garage-registry-look-ok"></span> Your fields match version ' . esc_html( GARAGE_REGISTRY_VERSION ) . '.</p>';
 	} else {
 		echo '<div class="notice notice-warning inline"><p>Your fields were installed by ' . ( $structure_version ? 'version ' . esc_html( $structure_version ) : 'an earlier version' ) . ', and this plugin is ' . esc_html( GARAGE_REGISTRY_VERSION ) . '.</p></div>';
 	}
@@ -853,24 +959,6 @@ function garage_registry_look_page() {
 	echo '<p class="description">Templates you have edited yourself will be overwritten. Anything changed is backed up first.</p>';
 
 	echo '</form>';
-
-	echo '<script>(function(){';
-	echo 'var p=document.getElementById("garage-registry-preview");';
-	echo 'function paint(){var g=function(k){var e=document.querySelector(".garage-registry-hex[data-key=\'"+k+"\']");return e?e.value:"";};';
-	echo 'var bg=g("bg"),panel=g("panel"),line=g("line"),txt=g("txt"),dim=g("dim"),red=g("red");';
-	echo 'p.style.background=bg;p.style.color=txt;p.style.border="1px solid "+line;';
-	echo 'p.querySelector(".p-h").style.color=red;';
-	echo 'p.querySelectorAll(".p-t tr").forEach(function(r){r.style.background=panel;});';
-	echo 'p.querySelectorAll(".p-t th,.p-t td").forEach(function(c){c.style.borderBottom="1px solid "+line;});';
-	echo 'p.querySelectorAll(".p-lbl").forEach(function(c){c.style.color=red;});';
-	echo 'p.querySelectorAll(".p-dim").forEach(function(c){c.style.color=dim;});';
-	echo '}';
-	echo 'document.querySelectorAll(".garage-registry-color").forEach(function(i){i.addEventListener("input",function(){var t=document.querySelector(".garage-registry-hex[data-key=\'"+i.dataset.key+"\']");t.value=i.value;paint();});});';
-	echo 'document.querySelectorAll(".garage-registry-hex").forEach(function(i){i.addEventListener("input",function(){var t=document.querySelector(".garage-registry-color[data-key=\'"+i.dataset.key+"\']");if(/^#[0-9a-fA-F]{6}$/.test(i.value)){t.value=i.value;}paint();});});';
-	echo 'var sel=document.getElementById("garage-registry-preset");';
-	echo 'sel.addEventListener("change",function(){if(!sel.value){return;}var v=JSON.parse(sel.value);Object.keys(v).forEach(function(k){var a=document.querySelector(".garage-registry-hex[data-key=\'"+k+"\']"),b=document.querySelector(".garage-registry-color[data-key=\'"+k+"\']");if(a){a.value=v[k];}if(b){b.value=v[k];}});paint();});';
-	echo 'paint();';
-	echo '})();</script>';
 
 	echo '</div>';
 }
