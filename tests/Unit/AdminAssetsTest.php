@@ -3,7 +3,6 @@ declare( strict_types=1 );
 
 namespace Dragonsys\GarageRegistry\Tests\Unit;
 
-use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -186,23 +185,24 @@ final class AdminAssetsTest extends TestCase {
 
 	public function testTheVehicleImagesAssetsAreOnlyQueuedWhileThatPageLoads(): void {
 		Functions\when( 'add_submenu_page' )->justReturn( 'vehicle_page_images' );
-		Actions\expectAdded( 'load-vehicle_page_images' )->once()->with( 'garage_registry_img_hook_assets' );
-
 		garage_registry_img_menu();
+
+		$this->assertNotFalse( has_action( 'load-vehicle_page_images', 'garage_registry_img_hook_assets' ) );
 	}
 
 	public function testTheAppearanceAssetsAreOnlyQueuedWhileThatPageLoads(): void {
 		Functions\when( 'add_submenu_page' )->justReturn( 'vehicle_page_look' );
-		Actions\expectAdded( 'load-vehicle_page_look' )->once()->with( 'garage_registry_look_hook_assets' );
-
 		garage_registry_look_menu();
+
+		$this->assertNotFalse( has_action( 'load-vehicle_page_look', 'garage_registry_look_hook_assets' ) );
 	}
 
 	public function testLoadingAPluginPageQueuesItsAssetsForTheEnqueueHook(): void {
-		Actions\expectAdded( 'admin_enqueue_scripts' )->twice();
-
 		garage_registry_img_hook_assets();
 		garage_registry_look_hook_assets();
+
+		$this->assertNotFalse( has_action( 'admin_enqueue_scripts', 'garage_registry_img_assets' ) );
+		$this->assertNotFalse( has_action( 'admin_enqueue_scripts', 'garage_registry_look_assets' ) );
 	}
 
 	// The front end

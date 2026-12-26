@@ -312,12 +312,11 @@ body:is(.single-vehicle, .single-track, .single-club, .single-race_series, .sing
 
 .dr-lightbox img {
 	max-width: 95vw;
-	max-height: 92vh;
+	max-height: 92vh !important;
 	width: auto;
 	height: auto;
 	border-radius: 6px;
 	box-shadow: 0 10px 60px rgba(0, 0, 0, 0.6);
-	max-height: 92vh !important;
 }
 
 .dr-lb-close {
