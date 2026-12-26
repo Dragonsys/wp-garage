@@ -99,11 +99,77 @@ function garage_registry_update_structure() {
 add_action( 'admin_init', 'garage_registry_drop_obsolete_fields', 30 );
 
 /**
+ * Does any modification still hold something in a retired field?
+ *
+ * A date counts as empty when it is blank, null or the zero date. A manufacturer name counts as moved when the
+ * modification has an entry on the Manufacturers list, which is where the migration puts it, and a website counts as
+ * moved when that entry has a website of its own. Anything else is data the migration did not carry across.
+ *
+ * @param string $pod     Pod name.
+ * @param string $field   Retired field name.
+ * @param int[]  $mod_ids Every modification ID.
+ * @return bool True when at least one modification still has a value that has not been moved.
+ */
+function garage_registry_obsolete_field_in_use( $pod, $field, $mod_ids ) {
+	if ( 'modification' !== $pod ) {
+		return false;
+	}
+
+	foreach ( $mod_ids as $id ) {
+		$value = get_post_meta( $id, $field, true );
+
+		if ( is_string( $value ) ) {
+			$value = trim( $value );
+		}
+
+		if ( null === $value || '' === $value || array() === $value || false === $value ) {
+			continue;
+		}
+
+		if ( 'mod_installed' === $field ) {
+			if ( is_string( $value ) && str_starts_with( $value, '0000-00-00' ) ) {
+				continue;
+			}
+			return true;
+		}
+
+		if ( 'mod_manufacturer' === $field || 'mod_manufacturer_link' === $field ) {
+			$terms = get_the_terms( $id, 'mfg' );
+
+			if ( ! $terms || is_wp_error( $terms ) ) {
+				return true;
+			}
+
+			if ( 'mod_manufacturer' === $field ) {
+				continue;
+			}
+
+			$first = reset( $terms );
+
+			if ( ! get_term_meta( (int) $first->term_id, 'mfg_url', true ) ) {
+				return true;
+			}
+
+			continue;
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+/**
  * Remove retired fields, but only once their data has been moved.
  *
  * Runs after garage_registry_maybe_migrate_manufacturers, which is at
  * priority 20 - the manufacturer text has to still be readable while that
  * runs.
+ *
+ * A field is deleted only when no modification still holds a value in it that was not moved. A field that does
+ * still hold data is left alone, and the job is not marked finished, so it is looked at again later (at most once a
+ * day, to keep admin pages quick). A fresh install sets garage_registry_obsolete_dropped at activation, so this never
+ * runs there.
  *
  * @return void
  */
@@ -122,7 +188,15 @@ function garage_registry_drop_obsolete_fields() {
 		return;
 	}
 
+	$held = get_option( 'garage_registry_obsolete_kept' );
+
+	if ( is_array( $held ) && ! empty( $held['checked'] ) && ( time() - (int) $held['checked'] ) < DAY_IN_SECONDS ) {
+		return;
+	}
+
 	$dropped = array();
+	$kept    = array();
+	$mod_ids = null;
 
 	foreach ( garage_registry_obsolete_fields() as $pod => $fields ) {
 		foreach ( $fields as $field ) {
@@ -130,6 +204,15 @@ function garage_registry_drop_obsolete_fields() {
 				$existing = pods_api()->load_field( array( 'pod' => $pod, 'name' => $field ) );
 
 				if ( ! $existing ) {
+					continue;
+				}
+
+				if ( null === $mod_ids ) {
+					$mod_ids = garage_registry_modification_ids();
+				}
+
+				if ( garage_registry_obsolete_field_in_use( $pod, $field, $mod_ids ) ) {
+					$kept[] = $field;
 					continue;
 				}
 
@@ -148,6 +231,23 @@ function garage_registry_drop_obsolete_fields() {
 				continue;
 			}
 		}
+	}
+
+	// A field that still holds data stays, and so does the job: it is not finished until every retired field is gone.
+	if ( $kept ) {
+		update_option(
+			'garage_registry_obsolete_kept',
+			array(
+				'checked' => time(),
+				'fields'  => $kept,
+			),
+			false
+		);
+		return;
+	}
+
+	if ( $held ) {
+		delete_option( 'garage_registry_obsolete_kept' );
 	}
 
 	update_option(

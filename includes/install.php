@@ -4,81 +4,118 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 
 /**
- * Pods blocks SQL clauses in shortcodes on new installs, which stops the Garage
- * page queries dead with "WHERE contains SQL that is not allowed".
+ * Remove two options that version 1.2 left behind.
  *
- * Sites running Pods from before 3.1 are grandfathered to 'simple'; anything
- * installed since defaults to '0'. Turn on the narrowest setting that works,
- * and only when it is currently off.
+ * Earlier versions switched on some of Pods' own settings and kept a note of what they had
+ * changed. They no longer touch those settings, so the notes are of no use. The Pods settings
+ * themselves are left exactly as they are.
  *
- * @return string[] What was switched on; empty when nothing needed changing.
+ * @return void
  */
-function garage_registry_ensure_pods_settings() {
-	if ( ! function_exists( 'pods_get_setting' ) ) { return array(); }
-
-	$settings = get_option( 'pods_settings', array() );
-	if ( ! is_array( $settings ) ) { $settings = array(); }
-	$changed = array();
-
-	if ( empty( $settings['dynamic_features_allow'] ) ) {
-		$settings['dynamic_features_allow'] = '1';
-		$changed[] = 'dynamic features enabled';
-	}
-
-	$enabled = isset( $settings['dynamic_features_enabled'] ) ? (array) $settings['dynamic_features_enabled'] : array();
-	if ( ! in_array( 'display', $enabled, true ) ) {
-		$enabled[] = 'display';
-		$settings['dynamic_features_enabled'] = array_values( $enabled );
-		$changed[] = 'display features enabled';
-	}
-
-	$sql = isset( $settings['dynamic_features_allow_sql_clauses'] ) ? (string) $settings['dynamic_features_allow_sql_clauses'] : '';
-	if ( '' === $sql || '0' === $sql ) {
-		$settings['dynamic_features_allow_sql_clauses'] = 'simple';
-		$changed[] = 'simple SQL clauses allowed in shortcodes';
-	}
-
-	if ( $changed ) {
-		update_option( 'pods_settings', $settings );
-		if ( function_exists( 'pods_transient_clear' ) ) {
-			pods_transient_clear( 'pods_dynamic_features_allow_sql_clauses' );
+function garage_registry_forget_pods_notes() {
+	foreach ( array( 'garage_registry_pods_changed', 'garage_registry_pods_checked' ) as $name ) {
+		if ( null !== get_option( $name, null ) ) {
+			delete_option( $name );
 		}
-		update_option( 'garage_registry_pods_changed', $changed );
 	}
+}
+
+add_action( 'admin_init', 'garage_registry_forget_pods_notes' );
+
+/**
+ * The page shortcodes that versions before 1.3 wrote, each with the one that replaces it.
+ *
+ * Those used the [pods] shortcode with SQL clauses in it, which Pods blocks unless its own
+ * security settings are loosened. The strings are matched exactly, so a page you have edited
+ * keeps everything you changed.
+ *
+ * @return array<string, string> Old shortcode text, then the new shortcode.
+ */
+function garage_registry_legacy_page_shortcodes() {
+	$order = "CAST(IFNULL(NULLIF(display_order.meta_value,''),0) AS SIGNED) DESC, post_title ASC";
+
+	return array(
+		'[pods name="vehicle" where="ownership_status.meta_value = \'owned\'" limit="-1" orderby="' . $order . '" template="Vehicle Card"]' => '[garage_registry_list list="vehicles_owned"]',
+		'[pods name="vehicle" where="ownership_status.meta_value IN (\'previous\',\'sold\')" limit="-1" orderby="' . $order . '" template="Vehicle Card"]' => '[garage_registry_list list="vehicles_previous"]',
+		'[pods name="vehicle" where="ownership_status.meta_value IN (\'wanted\',\'other\',\'sponsor_current\',\'sponsor\')" limit="-1" orderby="' . $order . '" template="Vehicle Card"]' => '[garage_registry_list list="vehicles_other"]',
+		'[pods name="race_result" orderby="result_date.meta_value DESC" limit="-1" template="Timeslip Row (All)"]' => '[garage_registry_list list="timeslips_all"]',
+	);
+}
+
+/**
+ * Swap the old shortcodes in a page's text for the new ones.
+ *
+ * @param string $content The page content.
+ * @return string The content, unchanged when none of the old shortcodes are in it.
+ */
+function garage_registry_upgrade_page_content( $content ) {
+	return strtr( $content, garage_registry_legacy_page_shortcodes() );
+}
+
+add_action( 'admin_init', 'garage_registry_upgrade_pages' );
+
+/**
+ * Bring the two pages this plugin created up to date, once for each version.
+ *
+ * Only the old shortcodes are replaced; the rest of each page is left as you have it.
+ *
+ * @return int How many pages were changed.
+ */
+function garage_registry_upgrade_pages() {
+	if ( GARAGE_REGISTRY_VERSION === get_option( 'garage_registry_pages_upgraded' ) ) {
+		return 0;
+	}
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return 0;
+	}
+
+	$changed = 0;
+	$file    = GARAGE_REGISTRY_DIR . 'data/pages.json';
+	$pages   = file_exists( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
+
+	foreach ( (array) $pages as $page ) {
+		if ( empty( $page['slug'] ) ) {
+			continue;
+		}
+
+		$existing = get_page_by_path( $page['slug'] );
+
+		if ( ! $existing ) {
+			continue;
+		}
+
+		$content = garage_registry_upgrade_page_content( $existing->post_content );
+
+		if ( $content === $existing->post_content ) {
+			continue;
+		}
+
+		wp_update_post( array( 'ID' => $existing->ID, 'post_content' => wp_slash( $content ) ) );
+		++$changed;
+	}
+
+	update_option( 'garage_registry_pages_upgraded', GARAGE_REGISTRY_VERSION, false );
 
 	return $changed;
 }
-
-/** Existing installs heal themselves without needing a reactivation. */
-add_action( 'admin_init', function () {
-	if ( GARAGE_REGISTRY_VERSION === get_option( 'garage_registry_pods_checked' ) ) { return; }
-	if ( ! garage_registry_has_pods() ) { return; }
-	garage_registry_ensure_pods_settings();
-	update_option( 'garage_registry_pods_checked', GARAGE_REGISTRY_VERSION );
-} );
-
-/** Say what was changed, once. */
-add_action( 'admin_notices', function () {
-	if ( ! current_user_can( 'manage_options' ) ) { return; }
-	$changed = get_option( 'garage_registry_pods_changed' );
-	if ( empty( $changed ) ) { return; }
-	delete_option( 'garage_registry_pods_changed' );
-	echo '<div class="notice notice-info is-dismissible"><p><strong>Dragonsys Garage Registry</strong> turned on the Pods settings it needs: ';
-	echo esc_html( implode( ', ', (array) $changed ) );
-	echo '. These live under Pods Admin &rsaquo; Settings &rsaquo; Dynamic Features, and the Garage page cannot query your vehicles without them.</p></div>';
-} );
-
 /**
- * Activation hook: set Pods up, import the structure and create the pages.
+ * Activation hook: import the structure and create the pages.
+ *
+ * It prints nothing, talks to no other server and leaves Pods' settings alone.
  *
  * @return void
  */
 function garage_registry_activate() {
 	if ( ! garage_registry_has_pods() ) { return; }
-	garage_registry_ensure_pods_settings();
 	if ( 'imported' === garage_registry_import_structure() ) {
 		// A fresh install already has the current structure, so no upgrade notice.
 		update_option( 'garage_registry_structure_version', GARAGE_REGISTRY_VERSION, false );
+
+		// It also has nothing to migrate. These mark the one-off clean-ups written for sites that
+		// kept the old free-text manufacturer and the unused fields as already finished.
+		update_option( 'garage_registry_mfg_migrated', array( 'when' => current_time( 'mysql' ), 'status' => 'done', 'fresh' => true ), false );
+		update_option( 'garage_registry_obsolete_dropped', 1, false );
 	}
 	garage_registry_create_pages();
 	flush_rewrite_rules();

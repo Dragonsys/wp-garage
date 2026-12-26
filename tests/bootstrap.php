@@ -22,7 +22,7 @@ require_once __DIR__ . '/Stubs/Pods_Migrate_Packages.php';
 
 // The include files call add_action() and add_filter() as they load, so load them with Brain Monkey active.
 Monkey\setUp();
-foreach ( array( 'install', 'weather', 'vehicle-images', 'titles', 'structure', 'media-titles', 'vehicle-picker', 'manufacturers', 'prefix-migration', 'maintenance' ) as $include ) {
+foreach ( array( 'install', 'weather', 'vehicle-images', 'titles', 'structure', 'media-titles', 'vehicle-picker', 'manufacturers', 'prefix-migration', 'maintenance', 'editor', 'hp-inline', 'appearance' ) as $include ) {
 	require_once $root . '/includes/' . $include . '.php';
 }
 Monkey\tearDown();

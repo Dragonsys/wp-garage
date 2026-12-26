@@ -50,6 +50,63 @@ function garage_registry_uses_pods_form( $type ) {
 	return (bool) apply_filters( 'garage_registry_use_pods_form', true, $type );
 }
 
+/**
+ * The address of a file inside the plugin folder, such as assets/js/hp-inline.js.
+ *
+ * @param string $path Path from the plugin folder, with no leading slash.
+ * @return string
+ */
+function garage_registry_asset_url( $path ) {
+	return plugins_url( $path, GARAGE_REGISTRY_DIR . 'garage-registry.php' );
+}
+
+/**
+ * The post type being edited on this admin screen, or an empty string when this is not a post edit screen.
+ *
+ * Only call this from admin_enqueue_scripts or later, once the screen is known.
+ *
+ * @return string
+ */
+function garage_registry_edit_screen_type() {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	if ( ! $screen || 'post' !== $screen->base ) {
+		return '';
+	}
+
+	return (string) $screen->post_type;
+}
+
+/**
+ * Load assets/css/admin.css, once, on a screen that needs it.
+ *
+ * Every rule in that file starts from one of the plugin's own classes or from a body class that names one of its post types,
+ * so it cannot restyle anything else in the admin.
+ *
+ * @return void
+ */
+function garage_registry_enqueue_admin_style() {
+	wp_enqueue_style( 'garage-registry-admin', garage_registry_asset_url( 'assets/css/admin.css' ), array(), GARAGE_REGISTRY_VERSION );
+}
+
+/**
+ * Load one of the plugin's admin scripts in the page footer.
+ *
+ * @param string               $handle Script handle, which is also the name of the file under assets/js/ without .js.
+ * @param array<string, mixed> $data   Values the script needs from PHP; empty when it needs none.
+ * @param string               $object Name of the JavaScript variable that holds $data.
+ * @param string[]             $deps   Script handles to load first.
+ * @return void
+ */
+function garage_registry_enqueue_admin_script( $handle, $data = array(), $object = '', $deps = array() ) {
+	$name = 'garage-registry-' . $handle;
+	wp_enqueue_script( $name, garage_registry_asset_url( 'assets/js/' . $handle . '.js' ), $deps, GARAGE_REGISTRY_VERSION, true );
+
+	if ( $data && '' !== $object ) {
+		wp_localize_script( $name, $object, $data );
+	}
+}
+
 add_action( 'init', 'garage_registry_drop_editor_support', 99 );
 
 /**

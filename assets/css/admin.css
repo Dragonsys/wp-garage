@@ -1,0 +1,111 @@
+/*
+ * Dragonsys Garage Registry: admin styles.
+ *
+ * Loaded only on the vehicle, modification and timeslip edit screens and on the plugin's own pages (Vehicle Images and
+ * Appearance). Every rule starts from one of the plugin's own classes, or from the body class of one of its post types,
+ * so nothing here can restyle WordPress itself.
+ */
+
+/* Vehicle edit screen: the Horsepower Type dropdown sits beside the Horsepower number. */
+body.post-type-vehicle td.garage-registry-hp-cell {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	flex-wrap: wrap;
+}
+body.post-type-vehicle td.garage-registry-hp-cell > .pods-submittable-fields {
+	flex: 0 0 auto;
+	margin: 0;
+}
+body.post-type-vehicle td.garage-registry-hp-cell input[type=text] {
+	width: 120px;
+}
+body.post-type-vehicle td.garage-registry-hp-cell select {
+	width: auto;
+	max-width: 220px;
+}
+
+/* Timeslip edit screen: Temp and Density Altitude are filled in automatically, so their rows stay hidden. */
+body.post-type-race_result tr.pods-form-ui-row-name-result-temp,
+body.post-type-race_result tr.pods-form-ui-row-name-result-da {
+	display: none !important;
+}
+
+/* Modification edit screen: the Add New button beside the Manufacturer dropdown. */
+body.post-type-modification .garage-registry-add-mfg {
+	margin-left: 8px;
+}
+
+/* Vehicle Images page. */
+.garage-registry-img .garage-registry-img-replace {
+	margin-left: .75rem;
+}
+.garage-registry-img .garage-registry-img-preview {
+	margin: 1rem 0;
+	padding: 1rem;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	max-width: 820px;
+}
+.garage-registry-img .garage-registry-img-preview-head {
+	margin-top: 0;
+}
+.garage-registry-img .garage-registry-img-preview img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 6px;
+	display: block;
+}
+.garage-registry-img .garage-registry-img-preview-prompt {
+	color: #646970;
+	font-size: 12px;
+	margin-bottom: .5em;
+}
+
+/* Appearance page. */
+.garage-registry-look .garage-registry-look-log {
+	list-style: disc;
+	margin-left: 20px;
+}
+.garage-registry-look .garage-registry-look-ok {
+	color: #46b450;
+}
+.garage-registry-look input.garage-registry-color {
+	vertical-align: middle;
+	height: 34px;
+	width: 60px;
+}
+.garage-registry-look input.garage-registry-hex {
+	width: 110px;
+	vertical-align: middle;
+}
+
+/* The colour preview on the Appearance page. The script paints its colours; this is the layout. */
+.garage-registry-look .garage-registry-look-preview {
+	max-width: 520px;
+	border-radius: 6px;
+	overflow: hidden;
+	font-family: system-ui, sans-serif;
+}
+.garage-registry-look .garage-registry-p-wrap {
+	padding: 16px;
+}
+.garage-registry-look .garage-registry-p-h {
+	margin: 0 0 10px;
+	font-size: 15px;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+}
+.garage-registry-look .garage-registry-p-t {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+.garage-registry-look .garage-registry-p-lbl {
+	text-align: left;
+	padding: 7px 9px;
+}
+.garage-registry-look .garage-registry-p-td,
+.garage-registry-look .garage-registry-p-dim {
+	padding: 7px 9px;
+}

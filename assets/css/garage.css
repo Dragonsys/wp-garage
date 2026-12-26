@@ -1,0 +1,810 @@
+/*
+ * Dragonsys Garage Registry - front end.
+ *
+ * Loaded only on the pages that show garage content: the single vehicle, track,
+ * club, race series, event type and timeslip pages, and any page that uses the
+ * [garage_registry_list] shortcode (The Garage and Timeslips pages included).
+ * The colours are the --dr-* variables, which the Appearance screen can change.
+ */
+
+/* Colour variables, with the plugin's defaults. */
+.dr-ref,
+.dr-slip,
+.dr-track,
+.dr-vehicle,
+.dr-slips,
+.dr-garage {
+	--dr-red: #e01b24;
+	--dr-bg: #141416;
+	--dr-panel: #1c1c20;
+	--dr-line: #2e2e34;
+	--dr-txt: #e8e8ea;
+	--dr-dim: #9a9aa2;
+}
+
+/* Panels. */
+.dr-ref,
+.dr-slip,
+.dr-track {
+	max-width: 960px;
+	margin: 2rem auto;
+	background: var(--dr-bg);
+	color: var(--dr-txt);
+	padding: 2.5rem clamp(1rem, 4vw, 3rem);
+	border-radius: 10px;
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.dr-vehicle,
+.dr-slips {
+	background: var(--dr-bg);
+	color: var(--dr-txt);
+	padding: 2.5rem clamp(1rem, 4vw, 3rem);
+	margin: 2rem 0;
+	border-radius: 10px;
+	font-size: 15px;
+	line-height: 1.55;
+	box-shadow: 0 2px 30px rgba(0, 0, 0, 0.25);
+}
+
+.dr-vehicle.alignwide {
+	max-width: 100%;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+/* Section headings. */
+.dr-ref h3,
+.dr-slip h3,
+.dr-track h3,
+.dr-vehicle h3,
+.dr-slips h3 {
+	padding-bottom: 0.35em;
+	color: #fff;
+	text-transform: uppercase;
+	border-bottom: 2px solid var(--dr-red);
+}
+
+.dr-ref h3,
+.dr-slip h3,
+.dr-track h3 {
+	margin: 2em 0 0.7em;
+	font-size: 1.1rem;
+	letter-spacing: 0.03em;
+}
+
+.dr-vehicle h3 {
+	margin: 2.2em 0 0.8em;
+	font-size: 1.25rem;
+	letter-spacing: 0.02em;
+}
+
+.dr-slips h3 {
+	margin: 0 0 0.8em;
+	font-size: 1.25rem;
+	letter-spacing: 0.02em;
+}
+
+.dr-ref h3:first-of-type,
+.dr-slip h3:first-of-type,
+.dr-track h3:first-of-type,
+.dr-vehicle h3:first-of-type {
+	margin-top: 0;
+}
+
+/* Tables. */
+.dr-ref table,
+.dr-slip table,
+.dr-track table,
+.dr-vehicle table,
+.dr-slips table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--dr-panel);
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.dr-ref table,
+.dr-slip table,
+.dr-track table,
+.dr-vehicle table {
+	margin-bottom: 0.5em;
+}
+
+.dr-ref th,
+.dr-ref td,
+.dr-slip th,
+.dr-slip td,
+.dr-track th,
+.dr-track td,
+.dr-vehicle th,
+.dr-vehicle td {
+	padding: 0.6em 0.9em;
+	text-align: left;
+	border-bottom: 1px solid var(--dr-line);
+	vertical-align: top;
+}
+
+.dr-vehicle th,
+.dr-vehicle td {
+	color: var(--dr-txt);
+}
+
+.dr-ref tbody tr:last-child td,
+.dr-slip tbody tr:last-child td,
+.dr-track tbody tr:last-child td,
+.dr-vehicle tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.dr-ref thead th,
+.dr-track thead th {
+	background: #000;
+	color: var(--dr-red);
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.07em;
+}
+
+.dr-vehicle thead th,
+.dr-slips thead th {
+	background: #000;
+	color: var(--dr-red);
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
+	font-weight: 700;
+}
+
+.dr-vehicle thead th {
+	font-size: 0.72rem;
+}
+
+.dr-slips thead th {
+	font-size: 0.7rem;
+}
+
+.dr-vehicle tbody tr:hover,
+.dr-slips tbody tr:hover {
+	background: #26262c;
+}
+
+/* Label and value tables. */
+.dr-spec th,
+.dr-head th {
+	width: 190px;
+	background: #232328;
+	color: var(--dr-dim);
+	font-weight: 600;
+	font-size: 0.85rem;
+}
+
+.dr-specs th {
+	width: 200px;
+	background: #232328;
+	color: var(--dr-dim);
+	font-weight: 600;
+	font-size: 0.85rem;
+}
+
+/* Links. */
+.dr-ref a,
+.dr-slip a,
+.dr-track a {
+	color: var(--dr-red);
+	text-decoration: none;
+}
+
+.dr-ref a:hover,
+.dr-slip a:hover,
+.dr-track a:hover {
+	text-decoration: underline;
+}
+
+.dr-vehicle a.dr-detail,
+.dr-slips a.dr-detail {
+	color: var(--dr-red);
+	text-decoration: none;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.dr-vehicle a.dr-detail:hover,
+.dr-slips a.dr-detail:hover {
+	text-decoration: underline;
+}
+
+/* Notes. */
+.dr-notes {
+	white-space: pre-line;
+	background: var(--dr-panel);
+	padding: 1.1em 1.3em;
+	border-left: 3px solid var(--dr-red);
+	border-radius: 4px;
+}
+
+.dr-vehicle .dr-notes {
+	color: var(--dr-txt);
+	font-size: 0.95rem;
+}
+
+.dr-notes.dr-links,
+.dr-notes.dr-bullets {
+	white-space: normal;
+}
+
+/* The theme's breadcrumbs and featured image, on the garage's own pages only. */
+body:is(.single-vehicle, .single-track, .single-club, .single-race_series, .single-event_type, .single-race_result) .wp-block-breadcrumbs ol > li:not(:first-child):not(:last-child) {
+	display: none;
+}
+
+body:is(.single-vehicle, .single-track, .single-club, .single-race_series, .single-event_type, .single-race_result) .wp-block-breadcrumbs a {
+	text-decoration: none;
+	color: var(--dr-dim);
+}
+
+body:is(.single-vehicle, .single-track, .single-club, .single-race_series, .single-event_type, .single-race_result) .wp-block-breadcrumbs a:hover {
+	color: var(--dr-red);
+}
+
+body:is(.single-vehicle, .single-track, .single-club, .single-race_series, .single-event_type, .single-race_result) figure.wp-block-post-featured-image {
+	text-align: center;
+	line-height: 0;
+}
+
+body:is(.single-vehicle, .single-track, .single-club, .single-race_series, .single-event_type, .single-race_result) figure.wp-block-post-featured-image img {
+	max-height: 500px !important;
+	width: auto !important;
+	max-width: 100% !important;
+	height: auto !important;
+	aspect-ratio: auto !important;
+	object-fit: contain !important;
+	display: inline-block;
+	border-radius: 8px;
+}
+
+/* Photo grid and lightbox. */
+.dr-photos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 0.75rem;
+	margin-bottom: 0.5em;
+}
+
+.dr-photo {
+	display: block;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 6px;
+	border: 1px solid var(--dr-line);
+	transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.dr-photo:hover {
+	border-color: var(--dr-red);
+	transform: translateY(-2px);
+}
+
+.dr-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	max-height: none !important;
+}
+
+.dr-photos:empty {
+	display: none;
+}
+
+.dr-lightbox {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.93);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 99999;
+	cursor: zoom-out;
+	padding: 2rem;
+}
+
+.dr-lightbox img {
+	max-width: 95vw;
+	max-height: 92vh !important;
+	width: auto;
+	height: auto;
+	border-radius: 6px;
+	box-shadow: 0 10px 60px rgba(0, 0, 0, 0.6);
+}
+
+.dr-lb-close {
+	position: absolute;
+	top: 1rem;
+	right: 1.5rem;
+	background: none;
+	border: 0;
+	color: #fff;
+	font-size: 2.4rem;
+	line-height: 1;
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.dr-lb-close:hover {
+	opacity: 1;
+}
+
+.dr-lightbox.dr-lb-video {
+	cursor: default;
+}
+
+.dr-lbbox {
+	width: min(94vw, 1100px);
+	aspect-ratio: 16 / 9;
+	max-height: 88vh;
+}
+
+.dr-lbbox iframe,
+.dr-lbbox video {
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: #000;
+	display: block;
+}
+
+.dr-uom {
+	color: var(--dr-dim);
+	font-size: 0.85em;
+	margin-left: 0.12em;
+}
+
+/* Timeslip page. */
+.dr-inc {
+	table-layout: fixed;
+}
+
+.dr-inc thead th {
+	background: #000;
+	color: var(--dr-red);
+	font-size: 0.65rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	text-align: center;
+	padding: 0.7em 0.3em;
+}
+
+.dr-inc tbody td {
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: #fff;
+	text-align: center;
+	padding: 0.75em 0.3em;
+	border-bottom: none;
+}
+
+.dr-outcome {
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: #fff;
+	background: var(--dr-panel);
+	padding: 0.7em 1em;
+	border-left: 4px solid var(--dr-red);
+	border-radius: 6px;
+}
+
+@media (max-width: 700px) {
+	.dr-inc thead th {
+		font-size: 0.55rem;
+	}
+
+	.dr-inc tbody td {
+		font-size: 0.95rem;
+	}
+}
+
+/* Vehicle page. */
+.dr-cat {
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--dr-red);
+	white-space: nowrap;
+	font-weight: 700;
+}
+
+.dr-vehicle table:empty,
+.dr-vehicle tbody:empty {
+	display: none;
+}
+
+.dr-lnk a {
+	color: var(--dr-red);
+	text-decoration: none;
+	border-bottom: 1px solid rgba(224, 27, 36, 0.4);
+}
+
+.dr-lnk a:hover {
+	border-bottom-color: var(--dr-red);
+}
+
+.dr-thumb {
+	width: 64px;
+}
+
+.dr-thumb .dr-photo {
+	width: 56px;
+	height: 56px;
+	aspect-ratio: auto;
+}
+
+.dr-vehicle h3 .dr-viewall {
+	float: right;
+	font-size: 0.68rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--dr-dim);
+	text-decoration: none;
+	border: 1px solid var(--dr-line);
+	padding: 0.3em 0.8em;
+	border-radius: 99px;
+	font-weight: 600;
+}
+
+.dr-vehicle h3 .dr-viewall:hover {
+	color: #fff;
+	border-color: var(--dr-red);
+}
+
+.dr-mods {
+	column-width: 240px;
+	column-gap: 1rem;
+	margin-bottom: 0.5em;
+}
+
+.dr-modgroup {
+	background: var(--dr-panel);
+	border: 1px solid var(--dr-line);
+	border-radius: 6px;
+	padding: 0.85rem 1rem 1rem;
+	margin: 0 0 1rem;
+	display: inline-block;
+	width: 100%;
+	box-sizing: border-box;
+	break-inside: avoid;
+	-webkit-column-break-inside: avoid;
+}
+
+.dr-modgroup h4 {
+	margin: 0 0 0.55em;
+	padding-bottom: 0.4em;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--dr-red);
+	font-weight: 700;
+	border-bottom: 1px solid var(--dr-line);
+}
+
+.dr-modgroup ul {
+	margin: 0;
+	padding: 0 0 0 1.2em;
+	list-style: disc;
+}
+
+.dr-modgroup li {
+	padding: 0.22em 0;
+	font-size: 0.9rem;
+	line-height: 1.35;
+	color: var(--dr-txt);
+	list-style: disc;
+}
+
+.dr-modgroup li::marker {
+	color: var(--dr-red);
+}
+
+.dr-dist {
+	font-size: 0.72em;
+	color: var(--dr-dim);
+	margin-left: 0.4em;
+	letter-spacing: 0.03em;
+}
+
+.dr-modgroup li a {
+	color: var(--dr-txt);
+	text-decoration: none;
+	border-bottom: 1px dotted rgba(224, 27, 36, 0.7);
+}
+
+.dr-modgroup li a:hover {
+	color: #fff;
+	border-bottom-color: var(--dr-red);
+}
+
+.dr-linklist {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dr-linklist li {
+	padding: 0.18em 0;
+}
+
+.dr-linklist a {
+	color: var(--dr-red);
+	text-decoration: none;
+	border-bottom: 1px solid rgba(224, 27, 36, 0.4);
+}
+
+.dr-linklist a:hover {
+	border-bottom-color: var(--dr-red);
+}
+
+.dr-videos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 1rem;
+	margin-bottom: 0.5em;
+}
+
+.dr-vid {
+	position: relative;
+	display: block;
+	border-radius: 6px;
+	overflow: hidden;
+	background: #000;
+	text-decoration: none;
+	border: 1px solid var(--dr-line);
+	transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.dr-vid:hover {
+	border-color: var(--dr-red);
+	transform: translateY(-2px);
+}
+
+.dr-vid img,
+.dr-vid video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	max-height: none !important;
+}
+
+.dr-vidplay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.dr-vidplay::before {
+	content: "";
+	border-style: solid;
+	border-width: 12px 0 12px 21px;
+	border-color: transparent transparent transparent #fff;
+	filter: drop-shadow(0 0 7px rgba(0, 0, 0, 0.85));
+}
+
+.dr-vidcap {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 0.5em 0.65em;
+	font-size: 0.8rem;
+	line-height: 1.25;
+	color: #fff;
+	background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+}
+
+.dr-best th.dr-bestlbl {
+	white-space: nowrap;
+	color: var(--dr-dim);
+	font-weight: 700;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	background: #232328;
+	width: 130px;
+}
+
+.dr-best td.dr-bestval {
+	font-weight: 700;
+	color: #fff;
+}
+
+.dr-itemlist {
+	margin: 0;
+	padding: 0 0 0 1.2em;
+	list-style: disc;
+}
+
+.dr-itemlist li {
+	padding: 0.16em 0;
+}
+
+.dr-itemlist li::marker {
+	color: var(--dr-red);
+}
+
+@media (max-width: 640px) {
+	.dr-vehicle {
+		padding: 1.5rem 1rem;
+	}
+
+	.dr-specs th {
+		width: auto;
+	}
+
+	.dr-vehicle th,
+	.dr-vehicle td {
+		padding: 0.45em 0.5em;
+		font-size: 0.85rem;
+	}
+
+	.dr-vehicle table.dr-best {
+		display: block;
+		overflow-x: auto;
+	}
+
+	.dr-best th.dr-bestlbl {
+		width: auto;
+	}
+}
+
+/* The Timeslips page. */
+.dr-slips .dr-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	margin-bottom: 1rem;
+}
+
+.dr-slips select {
+	background: var(--dr-panel);
+	color: var(--dr-txt);
+	border: 1px solid var(--dr-line);
+	border-radius: 5px;
+	padding: 0.45em 0.7em;
+	font-size: 0.9rem;
+}
+
+.dr-slips .dr-count {
+	color: var(--dr-dim);
+	font-size: 0.85rem;
+}
+
+.dr-slips th,
+.dr-slips td {
+	padding: 0.55em 0.8em;
+	text-align: left;
+	border-bottom: 1px solid var(--dr-line);
+	vertical-align: top;
+	color: var(--dr-txt);
+	font-size: 0.9rem;
+}
+
+.dr-slips .dr-back {
+	color: var(--dr-dim);
+	text-decoration: none;
+	font-size: 0.8rem;
+	border: 1px solid var(--dr-line);
+	padding: 0.3em 0.8em;
+	border-radius: 99px;
+}
+
+.dr-slips .dr-back:hover {
+	color: #fff;
+	border-color: var(--dr-red);
+}
+
+@media (max-width: 820px) {
+	.dr-slips .dr-wrap {
+		overflow-x: auto;
+	}
+
+	.dr-slips table {
+		min-width: 780px;
+	}
+}
+
+/* The Garage page. */
+.dr-garage-sec h2 {
+	max-width: 1240px;
+	margin: 2.5rem auto 1rem;
+	padding-bottom: 0.35em;
+	color: #fff;
+	font-size: 1.25rem;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	border-bottom: 2px solid var(--dr-red);
+}
+
+.dr-garage-sec:first-of-type h2 {
+	margin-top: 0.5rem;
+}
+
+.dr-garage {
+	display: grid;
+	gap: 1.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	margin: 0 auto 2.5rem;
+	max-width: 1240px;
+}
+
+.dr-card {
+	display: flex;
+	flex-direction: column;
+	background: var(--dr-panel);
+	border: 1px solid var(--dr-line);
+	border-radius: 10px;
+	overflow: hidden;
+	text-decoration: none;
+	transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.dr-card:hover {
+	transform: translateY(-4px);
+	border-color: var(--dr-red);
+}
+
+.dr-card-photo {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	background-size: cover;
+	background-position: center;
+	background-color: #0d0d0f;
+	border-bottom: 3px solid var(--dr-red);
+}
+
+.dr-card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 1.2rem 1.4rem 1.4rem;
+}
+
+.dr-card-name {
+	font-size: 1.35rem;
+	font-weight: 700;
+	color: #fff;
+	line-height: 1.2;
+}
+
+.dr-card-ymm {
+	color: var(--dr-red);
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.dr-card-spec {
+	color: var(--dr-dim);
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-top: 0.35rem;
+}
+
+.dr-card-status {
+	color: var(--dr-dim);
+	font-size: 0.8rem;
+	margin-top: 0.6rem;
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--dr-line);
+}
+
+.dr-garage:empty {
+	display: none;
+}
