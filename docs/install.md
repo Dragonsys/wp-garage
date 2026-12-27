@@ -71,6 +71,10 @@ display templates, and creates two pages: **The Garage** and **Timeslips**.
 If a `vehicle` pod already exists, it skips the import entirely rather than
 overwriting anything, and pages are only created if their slug is free.
 
+Activation leaves Pods' own settings alone. The lists on those pages come from
+the plugin's `[garage_registry_list]` shortcode, which works with the Pods
+dynamic features and the *Allow SQL clauses* setting switched off.
+
 ### 3. Flush permalinks
 Settings → Permalinks → **Save Changes**. You don't need to change anything.
 Saving rebuilds the URL rules so `/vehicle/…`, `/track/…` and `/timeslip/…`
@@ -87,10 +91,13 @@ You can skip this step if you plan to use the one-click layout below, because it
 brings its own menu.
 
 ### 5. Check it's visible to visitors
-Open a vehicle page in a private window. If the mods and timeslip tables are
-empty when logged out, go to **Pods Admin → Edit Pod → Advanced → Access
-Rights** for that pod, set *Dynamic Features* to enabled and untick *Restricted
-Display*. Both are needed.
+Open a vehicle page in a private window. The mods and timeslip tables should
+look the same as they do when you're logged in. If they come up empty only when
+logged out, go to **Pods Admin → Edit Pod → Advanced → Access Rights** for that
+pod, set *Dynamic Features* to enabled and untick *Restricted Display*. Both are
+needed. The import already sets this on the modification, dyno run and season
+standing pods, so you should only meet it on a site that was set up some other
+way.
 
 ---
 
@@ -201,9 +208,11 @@ with dark garage panels.
 ### Going further
 If six colours isn't enough, every element carries a `dr-` class
 (`.dr-specs`, `.dr-modgroup`, `.dr-best`, `.dr-slips`, `.dr-vid` and so on), so
-Appearance → Editor → Styles → Additional CSS can target anything. Prefix your
-selectors with `body`, because the plugin's own CSS is inline in the page and an
-unprefixed rule loses on document order.
+Appearance → Editor → Styles → Additional CSS can target anything. The garage's
+styles load from `assets/css/garage.css`, and only on pages that show garage
+content. If you want to override one of the six colour variables, prefix your
+selector with `body`, because the plugin applies your chosen colours with a
+`body`-prefixed rule and an unprefixed one loses to it.
 
 ---
 
@@ -229,6 +238,21 @@ the structure update only adds and corrects fields, and retired fields are
 removed only after whatever they held has been moved somewhere else.
 
 A fresh install needs none of this, because it gets everything on activation.
+
+> **Coming from 1.2.2 or earlier?** Version 1.3.0 replaces the `[pods]`
+> shortcodes in the display templates and on the two plugin pages with the
+> plugin's own `[garage_registry_list]` shortcode. The first time an
+> administrator opens any admin page after updating, the Garage and Timeslips
+> pages are switched over by themselves. Only the exact shortcodes the plugin
+> wrote are replaced, so a page you've edited keeps your changes. The vehicle,
+> track, club and race series pages need **Update content structure** (or
+> **Update display templates**) to pick up the refreshed templates, so press one
+> of them, as described above.
+>
+> The plugin also no longer changes any Pods settings. Older versions switched
+> on Pods' dynamic features and *Allow SQL clauses* when they were activated,
+> and the Garage page needed them. It doesn't now, so if you'd rather have them
+> off, turn them off under **Pods Admin → Settings → Dynamic Features**.
 
 > **Coming from 1.2.1 or earlier?** From 1.2.2 the plugin is called Dragonsys
 > Garage Registry and lives in a `dragonsys-garage-registry` folder instead of
@@ -330,10 +354,14 @@ by hand at Pods Admin → Migrate → Packages → Import.
 **Empty tables when logged out.** Check Access Rights (step 5).
 
 **"Pods Embed Error: WHERE contains SQL that is not allowed" on the Garage page.**
-Pods blocks SQL clauses in shortcodes on anything installed since Pods 3.1.
-The plugin switches on the narrowest setting that works (Pods Admin → Settings →
-Dynamic Features → *Allow SQL clauses* = **Simple**) and tells you in a notice.
-If you still see the error, load any wp-admin page once, or set it there by hand.
+From 1.3.0 the pages use the plugin's own `[garage_registry_list]` shortcode,
+which needs no SQL clauses, so this error means a page still has one of the old
+`[pods]` shortcodes in it. Open any wp-admin page as an administrator and the
+plugin swaps the ones it wrote. If you had edited the page, so the old text no
+longer matches exactly, replace each `[pods]` line by hand with the matching list
+from the [technical reference](technical-reference.md#the-list-shortcode), for
+example `[garage_registry_list list="vehicles_owned"]`, or press **Update display
+templates** to put the shipped page back.
 
 **No weather on new timeslips.** Check that the track has coordinates and that
 your host allows outbound HTTP. Once that is fixed, open the timeslip and click

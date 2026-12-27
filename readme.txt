@@ -4,7 +4,7 @@ Tags: cars, garage, drag racing, pods, vehicles
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,20 +66,13 @@ re-title the media library from the file names, and fill the blank temperature a
 readings on timeslips. Each has a dry run that changes nothing and shows what it would do. The links
 carry a one-time security token, so reload the page if one says it has expired.
 
-== Pods settings this needs ==
+== Pods settings ==
 
-The Garage page queries your vehicles with SQL clauses in a Pods shortcode.
-Pods blocks that by default on anything installed since Pods 3.1, which shows as:
+The plugin does not change any of Pods' own settings, and it works with the Pods dynamic features turned off.
 
-  Pods Embed Error: WHERE contains SQL that is not allowed.
+The vehicle lists on the Garage page, the list of timeslips, and the tables on each vehicle, track, club and race series page all come from the plugin's own shortcode, [garage_registry_list]. It picks one of a fixed set of lists by name, so nothing typed into a post or page can reach the database, and it needs neither the [pods] shortcode nor SQL clauses.
 
-On activation this plugin turns on the narrowest setting that works:
-Pods Admin > Settings > Dynamic Features > Allow SQL clauses = Simple.
-It only does this when the setting is off, tells you in an admin notice, and
-you can change it back at any time. Sites that had Pods before 3.1 already
-have it and are left alone.
-
-To set it by hand instead: Pods Admin > Settings > Dynamic Features.
+Earlier versions switched on Pods' dynamic features and its Allow SQL clauses setting when the plugin was activated. If your site still has them on, you can turn them off again under Pods Admin > Settings > Dynamic Features, because nothing here depends on them any more.
 
 == External services ==
 
@@ -132,6 +125,17 @@ The keys are the ones you saved yourself, and they are stored in your own site's
 7. Colours for the garage panels, with presets and a preview (The Garage > Appearance).
 
 == Changelog ==
+
+= 1.3.0 (2026-12-26) =
+* Added: a [garage_registry_list] shortcode that prints the garage's lists (your vehicles, the timeslips, the mods on a car and so on). It picks one of thirteen fixed lists by name and takes an optional record id and display template. The display templates and the Garage and Timeslips pages use it in place of Pods' [pods] shortcode, so the garage no longer needs Pods' dynamic features or its SQL clauses setting, and it works with both turned off.
+* Changed: the plugin no longer changes any Pods settings. Activation used to switch on dynamic features and Allow SQL clauses, check them again on every update, and show a notice about it; all of that is gone. If an older version switched them on for you, you can turn them off under Pods Admin > Settings > Dynamic Features.
+* Changed: on the first admin page load after updating, the Garage and Timeslips pages swap their old [pods] shortcodes for the new one. Only the exact text the plugin wrote is replaced, so a page you have edited keeps your changes.
+* Changed: the scripts and styles that were printed inline now live in files under assets/ and load only where they are needed. The garage stylesheet and script load on garage pages only, and the admin files load on the screens that use them.
+* Changed: Undo on the Appearance screen now also removes the template parts and templates that the layout import or the template refresh added, instead of leaving them behind.
+* Changed: a fresh install no longer runs the clean-ups written for older sites. A retired field is dropped only when nothing in it is left to move, and the plugin looks again once a day if something still is.
+* Security: a vehicle's nickname is escaped where it replaces the title, the Open-Meteo reply is cut down to the values the lookup uses before it is cached, and an unused WordPress admin include was removed.
+* Development: the PHPUnit suite has grown to 349 tests.
+* After updating, press "Update content structure" on The Garage > Appearance. It refreshes the display templates too, and until you do, the vehicle, track, club and race series pages keep their old templates and the old [pods] shortcodes in them.
 
 = 1.2.2 (2026-12-23) =
 * Changed: the plugin is now called Dragonsys Garage Registry, and its slug and text domain are dragonsys-garage-registry, after the WordPress.org review asked for a more distinctive name. The zip unpacks into a dragonsys-garage-registry folder, so WordPress installs it as a separate plugin: deactivate the old Garage Registry before you activate this one. Your content, pages and settings stay where they are, and the internal garage_registry_ names do not change.
@@ -207,6 +211,9 @@ The keys are the ones you saved yourself, and they are stored in your own site's
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+After updating, press Update content structure on The Garage > Appearance so the display templates pick up the new shortcode. The plugin no longer changes any Pods settings, so the Allow SQL clauses and dynamic features options that older versions switched on can be turned back off.
 
 = 1.2.2 =
 The plugin is now Dragonsys Garage Registry in a new dragonsys-garage-registry folder. Deactivate the old Garage Registry first, then activate this one. Your content and settings carry over as they are, and the Update content structure notice that follows is optional.

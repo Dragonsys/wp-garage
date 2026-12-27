@@ -273,6 +273,34 @@ box to replace it.
 
 ---
 
+## Show a list on a page of your own
+
+The Garage and Timeslips pages are built from a shortcode called
+`[garage_registry_list]`, and you can use it on any page or post you write
+yourself. Add a **Shortcode** block (or an HTML block) and type, for example:
+
+```
+[garage_registry_list list="vehicles_owned"]
+```
+
+That prints a card for every car you currently own. The `list` part says which
+list you want, and these four need nothing else:
+
+| List | What it shows |
+|---|---|
+| `vehicles_owned` | Cars you own now |
+| `vehicles_previous` | Cars marked Previously Owned or Sold |
+| `vehicles_other` | Wanted, sponsor and other cars |
+| `timeslips_all` | Every timeslip, newest first |
+
+The other lists belong to one record, such as the best runs or the parts on one
+car, and the car, track or club pages already use them for you. If you do want
+one on your own page, add `id` with the record's number, which shows in the
+address bar as `post=123` when you edit it. The full set is in the
+[technical reference](technical-reference.md#the-list-shortcode).
+
+---
+
 ## After the plugin gets updated
 
 When you update Garage Registry, a yellow notice appears asking you to do this.
@@ -285,6 +313,15 @@ It takes two clicks.
 That's all. It's safe to click even when nothing has changed, and it never
 deletes anything you've entered. If you skip it, new features won't appear and
 the forms will look the same as they did before the update.
+
+If you're updating to 1.3.0 from an earlier version, this step matters a little
+more than usual, because it also brings in the new display templates that use
+the `[garage_registry_list]` shortcode. The Garage and Timeslips pages switch
+over by themselves the first time you open any admin page, and a page you've
+edited by hand keeps your changes. The plugin also no longer touches any Pods
+settings, so if an older version switched on Pods' dynamic features or *Allow
+SQL clauses* for you, you can turn them off again under **Pods Admin →
+Settings → Dynamic Features**.
 
 If you're updating from 1.1.x to 1.2.0, the first page you open after the update
 renames the plugin's stored settings and data in the background. Take a backup

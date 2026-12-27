@@ -35,15 +35,18 @@ ships the definitions and adds the behaviour Pods does not provide.
 ```
 garage-registry.php          plugin header (Requires Plugins: pods), version constant, Pods dependency guard
 includes/
-  install.php                activation: package import, page creation, Pods settings
-  structure.php              deliberate re-import for existing installs
+  install.php                activation: package import and page creation (Pods settings are
+                             left alone); the once-per-version page shortcode upgrade
+  shortcodes.php             the [garage_registry_list] shortcode and the front-end assets
+  structure.php              deliberate re-import for existing installs, retired-field removal
   titles.php                 derived post titles and slugs
   weather.php                Open-Meteo lookup and density altitude
   vehicle-images.php         generated illustrations, the image-type check, settings screen
-  appearance.php             colour settings, layout import, template refresh
+  appearance.php             colour settings, layout import, template refresh, undo
   manufacturers.php          manufacturer list, migration, Add New control
   vehicle-picker.php         disambiguating labels in vehicle relationship fields
-  editor.php                 forces the Pods form, hides redundant meta boxes
+  editor.php                 forces the Pods form, hides redundant meta boxes, and holds the
+                             helpers that load the admin styles and scripts
   hp-inline.php              puts the horsepower unit dropdown beside the number
   prefix-migration.php       one-time move of stored data to the garage_registry_ prefix
   media-titles.php           filename-derived attachment titles, and an admin-only
@@ -51,6 +54,18 @@ includes/
                              a dry run unless garage_registry_go is set); names come from the
                              uploaded original, not the "-scaled" copy WordPress stores
   maintenance.php            The Garage > Maintenance page: nonce links to the admin-only tools
+assets/                      every script and stylesheet the plugin loads; nothing is printed inline
+  css/garage.css             front end: the panels, tables, grids and lightbox
+  css/admin.css              the admin screens (horsepower layout, hidden weather rows,
+                             Vehicle Images and Appearance screens)
+  js/garage.js               front end: lists, video tiles, mods grid, units, tidy pass,
+                             lightbox and the timeslip vehicle filter
+  js/card-names.js           nickname on the Garage cards
+  js/title-mirror.js         mirrors the derived name into the editor title
+  js/hp-inline.js            puts the horsepower unit dropdown beside the number
+  js/manufacturer-add.js     the Add New button beside the manufacturer dropdown
+  js/appearance.js           colour boxes, presets, live preview and the confirm prompt
+  js/vehicle-images.js       scrolls a new preview into view
 data/
   garage-package.json        the complete Pods package: 11 types, 20 templates
   look.json                  block templates, parts, menu, global styles
@@ -227,9 +242,12 @@ show_ui: 1  show_in_menu: 1
 ```
 
 Setting a pod non-public also disables Pods' **Dynamic Features** for it, because
-the per-pod default is "enabled if the content type is public". The symptom is
-that `[pods]` shortcodes render fully for an administrator and **completely
-empty for anonymous visitors**.
+the per-pod default is "enabled if the content type is public". The symptom,
+back when the templates used Pods' own `[pods]` shortcode, was that the tables
+rendered fully for an administrator and **completely empty for anonymous
+visitors**. Since 1.3.0 the lists come from the plugin's shortcode, which calls
+the Pods PHP API instead (see [The list shortcode](#the-list-shortcode)), and the
+package still ships the per-pod settings below, as it always has.
 
 The package ships *Dynamic Features* enabled on these three pods. If an install
 still shows empty tables to visitors, the fix, per pod, is under
@@ -244,10 +262,87 @@ Both are required; the first alone is not enough.
 > non-public types, so the pages will look correct. Use a private window, or
 > fetch with `credentials: 'omit'` and a cache-busting query string.
 
+### The list shortcode
+
+The templates and the two plugin pages used to list records with Pods' own
+`[pods]` shortcode and a `where="…"` or `orderby="…"` written into it. Pods
+blocks those clauses unless its *Allow SQL clauses* setting is on, because
+anyone who can edit a post could otherwise put their own SQL in the shortcode,
+and the plugin used to switch that setting on for you. Since 1.3.0 the plugin
+does neither: `[garage_registry_list]` does the same job, and nothing a
+shortcode says can reach the database except a record number, which is cast to
+an integer first. The queries live in PHP, in
+`garage_registry_list_definitions()` in `includes/shortcodes.php`, and the
+shortcode only picks one of them by name.
+
+```
+[garage_registry_list list="vehicles_owned"]
+[garage_registry_list list="modifications" id="{@ID}"]
+[garage_registry_list list="track_timeslips" id="{@ID}" template="Timeslip Row (Track 1/8)"]
+```
+
+| Attribute | Meaning |
+|---|---|
+| `list` | Required. One of the names below. Anything else prints nothing |
+| `id` | The record the list belongs to: the vehicle, track, club or series. The display templates pass `{@ID}`, which Pods fills in before the shortcode runs. It is cast to an integer. When it is missing the current post is used, and a list that needs a record and has none prints nothing |
+| `template` | Optional. The Pod Template that draws each row. It must be one the list allows, and the first one listed for a list is the default. Anything else prints nothing |
+
+The 13 lists:
+
+| `list` | Content type | Rows | Default template |
+|---|---|---|---|
+| `vehicles_owned` | vehicle | status Currently Owned | Vehicle Card |
+| `vehicles_previous` | vehicle | status Previously Owned or Sold | Vehicle Card |
+| `vehicles_other` | vehicle | status Wanted, Other, Sponsor - Current or Sponsor - Previous | Vehicle Card |
+| `timeslips_all` | timeslip | every one, newest first | Timeslip Row (All) |
+| `best_sixty` | timeslip | the vehicle's quickest 60 ft, one row | Timeslip Best Sixty |
+| `best_eighth` | timeslip | the vehicle's quickest 1/8 ET, one row | Timeslip Best Eighth |
+| `best_quarter` | timeslip | the vehicle's quickest 1/4 ET, one row | Timeslip Best Quarter |
+| `modifications` | modification | the vehicle's parts, by category then name | Modification Row |
+| `dyno_runs` | dyno run | the vehicle's runs, newest first | Dyno Run Row |
+| `standings_vehicle` | season standing | the vehicle's standings, by season | Season Standing Row |
+| `standings_series` | season standing | the series' standings, by season | Season Standing Row (Series) |
+| `series_by_club` | race series | the club's series | Race Series Row |
+| `track_timeslips` | timeslip | the track's runs, newest first | Timeslip Row (Track) |
+
+The first four need no `id`. The vehicle lists are sorted by the vehicle's
+*Display Order*, highest first, then by title. `track_timeslips` also allows
+`Timeslip Row (Track 1/8)` and `Timeslip Row (Track Other)`, which the Track
+Single template picks from the track's length.
+
+The shortcode calls the Pods PHP API, `pods( $pod, $params )->template()`, rather
+than running `[pods]`, because Pods' SQL-clause setting guards only the
+shortcode. The output goes through `wp_kses_post()`. It prints nothing when Pods
+is not active.
+
+An upgrade swaps the old text for the new on the Garage and Timeslips pages
+itself, once per version (see [Install, upgrade and migration](#install-upgrade-and-migration)).
+The single vehicle, track, club and race series pages get the new shortcode with
+the refreshed display templates.
+
+### Front-end files
+
+The plugin prints no inline script or style. Everything lives under `assets/`
+and is queued through the WordPress script and style functions.
+`garage_registry_front_assets()` loads `assets/css/garage.css` in the page head
+and `assets/js/garage.js` in the footer, only where there is garage content:
+the single vehicle, track, club, race series, event type, timeslip, modification,
+dyno run and season standing pages, the pages with the slugs `garage` and
+`timeslips`, and any post that contains the shortcode. `card-names.js` loads on
+the same pages. On the admin side, `admin.css` and each screen's own script load
+only on the screen that uses them: the vehicle, modification and timeslip edit
+screens, the Vehicle Images page and the Appearance page.
+
+The garage's default colours are in `garage.css`, declared on the `.dr-*`
+wrappers. The colour settings are added after it as an inline style on a handle
+with no file of its own (`garage-registry-colors`), so WordPress prints it as a
+`<style>` tag in the head.
+
 ### Client-side enhancement
 
-Several behaviours are scripts appended to the templates, each guarded by a
-`window.__*` flag so that multiple copies bind only once:
+Several behaviours are blocks in `assets/js/garage.js`, each guarded by a
+`window.__*` flag so that a block binds only once, even on a page that still
+carries an older inline copy of it:
 
 | Behaviour | What it does |
 |---|---|
@@ -280,7 +375,9 @@ Titles are generated from field values, never typed.
 
 Nickname is display-only: a `the_title` filter swaps it in for front-end output,
 bailing on `is_admin()` and `REST_REQUEST` so the editor and admin list keep
-showing the real title. Otherwise the block editor fights the sync.
+showing the real title. Otherwise the block editor fights the sync. The nickname
+is passed through `esc_html()` on its way into the title, since it is text typed
+by hand.
 
 If a part already starts with the manufacturer name, the manufacturer is dropped,
 so "Flowmaster" + "Flowmaster Muffler" does not become
@@ -303,8 +400,9 @@ not monitor. On a new record with no typed title the editor reports
 Publish button does nothing and shows no error message, because this is an
 editor state problem rather than a validation failure.
 
-A small script, printed with `wp_print_inline_script_tag()`, mirrors the derived
-name into the editor title as the relevant fields are typed:
+A small script, `assets/js/title-mirror.js`, loaded on the vehicle, modification
+and timeslip edit screens only, mirrors the derived name into the editor title as
+the relevant fields are typed. PHP tells it which of the three it is on:
 
 ```js
 wp.data.dispatch( 'core/editor' ).editPost( { title: want } );
@@ -333,6 +431,12 @@ rounds up to the next hour still finds its slot. Responses are cached in a
 transient for a month. The key is `garage_registry_wx_` plus the SHA-256 hash of
 latitude, longitude and date, so a cache written before 1.0.9 (MD5 keys) is
 simply fetched again.
+
+The reply is another server's data, so `garage_registry_wx_clean()` cuts it down
+before anything is cached. Only the hour list, the four hourly series the request
+asked for and the model elevation are kept, every value is checked, and each
+series is padded or trimmed to the length of the hour list. A reply without a
+usable hour list or with a series missing is treated as a failed lookup.
 
 ### Calculation
 
@@ -394,11 +498,12 @@ automatically, and it rewrites both readings on every timeslip it fills,
 including one that had only a single reading.
 
 The two fields are hidden from the form rather than removed, so their values
-still submit:
+still submit. The rule is in `assets/css/admin.css`, which loads on the timeslip
+edit screen:
 
-```php
-echo '<style>tr.pods-form-ui-row-name-result-temp,'
-   . 'tr.pods-form-ui-row-name-result-da{display:none !important;}</style>';
+```css
+body.post-type-race_result tr.pods-form-ui-row-name-result-temp,
+body.post-type-race_result tr.pods-form-ui-row-name-result-da { display: none !important; }
 ```
 
 Pods wraps every field in `<tr class="… pods-form-ui-row-name-<field>">`, which
@@ -406,8 +511,8 @@ is the hook for hiding any field on any Pods form. Removing the input from the
 DOM instead makes Pods save an empty value, so hide the field and do not delete
 it.
 
-`admin_head-post.php` does not fire for this; plain `admin_head` with a
-`$typenow` check does.
+The post type comes from the `post-type-<type>` class WordPress puts on the body
+of an edit screen, which is how the rule stays off every other screen.
 
 ---
 
@@ -460,8 +565,10 @@ provider answers, so a bad reply never reaches the preview or the transient that
 holds it. `garage_registry_img_attach()` makes it again before
 `wp_upload_bits()`, so no caller can write a file that is not an image. The file
 extension (`png`, `jpg` or `webp`) and the attachment's MIME type both come from
-the detected type; there is no `.png` fallback. The `wp-admin/includes/image.php`
-and `file.php` files are loaded only after the upload has succeeded.
+the detected type; there is no `.png` fallback. `wp-admin/includes/image.php` is
+loaded only when `wp_generate_attachment_metadata()` is not already defined, right
+before the metadata is generated, because cron and front-end requests do not load
+it. The plugin no longer requires `wp-admin/includes/file.php`.
 
 ### Firing
 
@@ -506,10 +613,13 @@ Six variables control every garage panel: `--dr-red`, `--dr-bg`, `--dr-panel`,
 `--dr-line`, `--dr-txt`, `--dr-dim`. The settings screen offers pickers, hex
 inputs that stay in sync, four presets and a live preview.
 
-The interesting part is specificity. The Pod Templates declare
-`.dr-vehicle{--dr-red:…}` in a `<style>` tag **inside the body**, so an override
-printed in `wp_head` at equal specificity loses on document order. The fix raises
-specificity rather than fighting over position:
+The interesting part is specificity. The default palette is declared on the
+`.dr-*` wrappers (`.dr-vehicle{--dr-red:…}` and so on) in `assets/css/garage.css`,
+and the override is added to the page afterwards as an inline style on the
+`garage-registry-colors` handle, on `wp_enqueue_scripts` at priority 99. An
+override at the same specificity would only win while it printed after the
+stylesheet, and a cache or optimisation plugin can reorder that. So the fix
+raises specificity rather than relying on position:
 
 ```css
 :root:root { --dr-red: …; }
@@ -543,7 +653,12 @@ place rather than creating a duplicate the site editor then ignores.
 
 Links are rewritten to the target domain and the footer credit uses the target
 site name, via `{{HOME}}` and `{{SITENAME}}` tokens. Everything replaced is
-backed up first and an Undo button appears.
+backed up first and an Undo button appears. The backup also records every post
+the import *created*, such as a header, footer, menu or template the theme did
+not have, and Undo deletes those as well as restoring what was overwritten.
+Applying twice still undoes back to the original: an entry the older backup
+already holds keeps its older copy, and the newer run only adds what is new. Undo
+deletes a created post only if it is still the post type that was recorded.
 
 Site title, tagline, logo, icon, permalinks, pages and posts are deliberately
 untouched. A layout importer that renames someone's site is a bad neighbour.
@@ -559,8 +674,9 @@ fields match the plugin version.
 
 This re-applies the Pod Templates and the two plugin pages from the shipped
 package.
-It reports what changed and keeps a backup, with an Undo button. It is
-idempotent: a second run reports everything already current.
+It reports what changed and keeps a backup, with an Undo button, which restores
+the earlier text and deletes any template the refresh added. It is idempotent: a
+second run reports everything already current.
 
 ---
 
@@ -603,34 +719,54 @@ model can be told apart. Implemented through `pods_field_pick_data`,
 
 ### Activation
 
-On activation the plugin imports the package, creates the Garage and Timeslips
-pages, and makes sure the Pods settings the templates need are in place. If a
-`vehicle` pod already exists, the import is **skipped entirely** rather than
-overwriting anything, and a page is only created if its slug is free.
+On activation the plugin imports the package and creates the Garage and
+Timeslips pages. It prints nothing, contacts no other server and does not touch
+Pods' settings. If a `vehicle` pod already exists, the import is **skipped
+entirely** rather than overwriting anything, and a page is only created if its
+slug is free.
 
-### Pods SQL clause setting
+When the import does run, the site is brand new as far as the plugin is
+concerned, so activation also records the current structure version and marks the
+two clean-ups written for older sites as already done: the free-text
+manufacturer migration (`garage_registry_mfg_migrated`, with `fresh` set) and the
+removal of retired fields (`garage_registry_obsolete_dropped`). A failed or
+skipped import marks none of these.
 
-The Garage page needs `where="ownership_status.meta_value = 'owned'"`, which
-requires dynamic-feature SQL clauses. Sites whose **first** Pods version predates
-3.1 are grandfathered to `simple`; anything installed since defaults to `0`,
-which blocks every `where`, `orderby`, `select` and `having` in a Pods shortcode:
+### Pods settings
 
-```php
-$allow_sql_clauses = pods_get_setting(
-    'dynamic_features_allow_sql_clauses',
-    version_compare( $first_pods_version, '3.1.0-a-1', '<' ) ? 'simple' : '0'
-);
-```
+Versions 1.0.1 to 1.2.2 changed Pods' own settings on activation, and checked
+them again on every upgrade with an `admin_init` healer, because the Garage page
+used `[pods]` shortcodes with `where="…"` clauses. Pods blocks those unless its
+**Allow SQL clauses** setting is on (sites whose first Pods version predates 3.1
+are grandfathered to `simple`; everything newer defaults to `0`), so the plugin
+switched on that setting, and Pods' dynamic features and their `display` feature,
+and said so in an admin notice.
 
-Activation sets `simple`, the narrowest level that works, only when the setting
-is missing or `0`, and never downgrades a site that already allows `all`. It also
-turns on Pods' dynamic features and their `display` feature when either is off.
-The `pods_dynamic_features_allow_sql_clauses` transient must be cleared, or the
-change does nothing until it expires. Because the change is security-relevant,
-it is reported in a dismissible notice.
+Since 1.3.0 none of that exists. The lists use the plugin's own shortcode (see
+[The list shortcode](#the-list-shortcode)), activation and upgrades leave the Pods
+settings exactly as they are, and the garage works with dynamic features switched
+off entirely. A site that still has the settings on from an older version can
+turn them off under **Pods Admin → Settings → Dynamic Features**.
+`garage_registry_forget_pods_notes()` runs on `admin_init` and deletes the two
+options the old code kept, `garage_registry_pods_changed` and
+`garage_registry_pods_checked`, and nothing else.
 
-An `admin_init` healer gated by a version option runs the same check, so an
-existing install repairs itself without a reactivation.
+### The page shortcode upgrade
+
+An existing site has the old `[pods]` shortcodes written into its Garage and
+Timeslips pages. `garage_registry_upgrade_pages()` runs on `admin_init`, for
+administrators only, once for each plugin version (it records the version in
+`garage_registry_pages_upgraded`). It finds each page from `data/pages.json` by
+slug and runs `garage_registry_upgrade_page_content()`, which swaps the exact old
+shortcode text, as listed by `garage_registry_legacy_page_shortcodes()`, for its
+`[garage_registry_list]` equivalent. A page that was edited by hand keeps every
+change, and one that no longer matches is left alone. The four old shortcodes
+(owned, previous and other vehicles, and all timeslips) each map to one of the
+lists above.
+
+Only the two pages are handled this way. The Pod Templates, and so the vehicle,
+track, club and race series pages, change through **Update content structure** or
+**Update display templates**, the same as any other template fix.
 
 ### The upgrade gap
 
@@ -660,9 +796,20 @@ data that lived in them has moved. The sequencing falls out of hook order:
 
 1. Button — import structure, refresh templates, record the version, reload.
 2. `admin_init` @20 — migrate manufacturers, which needs the old text field
-   still readable.
+   still readable. A site with no modifications has nothing to move, so the
+   migration records itself as done (with `skipped` set) without calling Pods.
 3. `admin_init` @30 — drop the obsolete fields, gated on the migration
    reporting `done`.
+
+The drop checks the data as well as the order. A retired field is deleted only
+when `garage_registry_obsolete_field_in_use()` finds no modification still
+holding something in it that was not moved: a blank or `0000-00-00` date counts as
+empty, a manufacturer name counts as moved once the modification has an entry on
+the Manufacturers list, and a website counts as moved once that entry has its own.
+A field that still holds data is left in place and listed in the
+`garage_registry_obsolete_kept` option, the job is not marked finished, and the
+check is repeated at most once a day so admin pages stay quick. The job finishes,
+and the option is deleted, on the first run that finds every retired field gone.
 
 Taxonomies register on `init`, so a taxonomy created by the import does not exist
 in the request that created it. The migration therefore runs on the next request,
@@ -818,6 +965,10 @@ record and blanks out before the loop executes. Child fields must live in a
 separate template referenced with `template="…"`. That is why row templates
 exist.
 
+The shipped templates no longer use `[pods]`, but the same ordering is what makes
+`id="{@ID}"` work in `[garage_registry_list]`: Pods replaces the tag with the
+parent record's ID before the shortcode runs.
+
 Likewise, **shortcodes do not run inside a row template**. An `[if]` there makes
 the whole row render as nothing, so use a data attribute plus a small script.
 
@@ -826,7 +977,9 @@ the whole row render as nothing, so use a data attribute plus a small script.
 WordPress rewrites `&&` to `&#038;&#038;` on save, producing
 `SyntaxError: Invalid or unexpected token` and silently killing the entire
 script. The `<script>` is present in the page and never executes. Use nested
-`if` statements; `||` is unaffected.
+`if` statements; `||` is unaffected. The shipped templates no longer contain any
+script, since it all lives in `assets/js/garage.js`, but the rule still holds for
+anything you add to a template by hand.
 
 ### Template saves can be scheduled, not published
 
@@ -839,8 +992,10 @@ Send an explicit past date, then confirm `post_status` reads `publish` by
 re-fetching the edit screen.
 
 To diagnose a "query returns nothing" symptom, replace the row template with an
-inline loop such as `[pods name="x" limit="3"]{@field}|[/pods]`. Pipes with empty
-fields mean the query is fine and the template is at fault.
+inline loop such as `[pods name="x" limit="3"]{@field}|[/pods]` (the `[pods]`
+shortcode needs Pods' dynamic features, which the plugin itself no longer
+requires, so use it only as a temporary test). Pipes with empty fields mean the
+query is fine and the template is at fault.
 
 ### Reserved query variables
 
@@ -905,23 +1060,27 @@ The plugin also passes the WordPress.org Plugin Check, and the few places where 
 prefix or database rule is knowingly bypassed carry a `phpcs:ignore` comment that
 says why.
 
-What the suite covers, by test class:
+The suite has 349 tests. What it covers, by test class:
 
 | Class | Covers |
 |---|---|
 | `WeatherMathTest` | Station pressure and density altitude, checked against the ICAO standard atmosphere, an FAA rule of thumb and the moist-air density formula |
-| `WeatherLookupTest` | Track coordinates and elevation, the Open-Meteo cache key, archive or forecast host, bad replies, rounding to the hour, the elevation correction, gaps and unusable dates |
+| `WeatherLookupTest` | Track coordinates and elevation, the Open-Meteo cache key, archive or forecast host, bad replies, the reply being cut down to the values the lookup uses before it is cached, rounding to the hour, the elevation correction, gaps and unusable dates |
 | `WeatherFillTest` | `garage_registry_wx_fill()` fills blank Temp and Density Altitude only, unless forced |
-| `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks (including the post date for an empty or `0000-00-00` run date), the manufacturer lookup, the sync guards and the front-end nickname |
-| `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields |
+| `TitlesTest` | Automatic titles and slugs for vehicles, modifications and timeslips, their fallbacks (including the post date for an empty or `0000-00-00` run date), the manufacturer lookup, the sync guards and the front-end nickname, which is escaped |
+| `StructureTest` | The update-content-structure import and version record, the notice shown while the stored version differs, and removal of retired fields: only once nothing in them is left to move, checked again no more than once a day, and not at all on a fresh install |
 | `MediaTitlesTest` | The EXIF title filter and the admin-only re-title tool (capability and nonce checks; a dry run unless `garage_registry_go`) |
 | `WeatherToolTest` | The weather maintenance tool: capability and nonce checks, the prefixed arguments, the dry run, `garage_registry_all`, the limit and skip, and listing through `get_posts()` |
 | `MaintenancePageTest` | The Maintenance page: nonce links to both tools, hidden from non-admins, and its menu entry |
 | `VehicleImageSettingsTest` | The Vehicle Images form: nonce required, prefixed field names, `isset()` guards, sanitizing, the provider whitelist and key handling |
 | `VehiclePickerTest` | Nickname or colour suffixes on vehicle relationship labels |
-| `ManufacturersMigrationTest` | The one-time move of free-text manufacturers onto the shared list |
+| `ManufacturersMigrationTest` | The one-time move of free-text manufacturers onto the shared list, including a site with no modifications and a fresh install, which skip it |
 | `PrefixMigrationTest` | The 1.2.0 prefix migration: options copied without overwriting, one meta `UPDATE` per key, old transients deleted, queued cron events moved, the guard option, and a second run doing nothing |
-| `InstallActivationTest` | Activation records the structure version only when the import reports success |
+| `InstallActivationTest` | Activation records the structure version, and marks the old migrations as done, only when the import reports success; activation never touches the Pods settings; the two leftover Pods notes are deleted and nothing else |
+| `ShortcodesTest` | `[garage_registry_list]`: the fixed list of names, a template the list does not allow, the record number cast to an integer, the current post as the fallback, lists that need a record, each list's own query, and every list and template the pages and templates name existing |
+| `PageUpgradeTest` | The Garage and Timeslips page upgrade: old shortcodes replaced and the rest of the page kept, a hand-edited shortcode left alone, once per version, administrators only |
+| `AdminAssetsTest` | The assets: each admin style and script on its own screen only, loaded in the footer with the version as cache key, the colour settings added as an inline style on their own handle, every file existing, and no screen file printing a script or style tag |
+| `AppearanceBackupTest` | Undo on the Appearance screen deleting what the layout import and the template refresh created, restoring what they overwrote, applying twice still undoing to the original, and refusing to delete a post that is now a different type |
 | `VehicleImagePromptTest` | The image prompt template filled from a vehicle's meta |
 | `VehicleImageBytesTest` | The image-type check: PNG, JPEG and WebP recognised from their bytes; an error page, JSON, a GIF, a bare PNG header, an empty or non-string reply refused; `garage_registry_img_attach()` writing no file for them and naming the file after the real type; a provider reply that is not an image becoming a `not_image` error |
 
@@ -958,6 +1117,7 @@ needs with `Brain\Monkey\Functions\when()` or `expect()`.
 | **1.2.0** | Every plugin-owned name moves from the `dsg_` prefix to `garage_registry_`, with a one-time migration of stored data (`includes/prefix-migration.php`). The media re-title and weather tools move to nonce-protected links on a new The Garage > Maintenance page, and the old typed addresses are gone. The plugin header declares `Requires Plugins: pods` and the plugin URI points to the GitHub repository. Request input is validated, unslashed and sanitized, the editor scripts use `wp_print_inline_script_tag()`, and the plugin passes the WordPress.org Plugin Check. The re-title tool names media after the uploaded original instead of the `-scaled` copy. The readme gains an External services section, and directory assets and screenshots are added. The PHPUnit suite widened to 216 tests |
 | **1.2.1** | A reply from an image provider is kept only when its bytes are a real PNG, JPEG or WebP image (`garage_registry_img_mime()`, checked with `getimagesizefromstring()`). Anything else, such as an error page or JSON, becomes a `not_image` error and nothing is saved; the check runs in `garage_registry_img_call()` and again in `garage_registry_img_attach()` before the upload. The file extension comes from the real type, with no `.png` fallback. The PHPUnit suite widened to 238 tests |
 | **1.2.2** | The plugin is renamed Dragonsys Garage Registry after the WordPress.org review, with the slug, text domain and zip folder `dragonsys-garage-registry`. The `garage_registry_` prefix, admin page addresses and stored data stay the same. The docs and the settings-screen text are reworded to read more naturally, and `.github/CONTRIBUTING.md` explains how to report bugs and request features. The PHPUnit suite stays at 238 tests |
+| **1.3.0** | The plugin answers the second WordPress.org review. A `[garage_registry_list]` shortcode (`includes/shortcodes.php`) prints one of 13 fixed lists by name, and the display templates and the two plugin pages use it in place of `[pods]` with SQL clauses. The plugin no longer changes any Pods setting, so activation, the upgrade healer and the admin notice are gone, and the garage works with Pods' dynamic features switched off. The Garage and Timeslips pages have their old shortcodes swapped once per version; the other pages need Update content structure or Update display templates. Every inline script and style moves to `assets/css` and `assets/js` and loads only where it is used. The vehicle nickname is escaped in the title filter, the Open-Meteo reply is cut down before it is cached, and the unused `wp-admin/includes/file.php` require is removed. Undo on the Appearance screen also deletes the template parts and templates an import created. A fresh install marks the old manufacturer migration and retired-field removal as done, a retired field is dropped only once nothing in it is left to move, and the manufacturer migration finishes at once when there are no modifications. The PHPUnit suite widened to 349 tests |
 
 ### Notes on the 1.0.7 migration
 
