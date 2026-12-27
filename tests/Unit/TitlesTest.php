@@ -419,9 +419,19 @@ final class TitlesTest extends TestCase {
 	public function testFrontEndShowsTheNicknameForAVehicle(): void {
 		Functions\when( 'is_admin' )->justReturn( false );
 		Functions\when( 'get_post_type' )->justReturn( 'vehicle' );
+		Functions\when( 'esc_html' )->returnArg();
 		$this->meta[1]['nickname'] = 'Betsy';
 
 		$this->assertSame( 'Betsy', garage_registry_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
+	}
+
+	public function testFrontEndEscapesTheNickname(): void {
+		Functions\when( 'is_admin' )->justReturn( false );
+		Functions\when( 'get_post_type' )->justReturn( 'vehicle' );
+		Functions\when( 'esc_html' )->alias( static fn ( $text ) => htmlspecialchars( (string) $text, ENT_QUOTES ) );
+		$this->meta[1]['nickname'] = '<script>alert(1)</script> & Co';
+
+		$this->assertSame( '&lt;script&gt;alert(1)&lt;/script&gt; &amp; Co', garage_registry_vehicle_display_title( '1969 Chevrolet Camaro', 1 ) );
 	}
 
 	public function testFrontEndKeepsTheTitleWhenThereIsNoNickname(): void {

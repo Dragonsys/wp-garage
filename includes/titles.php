@@ -163,38 +163,21 @@ add_action( 'save_post_race_result',  'garage_registry_sync_title_from_fields', 
  * watch - so without this a new post stays empty/not-dirty and Publish
  * does nothing until a title is typed by hand.
  */
-add_action( 'admin_footer-post.php',     'garage_registry_title_mirror_js' );
-add_action( 'admin_footer-post-new.php', 'garage_registry_title_mirror_js' );
+add_action( 'admin_enqueue_scripts', 'garage_registry_title_mirror_assets' );
 
 /**
- * Print the script that mirrors the derived name into the editor title.
+ * Load the script that mirrors the derived name into the editor title.
+ *
+ * The script is assets/js/title-mirror.js. It loads on the vehicle, modification and timeslip edit screens only, and is
+ * told which of the three it is on.
  *
  * @return void
  */
-function garage_registry_title_mirror_js() {
-	global $post;
-	if ( ! $post || ! in_array( $post->post_type, array( 'vehicle', 'modification', 'race_result' ), true ) ) { return; }
+function garage_registry_title_mirror_assets() {
+	$type = garage_registry_edit_screen_type();
+	if ( ! in_array( $type, array( 'vehicle', 'modification', 'race_result' ), true ) ) { return; }
 
-	$js  = 'var TYPE="' . esc_js( $post->post_type ) . '";';
-	$js .= 'function val(n){var e=document.getElementsByName("pods_meta_"+n)[0];return e?e.value.trim():"";}';
-	$js .= 'function desired(){';
-	$js .= 'if(TYPE==="vehicle"){var y=[val("year"),val("make"),val("model")];var o=[];for(var k=0;k<y.length;k++){if(y[k]){o.push(y[k]);}}return o.join(" ");}';
-	$js .= 'var p=val("mod_part");if(!p){return "";}';
-	$js .= 'var m=(function(){var e=document.getElementsByName("pods_meta_mod_mfg")[0];if(!e)return "";if("SELECT"===e.tagName)return ((e.options[e.selectedIndex]||{}).text||"").trim();return e.value.trim();})();if(!m){return p;}';
-	$js .= 'if(p.toLowerCase().indexOf(m.toLowerCase())===0){return p;}';
-	$js .= 'return m+" "+p;}';
-	$js .= 'function sync(){';
-	$js .= 'if(!window.wp||!wp.data||!wp.data.select("core/editor")){return;}';
-	$js .= 'var w=desired();if(!w){return;}';
-	$js .= 'var c=wp.data.select("core/editor").getEditedPostAttribute("title");';
-	$js .= 'if(c===w){return;}';
-	$js .= 'wp.data.dispatch("core/editor").editPost({title:w});}';
-	$js .= 'var watch=TYPE==="vehicle"?["year","make","model"]:["mod_part","mod_mfg"];';
-	$js .= 'document.addEventListener("input",function(e){';
-	$js .= 'if(!e.target||!e.target.name){return;}';
-	$js .= 'for(var i=0;i<watch.length;i++){if(e.target.name==="pods_meta_"+watch[i]){sync();return;}}});';
-
-	wp_print_inline_script_tag( '(function(){' . $js . '})();' );
+	garage_registry_enqueue_admin_script( 'title-mirror', array( 'type' => $type ), 'garageRegistryTitle' );
 }
 
 /**
@@ -217,36 +200,27 @@ function garage_registry_vehicle_display_title( $title, $post_id = null ) {
 	if ( 'vehicle' !== get_post_type( $post_id ) ) { return $title; }
 	$nick = garage_registry_meta( $post_id, 'nickname' );
 	if ( '' === $nick ) { return $title; }
-	return $nick;
+	return esc_html( $nick );
 }
 
 /**
  * Garage cards: swap in the Nickname and drop the Year/Make/Model line
  * when it would just repeat the name directly above it.
  */
-add_action( 'wp_footer', 'garage_registry_card_name_js' );
+add_action( 'wp_enqueue_scripts', 'garage_registry_card_name_assets' );
 
 /**
- * Print the script that tidies the garage cards.
+ * Load the script that tidies the garage cards, in the footer of front-end pages.
+ *
+ * The script is assets/js/card-names.js. It does nothing on a page with no garage cards.
  *
  * @return void
  */
-function garage_registry_card_name_js() {
-	$js  = 'var names=document.querySelectorAll(".dr-card-name");';
-	$js .= 'for(var i=0;i<names.length;i++){';
-	$js .= 'var el=names[i];';
-	$js .= 'var nick=(el.getAttribute("data-nick")||"").trim();';
-	$js .= 'if(nick){ el.textContent=nick; }';
-	$js .= 'var card=el.closest?el.closest(".dr-card"):null;';
-	$js .= 'if(!card){ continue; }';
-	$js .= 'var ymm=card.querySelector(".dr-card-ymm");';
-	$js .= 'if(!ymm){ continue; }';
-	$js .= 'var a=el.textContent.replace(/\\s+/g," ").trim().toLowerCase();';
-	$js .= 'var b=ymm.textContent.replace(/\\s+/g," ").trim().toLowerCase();';
-	$js .= 'if(a===b){ ymm.style.display="none"; }';
-	$js .= '}';
-
-	wp_print_inline_script_tag( '(function(){' . $js . '})();' );
+function garage_registry_card_name_assets() {
+	if ( function_exists( 'garage_registry_front_needs_assets' ) && ! garage_registry_front_needs_assets() ) {
+		return;
+	}
+	wp_enqueue_script( 'garage-registry-card-names', garage_registry_asset_url( 'assets/js/card-names.js' ), array(), GARAGE_REGISTRY_VERSION, true );
 }
 
 /**

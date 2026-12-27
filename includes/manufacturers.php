@@ -33,6 +33,21 @@ function garage_registry_maybe_migrate_manufacturers() {
 		return;
 	}
 
+	// A site with no modifications has nothing to move. Say so and stop, without touching Pods.
+	if ( ! garage_registry_modification_ids() ) {
+		update_option(
+			'garage_registry_mfg_migrated',
+			array(
+				'when'          => current_time( 'mysql' ),
+				'status'        => 'done',
+				'modifications' => 0,
+				'skipped'       => true,
+			),
+			false
+		);
+		return;
+	}
+
 	// Claim it first, so a timeout can't leave this looping on every request.
 	update_option( 'garage_registry_mfg_migrated', array( 'when' => current_time( 'mysql' ), 'status' => 'running' ), false );
 
@@ -40,6 +55,25 @@ function garage_registry_maybe_migrate_manufacturers() {
 	$result['status'] = 'done';
 
 	update_option( 'garage_registry_mfg_migrated', $result, false );
+}
+
+/**
+ * The ID of every modification, in any status.
+ *
+ * @return int[]
+ */
+function garage_registry_modification_ids() {
+	$ids = get_posts(
+		array(
+			'post_type'        => 'modification',
+			'post_status'      => 'any',
+			'numberposts'      => -1,
+			'fields'           => 'ids',
+			'suppress_filters' => false,
+		)
+	);
+
+	return array_map( 'intval', $ids );
 }
 
 /**
@@ -57,15 +91,7 @@ function garage_registry_migrate_manufacturers() {
 	$blank    = 0;
 	$failed   = 0;
 
-	$mods = get_posts(
-		array(
-			'post_type'        => 'modification',
-			'post_status'      => 'any',
-			'numberposts'      => -1,
-			'fields'           => 'ids',
-			'suppress_filters' => false,
-		)
-	);
+	$mods = garage_registry_modification_ids();
 
 	foreach ( $mods as $id ) {
 		$term_id = 0;
@@ -192,25 +218,17 @@ function garage_registry_manufacturer_add_new( $hook ) {
 		return;
 	}
 
-	$js = 'jQuery(function($){'
-		. 'var sel=$("[name=\'pods_meta_mod_mfg\']");'
-		. 'if(!sel.length){return;}'
-		. 'var btn=$("<button type=\'button\' class=\'button\' style=\'margin-left:8px\'>Add New</button>");'
-		. 'sel.after(btn);'
-		. 'btn.on("click",function(){'
-		. 'var name=window.prompt("New manufacturer name");'
-		. 'if(!name){return;}'
-		. 'btn.prop("disabled",true).text("Adding...");'
-		. '$.post(ajaxurl,{action:"garage_registry_add_manufacturer",name:name,nonce:"' . wp_create_nonce( 'garage_registry_add_manufacturer' ) . '"},function(res){'
-		. 'btn.prop("disabled",false).text("Add New");'
-		. 'if(!res||!res.success){window.alert((res&&res.data)?res.data:"Could not add that one.");return;}'
-		. 'if(!sel.find("option[value=\'"+res.data.id+"\']").length){sel.append($("<option>").val(res.data.id).text(res.data.name));}'
-		. 'sel.val(String(res.data.id)).trigger("change");'
-		. '});'
-		. '});'
-		. '});';
-
-	wp_add_inline_script( 'jquery-core', $js );
+	// The button's script is assets/js/manufacturer-add.js; it gets the ajax address and a nonce from here.
+	garage_registry_enqueue_admin_style();
+	garage_registry_enqueue_admin_script(
+		'manufacturer-add',
+		array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'garage_registry_add_manufacturer' ),
+		),
+		'garageRegistryMfg',
+		array( 'jquery' )
+	);
 }
 
 add_action( 'wp_ajax_garage_registry_add_manufacturer', 'garage_registry_ajax_add_manufacturer' );

@@ -197,6 +197,30 @@ final class ManufacturersMigrationTest extends TestCase {
 		$this->assertSame( 1, $this->options['garage_registry_mfg_migrated']['assigned'] );
 	}
 
+	public function testASiteWithNoModificationsIsMarkedDoneWithoutTouchingPods(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'taxonomy_exists' )->justReturn( true );
+		$this->mods = array();
+
+		garage_registry_maybe_migrate_manufacturers();
+
+		$this->assertCount( 1, $this->optionWrites, 'One write, with no running claim first.' );
+		$this->assertSame( 'done', $this->options['garage_registry_mfg_migrated']['status'] );
+		$this->assertSame( 0, $this->options['garage_registry_mfg_migrated']['modifications'] );
+		$this->assertSame( array(), $this->saves );
+	}
+
+	public function testAFreshInstallMarkerStopsTheMigrationBeforeAnyLookup(): void {
+		$this->options['garage_registry_mfg_migrated'] = array( 'status' => 'done', 'fresh' => true );
+		$this->mods                                    = array( 1 );
+		$this->meta[1]['mod_manufacturer']             = 'Holley';
+
+		garage_registry_maybe_migrate_manufacturers();
+
+		$this->assertSame( array(), $this->saves );
+		$this->assertSame( array(), $this->optionWrites );
+	}
+
 	public function testTheMigrationDoesNotRunAgain(): void {
 		$this->options['garage_registry_mfg_migrated'] = array( 'status' => 'done' );
 		Functions\expect( 'get_posts' )->never();

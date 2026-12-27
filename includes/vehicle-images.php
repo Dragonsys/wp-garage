@@ -237,9 +237,6 @@ function garage_registry_img_attach( $vid, $bytes, $prompt = '' ) {
 	$up = wp_upload_bits( $slug . '-illustration.' . $ext, null, $bytes );
 	if ( ! empty( $up['error'] ) ) { return new WP_Error( 'upload', $up['error'] ); }
 
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	require_once ABSPATH . 'wp-admin/includes/file.php';
-
 	$aid = wp_insert_attachment( array(
 		'post_mime_type' => $mime,
 		'post_title'     => get_the_title( $vid ) . ' illustration',
@@ -247,6 +244,10 @@ function garage_registry_img_attach( $vid, $bytes, $prompt = '' ) {
 	), $up['file'], $vid, true );
 	if ( is_wp_error( $aid ) ) { return $aid; }
 
+	// wp_generate_attachment_metadata() lives in an admin include that cron and front-end requests do not load.
+	if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+	}
 	wp_update_attachment_metadata( $aid, wp_generate_attachment_metadata( $aid, $up['file'] ) );
 	update_post_meta( $aid, '_wp_attachment_image_alt', get_the_title( $vid ) );
 	update_post_meta( $aid, '_garage_registry_img_generated', 1 );
@@ -327,9 +328,36 @@ function garage_registry_img_missing() {
 }
 
 /** Settings screen under The Garage. */
-add_action( 'admin_menu', function () {
-	add_submenu_page( 'edit.php?post_type=vehicle', 'Vehicle Images', 'Vehicle Images', 'manage_options', 'garage-registry-vehicle-images', 'garage_registry_img_page' );
-}, 30 );
+add_action( 'admin_menu', 'garage_registry_img_menu', 30 );
+
+/**
+ * Register the Vehicle Images screen under The Garage, and load its styles and script on that screen only.
+ *
+ * @return void
+ */
+function garage_registry_img_menu() {
+	$hook = add_submenu_page( 'edit.php?post_type=vehicle', 'Vehicle Images', 'Vehicle Images', 'manage_options', 'garage-registry-vehicle-images', 'garage_registry_img_page' );
+	if ( $hook ) { add_action( 'load-' . $hook, 'garage_registry_img_hook_assets' ); }
+}
+
+/**
+ * Queue the Vehicle Images assets; runs only while that screen loads.
+ *
+ * @return void
+ */
+function garage_registry_img_hook_assets() {
+	add_action( 'admin_enqueue_scripts', 'garage_registry_img_assets' );
+}
+
+/**
+ * Load the Vehicle Images styles and the script that scrolls a new preview into view.
+ *
+ * @return void
+ */
+function garage_registry_img_assets() {
+	garage_registry_enqueue_admin_style();
+	garage_registry_enqueue_admin_script( 'vehicle-images' );
+}
 
 /**
  * Print the Vehicle Images settings screen and handle its forms.
@@ -368,7 +396,7 @@ function garage_registry_img_page() {
 		if ( isset( $_POST['garage_registry_one'] ) ) {
 			$vid = isset( $_POST['garage_registry_vehicle'] ) ? absint( wp_unslash( $_POST['garage_registry_vehicle'] ) ) : 0;
 			$r = garage_registry_img_generate( $vid, ! empty( $_POST['garage_registry_replace'] ) );
-			$notice = is_wp_error( $r ) ? 'Failed: ' . $r->get_error_message() : 'Generated and set as the featured image for ' . esc_html( get_the_title( $vid ) ) . '.';
+			$notice = is_wp_error( $r ) ? 'Failed: ' . $r->get_error_message() : 'Generated and set as the featured image for ' . get_the_title( $vid ) . '.';
 		}
 		if ( isset( $_POST['garage_registry_test'] ) ) {
 			$vid    = isset( $_POST['garage_registry_vehicle'] ) ? absint( wp_unslash( $_POST['garage_registry_vehicle'] ) ) : 0;
@@ -419,7 +447,7 @@ function garage_registry_img_page() {
 	$missing = garage_registry_img_missing();
 	$vehicles = get_posts( array( 'post_type' => 'vehicle', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC' ) );
 	?>
-	<div class="wrap">
+	<div class="wrap garage-registry-img">
 	<h1>Vehicle Images</h1>
 	<?php if ( $notice ) { echo '<div class="notice notice-info"><p>' . esc_html( $notice ) . '</p></div>'; } ?>
 	<p>When a vehicle is published without a featured image, an illustration is generated from its year, make, model and colour and attached automatically. Nothing you upload yourself is ever replaced.</p>
@@ -443,7 +471,7 @@ function garage_registry_img_page() {
 			</p>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_key_gemini">Gemini API key</label></th><td>
-			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_gemini'] ? 'Saved. Leave blank to keep it.' : 'not set'; ?>">
+			<input type="password" name="garage_registry_key_gemini" id="garage_registry_key_gemini" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr( $o['key_gemini'] ? 'Saved. Leave blank to keep it.' : 'not set' ); ?>">
 			<?php if ( $o['key_gemini'] ) { ?><label><input type="checkbox" name="garage_registry_clear_gemini" value="1"> clear</label><?php } ?>
 			<p class="description">From Google AI Studio. Stored in the database, never shown again.</p>
 		</td></tr>
@@ -451,7 +479,7 @@ function garage_registry_img_page() {
 			<input type="text" name="garage_registry_model_gemini" id="garage_registry_model_gemini" value="<?php echo esc_attr( $o['model_gemini'] ); ?>" class="regular-text">
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_key_openai">OpenAI API key</label></th><td>
-			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['key_openai'] ? 'Saved. Leave blank to keep it.' : 'not set'; ?>">
+			<input type="password" name="garage_registry_key_openai" id="garage_registry_key_openai" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr( $o['key_openai'] ? 'Saved. Leave blank to keep it.' : 'not set' ); ?>">
 			<?php if ( $o['key_openai'] ) { ?><label><input type="checkbox" name="garage_registry_clear_openai" value="1"> clear</label><?php } ?>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_model_openai">OpenAI model</label></th><td>
@@ -462,7 +490,7 @@ function garage_registry_img_page() {
 			<p class="description">flux is the usual choice. No account or key needed.</p>
 		</td></tr>
 		<tr><th scope="row"><label for="garage_registry_token_pollinations">Pollinations token</label></th><td>
-			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $o['token_pollinations'] ? 'Saved. Leave blank to keep it.' : 'optional'; ?>">
+			<input type="password" name="garage_registry_token_pollinations" id="garage_registry_token_pollinations" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr( $o['token_pollinations'] ? 'Saved. Leave blank to keep it.' : 'optional' ); ?>">
 			<?php if ( $o['token_pollinations'] ) { ?><label><input type="checkbox" name="garage_registry_clear_pollinations" value="1"> clear</label><?php } ?>
 			<p class="description">Only needed if you have signed up for a higher rate limit. Leave blank otherwise.</p>
 		</td></tr>
@@ -485,7 +513,7 @@ function garage_registry_img_page() {
 		<select name="garage_registry_vehicle" id="garage_registry_img_vehicle">
 		<?php foreach ( $vehicles as $v ) { echo '<option value="' . (int) $v->ID . '">' . esc_html( $v->post_title ) . ( has_post_thumbnail( $v->ID ) ? '' : '  (no image)' ) . '</option>'; } ?>
 		</select>
-		<label style="margin-left:.75rem"><input type="checkbox" name="garage_registry_replace" value="1"> replace the existing image</label>
+		<label class="garage-registry-img-replace"><input type="checkbox" name="garage_registry_replace" value="1"> replace the existing image</label>
 	</p>
 	<p>
 	<?php submit_button( 'Generate for this vehicle', 'primary', 'garage_registry_one', false ); ?>
@@ -493,28 +521,18 @@ function garage_registry_img_page() {
 	</p>
 
 	<?php if ( ! empty( $preview['src'] ) ) { ?>
-		<div id="garage-registry-preview" style="margin:1rem 0;padding:1rem;background:#fff;border:1px solid #c3c4c7;max-width:820px">
-			<p style="margin-top:0"><strong>Preview for <?php echo esc_html( get_the_title( $preview['vid'] ) ); ?></strong>
+		<div id="garage-registry-preview" class="garage-registry-img-preview">
+			<p class="garage-registry-img-preview-head"><strong>Preview for <?php echo esc_html( get_the_title( $preview['vid'] ) ); ?></strong>
 			&mdash; <?php echo esc_html( $preview['meta'] ); ?>. Not saved yet.</p>
-			<img src="<?php echo esc_attr( $preview['src'] ); ?>" alt="Generated preview" style="max-width:100%;height:auto;border-radius:6px;display:block">
-			<p style="color:#646970;font-size:12px;margin-bottom:.5em"><?php echo esc_html( $preview['prompt'] ); ?></p>
+			<img src="<?php echo esc_attr( $preview['src'] ); ?>" alt="Generated preview">
+			<p class="garage-registry-img-preview-prompt"><?php echo esc_html( $preview['prompt'] ); ?></p>
 			<?php submit_button( 'Keep this one', 'primary', 'garage_registry_keep', false ); ?>
 			<?php submit_button( 'Try again', 'secondary', 'garage_registry_test', false ); ?>
 		</div>
-		<script>
-		(function(){
-			var el = document.getElementById('garage-registry-preview');
-			if(!el){ return; }
-			var go = function(){ el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); };
-			if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', go); } else { go(); }
-			var img = el.querySelector('img');
-			if(img){ if(!img.complete){ img.addEventListener('load', go); } }
-		})();
-		</script>
 	<?php } ?>
 
 	<hr>
-	<h2>Vehicles with no featured image (<?php echo count( $missing ); ?>)</h2>
+	<h2>Vehicles with no featured image (<?php echo (int) count( $missing ); ?>)</h2>
 	<?php if ( $missing ) { echo '<p>' . esc_html( implode( ', ', $missing ) ) . '</p>'; } else { echo '<p>None. Every published vehicle has an image.</p>'; } ?>
 	<?php if ( $missing ) { submit_button( 'Queue all of them', 'secondary', 'garage_registry_all', false ); } ?>
 	</form>

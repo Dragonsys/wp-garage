@@ -111,6 +111,7 @@ final class WeatherLookupTest extends TestCase {
 
 	/** Make a miss and capture the URL requested; the reply is given as a status and a body. */
 	private function serve( int $status, string $body, ?string &$url = null ): void {
+		Functions\when( 'sanitize_text_field' )->alias( static fn ( $text ) => trim( strip_tags( (string) $text ) ) );
 		Functions\when( 'get_transient' )->justReturn( false );
 		Functions\when( 'add_query_arg' )->alias( static fn ( $args, $host ) => $host . '?' . http_build_query( $args ) );
 		Functions\when( 'wp_remote_get' )->alias( function ( $u ) use ( &$url ) {
@@ -174,6 +175,101 @@ final class WeatherLookupTest extends TestCase {
 			'no hourly block'    => array( 200, '{"error":true,"reason":"out of range"}' ),
 			'empty time list'    => array( 200, '{"hourly":{"time":[]}}' ),
 		);
+	}
+
+	// garage_registry_wx_clean(): only what the lookup reads is cached
+
+	public function testOnlyTheKeysTheLookupReadsAreCached(): void {
+		$body = $this->reply();
+		$body['latitude']              = 40.0;
+		$body['generationtime_ms']     = 0.2;
+		$body['hourly_units']          = array( 'temperature_2m' => 'C' );
+		$body['hourly']['snowfall']    = array( 0.0 );
+		$body['hourly']['wind_gusts']  = array( '<b>12</b>' );
+		$this->serve( 200, (string) json_encode( $body ) );
+		Functions\expect( 'set_transient' )->once()->with( $this->expectedKey( '2024-06-01' ), $this->reply(), MONTH_IN_SECONDS );
+
+		$this->assertEquals( $this->reply(), garage_registry_wx_day( 40.0, -100.0, '2024-06-01' ) );
+	}
+
+	public function testReadingsAreCastToNumbersOrNull(): void {
+		$body = $this->reply();
+		$body['hourly']['temperature_2m']       = array( '20.5' );
+		$body['hourly']['relative_humidity_2m'] = array( 'wet' );
+		$body['hourly']['pressure_msl']         = array( array( 1 ) );
+		$body['hourly']['dew_point_2m']         = array( '<i>10</i>' );
+		$this->serve( 200, (string) json_encode( $body ) );
+		Functions\when( 'set_transient' )->justReturn( true );
+
+		$clean = garage_registry_wx_day( 40.0, -100.0, '2024-06-01' );
+
+		$this->assertSame( array( 20.5 ), $clean['hourly']['temperature_2m'] );
+		$this->assertSame( array( null ), $clean['hourly']['relative_humidity_2m'] );
+		$this->assertSame( array( null ), $clean['hourly']['pressure_msl'] );
+		$this->assertSame( array( null ), $clean['hourly']['dew_point_2m'] );
+	}
+
+	public function testHourNamesMustLookLikeADateAndHour(): void {
+		$body = $this->reply();
+		$body['hourly']['time']                 = array( '2024-06-01T14:00', '<script>x</script>', 'tomorrow', 5 );
+		$body['hourly']['temperature_2m']       = array( 1, 2, 3, 4 );
+		$body['hourly']['relative_humidity_2m'] = array( 1, 2, 3, 4 );
+		$body['hourly']['pressure_msl']         = array( 1, 2, 3, 4 );
+		$body['hourly']['dew_point_2m']         = array( 1, 2, 3, 4 );
+		$this->serve( 200, (string) json_encode( $body ) );
+		Functions\when( 'set_transient' )->justReturn( true );
+
+		$clean = garage_registry_wx_day( 40.0, -100.0, '2024-06-01' );
+
+		$this->assertSame( array( '2024-06-01T14:00', '', '', '' ), $clean['hourly']['time'], 'Odd entries are blanked, so the other hours keep their position.' );
+	}
+
+	public function testShortSeriesArePaddedWithNull(): void {
+		$body = $this->reply();
+		$body['hourly']['time']           = array( '2024-06-01T14:00', '2024-06-01T15:00' );
+		$body['hourly']['temperature_2m'] = array( 20.0 );
+		$this->serve( 200, (string) json_encode( $body ) );
+		Functions\when( 'set_transient' )->justReturn( true );
+
+		$clean = garage_registry_wx_day( 40.0, -100.0, '2024-06-01' );
+
+		$this->assertSame( array( 20.0, null ), $clean['hourly']['temperature_2m'] );
+	}
+
+	public function testANonNumericElevationIsDropped(): void {
+		$this->serve( 200, (string) json_encode( $this->reply( '2024-06-01T14:00', array( 'elevation' => 'high' ) ) ) );
+		Functions\when( 'set_transient' )->justReturn( true );
+
+		$this->assertArrayNotHasKey( 'elevation', garage_registry_wx_day( 40.0, -100.0, '2024-06-01' ) );
+	}
+
+	#[DataProvider( 'incompleteReplies' )]
+	public function testAReplyMissingASeriesIsNotCached( array $body ): void {
+		$this->serve( 200, (string) json_encode( $body ) );
+		Functions\expect( 'set_transient' )->never();
+
+		$this->assertNull( garage_registry_wx_day( 40.0, -100.0, '2024-06-01' ) );
+	}
+
+	public static function incompleteReplies(): array {
+		$hourly = array(
+			'time'                 => array( '2024-06-01T14:00' ),
+			'temperature_2m'       => array( 20.0 ),
+			'relative_humidity_2m' => array( 50 ),
+			'pressure_msl'         => array( 1013.25 ),
+			'dew_point_2m'         => array( 10.0 ),
+		);
+
+		$cases = array();
+		foreach ( array( 'temperature_2m', 'relative_humidity_2m', 'pressure_msl', 'dew_point_2m' ) as $series ) {
+			$without = $hourly;
+			unset( $without[ $series ] );
+			$cases[ 'no ' . $series ] = array( array( 'hourly' => $without ) );
+		}
+		$cases['series is not a list'] = array( array( 'hourly' => array_merge( $hourly, array( 'pressure_msl' => 'x' ) ) ) );
+		$cases['hours are not a list'] = array( array( 'hourly' => array_merge( $hourly, array( 'time' => '2024-06-01T14:00' ) ) ) );
+
+		return $cases;
 	}
 
 	// garage_registry_wx_for_slip()

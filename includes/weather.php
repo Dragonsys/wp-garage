@@ -64,10 +64,46 @@ function garage_registry_wx_day( $lat, $lon, $date ) {
 	$r = wp_remote_get( $url, array( 'timeout' => 25 ) );
 	if ( is_wp_error( $r ) ) { return null; }
 	if ( 200 !== (int) wp_remote_retrieve_response_code( $r ) ) { return null; }
-	$j = json_decode( wp_remote_retrieve_body( $r ), true );
-	if ( empty( $j['hourly']['time'] ) ) { return null; }
+	$j = garage_registry_wx_clean( json_decode( wp_remote_retrieve_body( $r ), true ) );
+	if ( null === $j ) { return null; }
 	set_transient( $key, $j, MONTH_IN_SECONDS );
 	return $j;
+}
+
+/**
+ * Keep only what the lookup reads from an Open-Meteo reply.
+ *
+ * The reply comes from another server and is stored in a transient, so it is cut down to the hour list, the four
+ * hourly series the request asked for and the model elevation, with every value checked, before anything is cached.
+ * Each series is padded or trimmed to the length of the hour list, so an hour's position always has a value.
+ *
+ * @param mixed $j The decoded reply.
+ * @return array{elevation?: float, hourly: array<string, array<int, float|string|null>>}|null Null when the reply has no usable hours or is missing a series.
+ */
+function garage_registry_wx_clean( $j ) {
+	if ( ! is_array( $j ) || empty( $j['hourly'] ) || ! is_array( $j['hourly'] ) ) { return null; }
+	$hourly = $j['hourly'];
+	if ( empty( $hourly['time'] ) || ! is_array( $hourly['time'] ) ) { return null; }
+
+	$time = array();
+	foreach ( array_values( $hourly['time'] ) as $stamp ) {
+		$stamp  = is_string( $stamp ) ? sanitize_text_field( $stamp ) : '';
+		$time[] = preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $stamp ) ? $stamp : '';
+	}
+
+	$clean = array( 'time' => $time );
+	foreach ( array( 'temperature_2m', 'relative_humidity_2m', 'pressure_msl', 'dew_point_2m' ) as $series ) {
+		if ( ! isset( $hourly[ $series ] ) || ! is_array( $hourly[ $series ] ) ) { return null; }
+		$values = array_values( $hourly[ $series ] );
+		$clean[ $series ] = array();
+		foreach ( array_keys( $time ) as $i ) {
+			$clean[ $series ][] = ( isset( $values[ $i ] ) && is_numeric( $values[ $i ] ) ) ? (float) $values[ $i ] : null;
+		}
+	}
+
+	$out = array( 'hourly' => $clean );
+	if ( isset( $j['elevation'] ) && is_numeric( $j['elevation'] ) ) { $out['elevation'] = (float) $j['elevation']; }
+	return $out;
 }
 
 /**
@@ -230,16 +266,15 @@ add_action( 'updated_post_meta', 'garage_registry_wx_meta_touch', 10, 3 );
 /**
  * Temp and DA are filled automatically, so keep them off the timeslip form.
  *
+ * The rule that hides the two rows is in assets/css/admin.css, which loads on the timeslip edit screen.
+ *
  * @return void
  */
-function garage_registry_wx_hide_fields() {
-	global $typenow, $post;
-	$type = $typenow;
-	if ( ! $type && $post ) { $type = $post->post_type; }
-	if ( 'race_result' !== $type ) { return; }
-	echo '<style>tr.pods-form-ui-row-name-result-temp,tr.pods-form-ui-row-name-result-da{display:none !important;}</style>';
+function garage_registry_wx_admin_assets() {
+	if ( 'race_result' !== garage_registry_edit_screen_type() ) { return; }
+	garage_registry_enqueue_admin_style();
 }
-add_action( 'admin_head', 'garage_registry_wx_hide_fields' );
+add_action( 'admin_enqueue_scripts', 'garage_registry_wx_admin_assets' );
 
 /**
  * IDs of every published timeslip, oldest first.
