@@ -43,6 +43,15 @@ what stops it trampling a site in use. After updating, go to
 **The Garage → Appearance** and press **Update content structure**, then reload
 the page once. A notice on the Garage screens reminds you.
 
+The garage's lists come from the plugin's own `[garage_registry_list]`
+shortcode, so the plugin leaves every Pods setting alone and works with the Pods
+dynamic features turned off. Versions before 1.3.0 switched on Pods' dynamic
+features and its *Allow SQL clauses* setting at activation. If your site still
+has them on, you can turn them off under **Pods Admin → Settings → Dynamic
+Features**. When you update to 1.3.0, the Garage and Timeslips pages swap their
+old `[pods]` shortcodes for the new one by themselves, and pressing **Update
+content structure** brings the display templates along.
+
 Version 1.2.2 renamed the plugin to Dragonsys Garage Registry, and it now
 installs into a `dragonsys-garage-registry` folder. WordPress treats that as a
 separate plugin, so deactivate the old Garage Registry before activating the new
